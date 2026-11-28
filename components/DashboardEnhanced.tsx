@@ -11,14 +11,14 @@ import { formatCurrency } from '../src/lib/services/finance-service';
 
 // Shared style maps for KPI cards
 const bgColorClasses = {
-  primary: 'bg-[#eceafd]',
+  primary: 'bg-[#e8f0ee]',
   success: 'bg-[#e5f7ee]',
   warning: 'bg-[#fff4e0]',
   danger: 'bg-[#fdecec]'
 };
 
 const colorClasses = {
-  primary: 'text-[var(--nx-accent)]',
+  primary: 'text-[#173b3a]',
   success: 'text-[#16a34a]',
   warning: 'text-[#d97706]',
   danger: 'text-[#dc2626]'
@@ -26,7 +26,7 @@ const colorClasses = {
 
 /* ------------------------------------------------------------------ helpers */
 
-const EXPENSE_COLORS = ['#5955d1', '#7d79e5', '#a5a2ef', '#c9c7f6', '#e8e7fb'];
+const EXPENSE_COLORS = ['#173b3a', '#b58a45', '#527d77', '#83a69f', '#d2e1dd'];
 
 const money = (n: number) => formatCurrency(Decimal.fromNumber(n));
 
@@ -255,7 +255,7 @@ export function DashboardEnhanced({ churchId: churchIdProp }: { churchId?: strin
               .filter((t) => t.category === 'Income' && inMonth(t.date, month))
               .reduce((sum, t) => sum + Math.abs(Number(t.amount || 0)), 0)
           ),
-          borderColor: '#5955d1',
+          borderColor: '#173b3a',
           tension: 0.4,
           fill: false,
         },
@@ -266,7 +266,7 @@ export function DashboardEnhanced({ churchId: churchIdProp }: { churchId?: strin
               .filter((t) => t.category === 'Expense' && inMonth(t.date, month))
               .reduce((sum, t) => sum + Math.abs(Number(t.amount || 0)), 0)
           ),
-          borderColor: '#0c243c',
+          borderColor: '#b58a45',
           tension: 0.4,
           fill: false,
           dash: true,
@@ -274,6 +274,51 @@ export function DashboardEnhanced({ churchId: churchIdProp }: { churchId?: strin
       ],
     };
   }, [transactions, chartYear]);
+
+  // Lifetime tithe trend: use all recorded tithe income, not a rolling seven-day window.
+  const lifetimeTithes = useMemo(
+    () => transactions
+      .filter((t) => t.type === 'Tithe' && t.category === 'Income')
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+    [transactions]
+  );
+
+  const lifetimeTitheChart = useMemo<ChartData>(() => {
+    if (!lifetimeTithes.length) return { labels: [], datasets: [{ label: 'Tithe income', data: [], borderColor: '#173b3a', tension: 0.3, fill: false }] };
+    const validDates = lifetimeTithes.map((t) => new Date(t.date)).filter((d) => !Number.isNaN(d.getTime()));
+    if (!validDates.length) return { labels: [], datasets: [{ label: 'Tithe income', data: [], borderColor: '#173b3a', tension: 0.3, fill: false }] };
+    const first = new Date(Math.min(...validDates.map((d) => d.getTime())));
+    const last = new Date();
+    const months: Date[] = [];
+    for (let cursor = new Date(first.getFullYear(), first.getMonth(), 1); cursor <= new Date(last.getFullYear(), last.getMonth(), 1); cursor.setMonth(cursor.getMonth() + 1)) {
+      months.push(new Date(cursor));
+    }
+    return {
+      labels: months.map((month) => month.toLocaleString('en', { month: 'short', year: '2-digit' })),
+      datasets: [{
+        label: 'Tithe income',
+        data: months.map((month) => lifetimeTithes
+          .filter((t) => {
+            const date = new Date(t.date);
+            return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
+          })
+          .reduce((sum, t) => sum + Math.abs(Number(t.amount || 0)), 0)),
+        borderColor: '#173b3a',
+        tension: 0.3,
+        fill: false,
+      }],
+    };
+  }, [lifetimeTithes]);
+
+  const latestTitheRows = useMemo<TransactionRow[]>(() => lifetimeTithes.slice(0, 5).map((t) => {
+    const name = t.member_name || 'Church fund';
+    return {
+      id: t.id, name, initials: initialsOf(name), date: shortDate(t.date),
+      sortDate: new Date(t.date).getTime() || 0, description: 'Tithe',
+      notes: t.notes || '', category: t.category || 'Income',
+      amount: Number(t.amount || 0), method: t.payment_method || '—',
+    };
+  }), [lifetimeTithes]);
 
   // Expense breakdown: spending grouped by transaction type.
   const expenseBreakdown = useMemo(() => {
@@ -431,202 +476,110 @@ export function DashboardEnhanced({ churchId: churchIdProp }: { churchId?: strin
           <div className="h-3.5 w-32 animate-pulse rounded bg-[var(--nx-subtle)]"></div>
           <div className="h-7 w-52 animate-pulse rounded bg-[var(--nx-subtle)]"></div>
         </div>
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-4">
-          <div className="space-y-6 xl:col-span-3">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-              {[1, 2, 3, 4].map((i) => (
-                <div
-                  key={i}
-                  className="nx-card h-24 animate-pulse rounded-[10px] border border-[var(--nx-border)] bg-white"
-                ></div>
-              ))}
-            </div>
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <div className="nx-card h-[420px] animate-pulse rounded-[10px] border border-[var(--nx-border)] bg-white lg:col-span-2"></div>
-              <div className="nx-card h-[420px] animate-pulse rounded-[10px] border border-[var(--nx-border)] bg-white"></div>
-            </div>
-          </div>
-          <div
-            className="nx-target h-[420px] animate-pulse rounded-[10px]"
-          ></div>
-        </div>
-        <div className="nx-card h-72 animate-pulse rounded-[10px] border border-[var(--nx-border)] bg-white"></div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className={pageClass}>
-        <div role="alert" className="rounded-[10px] border border-[#f3c2c2] bg-[#fdecec] p-6">
-          <h3 className="text-lg font-semibold">Error Loading Dashboard</h3>
-          <p className="mt-2 text-sm text-[#a4231c]">{error}</p>
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="mt-4 rounded-md bg-[#dc2626] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#c01e1e] disabled:opacity-50"
-          >
-            {refreshing ? 'Refreshing…' : 'Try Again'}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className={`${pageClass} space-y-6`}>
-      <ClientPageHeader
-        title="Dashboard"
-        subtitle="Welcome back! Here's what's happening with your church."
-        actions={
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="inline-flex items-center gap-2 rounded-md border border-[var(--nx-border)] bg-white px-4 py-2 text-sm font-semibold text-[var(--nx-ink)] transition-colors hover:bg-[var(--nx-subtle)] disabled:opacity-50"
-          >
-            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
-            {refreshing ? 'Refreshing…' : 'Refresh'}
-          </button>
-        }
-      />
-
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-4">
-        <div className="space-y-6 xl:col-span-3">
-          {/* KPI row — NexLink finance stat cards */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {([
-              { label: 'Total Income', value: kpiMoney(totals.totalIncome), icon: Coins, tone: 'success' },
-              { label: 'Total Expenses', value: kpiMoney(Math.abs(totals.totalExpenses)), icon: CreditCard, tone: 'danger' },
-              { label: 'Net Position', value: kpiMoney(totals.netPosition), icon: BarChart3, tone: 'primary' },
-              { label: 'Total Members', value: String(totals.totalMembers), icon: Users, tone: 'warning' },
-            ] as const).map(({ label, value, icon: Icon, tone }) => (
-              <div key={label} className="nx-card flex items-center gap-4 px-5 py-4">
-                <span
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${bgColorClasses[tone]}`}
-                >
-                  <Icon className={`h-5 w-5 ${colorClasses[tone]}`} aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="nx-kpi-label">{label}</p>
-                  <p className="nx-kpi-value truncate">{value}</p>
-                </div>
+        <section className="space-y-5" aria-label="Church financial overview">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {([
+            { label: 'Lifetime Income', value: kpiMoney(totals.totalIncome), icon: Coins, tone: 'success' },
+            { label: 'Lifetime Expenses', value: kpiMoney(Math.abs(totals.totalExpenses)), icon: CreditCard, tone: 'danger' },
+            { label: 'Net Position', value: kpiMoney(totals.netPosition), icon: BarChart3, tone: 'primary' },
+            { label: 'Active Members', value: String(members.filter((m) => String(m.status || '').toLowerCase() === 'active').length), icon: Users, tone: 'warning' },
+          ] as const).map(({ label, value, icon: Icon, tone }) => (
+            <div key={label} className="nx-card flex items-center gap-4 px-5 py-4">
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${bgColorClasses[tone]}`}>
+                <Icon className={`h-5 w-5 ${colorClasses[tone]}`} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="nx-kpi-label">{label}</p>
+                <p className="nx-kpi-value truncate">{value}</p>
               </div>
-            ))}
-          </div>
-
-          {/* Revenue vs Expenses + Expense Breakdown */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="lg:col-span-2">
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+          <div className="xl:col-span-2">
+            {lifetimeTithes.length ? (
               <FinanceChart
-                title="Revenue vs Expenses"
-                data={financeChart}
-                height={330}
+                title="Lifetime Tithe Giving"
+                data={lifetimeTitheChart}
+                height={300}
                 currency="KES"
-                customLegend={financeChart.datasets.map((ds, i) => ({
-                  label: ds.label || `Series ${i + 1}`,
-                  value: '',
-                  color: (ds.borderColor as string) || '#5955d1',
-                }))}
-                legendInline={true}
-                yAxisFormatter={(value) =>
-                  Math.abs(value) >= 1000 ? `${Math.round(value / 1000)}K` : String(value)
-                }
-                headerAction={
-                  <select
-                    value={chartYear}
-                    onChange={(event) => setChartYear(event.target.value as 'this' | 'last')}
-                    aria-label="Chart period"
-                    className="rounded-md border border-[var(--nx-border)] bg-white px-3 py-1.5 text-sm font-medium text-[var(--nx-ink)] outline-none"
-                  >
-                    <option value="this">This Year</option>
-                    <option value="last">Last Year</option>
-                  </select>
-                }
+                customLegend={[{ label: 'Tithe income', value: money(lifetimeTithes.reduce((sum, t) => sum + Number(t.amount || 0), 0)), color: '#173b3a' }]}
+                legendInline
+                yAxisFormatter={(value) => Math.abs(value) >= 1000 ? `${Math.round(value / 1000)}K` : String(value)}
               />
+            ) : (
+              <div className="nx-card flex min-h-[300px] flex-col justify-center p-6 text-center">
+                <h3 className="text-base font-semibold text-[#173b3a]">Lifetime Tithe Giving</h3>
+                <p className="mt-2 text-sm text-[#58726d]">Tithe contributions will appear here once recorded.</p>
+              </div>
+            )}
+          </div>
+          <div className="nx-card p-5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-semibold text-[#173b3a]">Giving summary</h3>
+                <p className="mt-1 text-xs text-[#58726d]">All recorded tithe income</p>
+              </div>
+              <span className="rounded-md bg-[#e8f0ee] px-2.5 py-1 text-xs font-semibold text-[#173b3a]">{lifetimeTithes.length} records</span>
             </div>
-
-            <div>
-              {expenseBreakdown.grandTotal > 0 ? (
-                <Chart
-                  type="donut"
-                  title="Expense Breakdown"
-                  data={expenseChart}
-                  height={230}
-                  className="h-full"
-                  currency="KES"
-                  donutCenter={{ value: compactMoney(expenseBreakdown.grandTotal), label: 'Expenses' }}
-                  customLegend={expenseLegend}
-                />
-              ) : (
-                <div className="flex h-full flex-col rounded-[10px] border border-[var(--nx-border)] bg-white p-5">
-                  <h3 className="text-[17px] font-semibold text-[var(--nx-ink)]">Expense Breakdown</h3>
-                  <div className="flex h-[300px] items-center justify-center px-4 text-center text-sm text-[var(--nx-muted)]">
-                    No expenses recorded yet
-                  </div>
-                </div>
-              )}
+            <p className="mt-5 text-2xl font-semibold tracking-tight text-[#173b3a]">{money(lifetimeTithes.reduce((sum, t) => sum + Number(t.amount || 0), 0))}</p>
+            <div className="mt-4 border-t border-[#dfe9e5] pt-3 text-sm text-[#58726d]">
+              <div className="flex justify-between gap-3"><span>Latest contribution</span><strong className="text-[#173b3a]">{latestTitheRows[0]?.date || '—'}</strong></div>
+              <div className="mt-2 flex justify-between gap-3"><span>Average contribution</span><strong className="text-[#173b3a]">{lifetimeTithes.length ? money(lifetimeTithes.reduce((sum, t) => sum + Number(t.amount || 0), 0) / lifetimeTithes.length) : money(0)}</strong></div>
             </div>
           </div>
         </div>
+        <DataTable<TransactionRow>
+          title="Latest 5 Tithe Contributions"
+          data={latestTitheRows}
+          columns={[txColumns[0], txColumns[1], txColumns[5], txColumns[4]]}
+          emptyMessage="No tithe contributions recorded yet"
+          searchable={false}
+        />
+      </section>
 
-        {/* Monthly Target — NexLink finance highlight card */}
-        <div>
-          <div className="nx-target relative overflow-hidden rounded-[10px] px-6 pb-6 pt-5">
-            <div className="relative z-10 flex items-center justify-between gap-3">
-              <p className="text-[17px] font-semibold text-white">Monthly Target</p>
-              <span
-                className="rounded-full px-2.5 py-1 text-xs font-semibold text-white"
-                style={{ backgroundColor: 'rgba(255, 255, 255, 0.2)' }}
-              >
-                {target.monthLabel}
-              </span>
-            </div>
-
-            <div className="relative z-10 mt-3 flex items-baseline gap-2">
-              <span className="text-[32px] font-bold leading-none text-white">{target.percent}%</span>
-              <span className="text-xs font-medium text-white/85">
-                {target.delta === null
-                  ? 'New giving this month'
-                  : `${target.delta >= 0 ? '+' : ''}${target.delta}% vs last month`}
-              </span>
-            </div>
-
-            <div className="relative z-10 mt-4 flex justify-center">
-              <Gauge
-                percent={target.percent}
-                value={compactMoney(target.thisMonth).replace('KES ', '')}
-                label={`${target.count} ${target.count === 1 ? 'gift' : 'gifts'}`}
-              />
-            </div>
-
-            <p className="relative z-10 mt-3 text-center text-sm leading-relaxed text-white/90">
-              {target.today > 0 ? (
-                <>
-                  You collected <span className="font-semibold text-yellow-200">{compactMoney(target.today)}</span>{' '}
-                  today — keep up the good trends!
-                </>
-              ) : (
-                <>No giving recorded yet today — every day is a fresh start.</>
-              )}
-            </p>
-
-            <div className="nx-target-panel relative z-10 mt-5 grid grid-cols-3 gap-2 rounded-lg px-4 py-3 text-center">
-              {[
-                { label: 'Target', value: compactMoney(target.lastMonth).replace('KES ', '') },
-                { label: 'Revenue', value: compactMoney(target.thisMonth).replace('KES ', '') },
-                { label: 'Today', value: compactMoney(target.today).replace('KES ', '') },
-              ].map((item) => (
-                <div key={item.label}>
-                  <p className="nx-target-value text-sm font-bold">{item.value}</p>
-                  <p className="nx-target-label mt-0.5 text-[11px]">{item.label}</p>
-                </div>
-              ))}
-            </div>
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-2" aria-label="Financial analysis">
+        <FinanceChart
+          title="Revenue vs Expenses"
+          data={financeChart}
+          height={280}
+          currency="KES"
+          customLegend={financeChart.datasets.map((ds, i) => ({
+            label: ds.label || `Series ${i + 1}`,
+            value: '',
+            color: (ds.borderColor as string) || '#173b3a',
+          }))}
+          legendInline
+          yAxisFormatter={(value) => Math.abs(value) >= 1000 ? `${Math.round(value / 1000)}K` : String(value)}
+          headerAction={
+            <select
+              value={chartYear}
+              onChange={(event) => setChartYear(event.target.value as 'this' | 'last')}
+              aria-label="Chart period"
+              className="rounded-md border border-[#dfe9e5] bg-white px-3 py-1.5 text-sm font-medium text-[#173b3a] outline-none"
+            >
+              <option value="this">This Year</option>
+              <option value="last">Last Year</option>
+            </select>
+          }
+        />
+        {expenseBreakdown.grandTotal > 0 ? (
+          <Chart
+            type="donut"
+            title="Expense Breakdown"
+            data={expenseChart}
+            height={280}
+            currency="KES"
+            donutCenter={{ value: compactMoney(expenseBreakdown.grandTotal), label: 'Expenses' }}
+            customLegend={expenseLegend}
+          />
+        ) : (
+          <div className="nx-card flex min-h-[280px] flex-col justify-center p-5">
+            <h3 className="text-base font-semibold text-[#173b3a]">Expense Breakdown</h3>
+            <p className="mt-2 text-sm text-[#58726d]">No expenses recorded yet.</p>
           </div>
-        </div>
-      </div>
+        )}
+      </section>
 
       {/* Recent Transactions */}
       <DataTable<TransactionRow>

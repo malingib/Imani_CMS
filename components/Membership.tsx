@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { Search, Plus, RefreshCw, Users, UserCheck, UserX, X } from 'lucide-react';
 import { z } from 'zod';
 import { ErrorBoundary } from '../src/lib/shared/ErrorBoundary';
 import { BaseButton } from '../src/lib/shared/BaseButton';
@@ -34,6 +35,61 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
     photo: '',
   });
   
+
+  const [memberRows, setMemberRows] = useState<Record<string, any>[]>([]);
+  const [directoryLoading, setDirectoryLoading] = useState(true);
+  const [directoryError, setDirectoryError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [showForm, setShowForm] = useState(false);
+
+  const loadMembers = useCallback(async () => {
+    if (!churchId) {
+      setMemberRows([]);
+      setDirectoryLoading(false);
+      setDirectoryError('No church workspace is selected.');
+      return;
+    }
+    setDirectoryLoading(true);
+    setDirectoryError(null);
+    try {
+      const rows: Record<string, any>[] = [];
+      for (let offset = 0; ; offset += 1000) {
+        const { data, error } = await supabase.from('members').select('*')
+          .eq('church_id', churchId).order('created_at', { ascending: false })
+          .range(offset, offset + 999);
+        if (error) throw error;
+        rows.push(...(data || []));
+        if (!data || data.length < 1000) break;
+      }
+      setMemberRows(rows);
+    } catch (error) {
+      setDirectoryError(error instanceof Error ? error.message : 'Unable to load the congregation.');
+    } finally {
+      setDirectoryLoading(false);
+    }
+  }, [churchId]);
+
+  useEffect(() => { void loadMembers(); }, [loadMembers]);
+
+  const filteredMembers = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+    return memberRows.filter((member) => {
+      const name = [member.first_name, member.last_name].filter(Boolean).join(' ').toLowerCase();
+      const matchesQuery = !query || name.includes(query) ||
+        String(member.phone || '').toLowerCase().includes(query) ||
+        String(member.email || '').toLowerCase().includes(query) ||
+        String(member.location || '').toLowerCase().includes(query);
+      return matchesQuery && (statusFilter === 'All' || String(member.status || '') === statusFilter);
+    });
+  }, [memberRows, searchTerm, statusFilter]);
+
+  const memberCounts = useMemo(() => ({
+    total: memberRows.length,
+    active: memberRows.filter((member) => String(member.status || '').toLowerCase() === 'active').length,
+    inactive: memberRows.filter((member) => String(member.status || '').toLowerCase() === 'inactive').length,
+  }), [memberRows]);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -57,6 +113,8 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
       try {
         const memberService = new MemberService();
         await memberService.createMember(values, churchId);
+        await loadMembers();
+        setShowForm(false);
         setSubmitSuccess(true);
         
         // Reset form after successful submission
@@ -116,7 +174,42 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
   return (
     <ErrorBoundary>
       <div className="imani-page imani-page--members mx-auto max-w-2xl p-6">
-        <ClientPageHeader title="Members" subtitle="Register a new member of your congregation." />
+        <ClientPageHeader
+          title="Congregation"
+          subtitle="Manage member records, contact details and membership status."
+          actions={<button type="button" onClick={() => setShowForm((open) => !open)} className="inline-flex items-center gap-2 rounded-lg bg-[#173b3a] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#102d2d]">{showForm ? <X size={16} /> : <Plus size={16} />}{showForm ? 'Close form' : 'Add member'}</button>}
+        />
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[{label:'Total members',value:memberCounts.total,Icon:Users},{label:'Active members',value:memberCounts.active,Icon:UserCheck},{label:'Inactive members',value:memberCounts.inactive,Icon:UserX}].map(({label,value,Icon}) => (
+            <div key={label} className="rounded-xl border border-[#dfe9e5] bg-white px-5 py-4">
+              <div className="flex items-center justify-between text-sm text-[#58726d]"><span>{label}</span><Icon size={18}/></div>
+              <p className="mt-2 text-2xl font-semibold tabular-nums text-[#173b3a]">{value.toLocaleString()}</p>
+            </div>
+          ))}
+        </section>
+        <section className="overflow-hidden rounded-xl border border-[#dfe9e5] bg-white">
+          <div className="flex flex-col gap-3 border-b border-[#dfe9e5] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div><h3 className="font-semibold text-[#173b3a]">Member directory</h3><p className="mt-1 text-xs text-[#58726d]">{filteredMembers.length} matching records</p></div>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <label className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#78908a]"/><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search name, phone or email" className="w-full rounded-lg border border-[#dfe9e5] py-2.5 pl-9 pr-3 text-sm sm:w-64"/></label>
+              <select aria-label="Filter by member status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="rounded-lg border border-[#dfe9e5] bg-white px-3 py-2.5 text-sm"><option>All</option><option>Active</option><option>Inactive</option><option>Visitor</option><option>Youth</option><option>Deceased</option><option>Archived</option></select>
+              <button type="button" onClick={() => void loadMembers()} disabled={directoryLoading} aria-label="Refresh member directory" className="rounded-lg border border-[#dfe9e5] px-3 py-2 text-[#173b3a] disabled:opacity-50"><RefreshCw size={16} className={directoryLoading ? 'animate-spin' : ''}/></button>
+            </div>
+          </div>
+          {directoryError && <p role="alert" className="m-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{directoryError}</p>}
+          {directoryLoading ? <div className="space-y-3 p-6" aria-busy="true">{[1,2,3,4].map((n) => <div key={n} className="h-9 animate-pulse rounded bg-[#f1f5f3]"/>)}</div> : filteredMembers.length ? (
+            <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm">
+              <thead className="bg-[#f7faf9] text-xs uppercase tracking-wide text-[#58726d]"><tr><th className="px-5 py-3">Member</th><th className="px-5 py-3">Contact</th><th className="px-5 py-3">Location</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Joined</th></tr></thead>
+              <tbody className="divide-y divide-[#edf2ef]">{filteredMembers.map((member) => <tr key={member.id} className="hover:bg-[#fbfdfc]">
+                <td className="px-5 py-3"><p className="font-medium text-[#173b3a]">{[member.first_name,member.last_name].filter(Boolean).join(' ') || 'Unnamed member'}</p><p className="mt-0.5 text-xs text-[#78908a]">{member.membership_type || 'Membership type not set'}</p></td>
+                <td className="px-5 py-3"><p>{member.phone || '—'}</p><p className="mt-0.5 text-xs text-[#78908a]">{member.email || '—'}</p></td>
+                <td className="px-5 py-3 text-[#58726d]">{member.location || '—'}</td>
+                <td className="px-5 py-3"><span className="rounded-md bg-[#e8f0ee] px-2.5 py-1 text-xs font-semibold text-[#173b3a]">{member.status || 'Unknown'}</span></td>
+                <td className="px-5 py-3 text-[#58726d]">{member.join_date ? new Date(member.join_date).toLocaleDateString('en-GB') : '—'}</td>
+              </tr>)}</tbody>
+            </table></div>
+          ) : <div className="px-6 py-12 text-center"><Users size={28} className="mx-auto text-[#9aada7]"/><p className="mt-3 text-sm font-semibold text-[#173b3a]">{memberRows.length ? 'No matching members' : 'No members registered yet'}</p><p className="mt-1 text-sm text-[#58726d]">Try a different search or add your first member.</p></div>}
+        </section>
         <h1 className="sr-only">Add New Member</h1>
         
         {submitError && (
@@ -137,7 +230,7 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        {showForm && <form onSubmit={handleSubmit} className="space-y-6 rounded-xl border border-[#dfe9e5] bg-white p-5 sm:p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
               label="First Name"
@@ -319,7 +412,7 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
               {isSubmitting ? 'Creating Member...' : 'Create Member'}
             </BaseButton>
           </div>
-        </form>
+        </form>}
       </div>
     </ErrorBoundary>
   );

@@ -396,38 +396,9 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
 
 
-# Safaricom callback is public; each request is protected by a one-time callback token.
-[functions.mpesa-stk]
+# Paystack callbacks are public and validate Paystack's webhook signature in-handler.
+[functions.paystack-charge]
+verify_jwt = true
+
+[functions.paystack-webhook]
 verify_jwt = false
-
-[functions.mpesa-status]
-verify_jwt = false
-
-[functions.invite-claim]
-verify_jwt = false
-
-
-# Gemini requests require a valid Supabase access token; the handler also
-# verifies the user and enforces a distributed per-user application limit.
-[functions.gemini]
-verify_jwt = true
-
-
-# Invitation delivery is authenticated and authorised against current server-side membership.
-[functions.send-invitation]
-verify_jwt = true
-
-
-# Public recovery endpoint: no user session is required; the handler validates input and rate-limits.
-[functions.password-reset]
-verify_jwt = false
-
-# Provider configuration endpoints are authenticated and enforce server-side roles.
-[functions.integration-settings]
-verify_jwt = true
-
-[functions.mobiwave-send]
-verify_jwt = true
-
-[functions.mobiwave-status]
-verify_jwt = true

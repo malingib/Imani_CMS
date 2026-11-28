@@ -92,6 +92,8 @@ export function AppRoutesEnhanced() {
   } = useApp();
   const { activeChurch } = useChurch();
   const [notifOpen, setNotifOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const currentView = pathToView(location.hash.replace('#', '')) || 'DASHBOARD';
   const [errorDismissed, setErrorDismissed] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
 
@@ -109,6 +111,13 @@ export function AppRoutesEnhanced() {
 
   // Re-show a sync error notice whenever a new error appears.
   useEffect(() => setErrorDismissed(false), [dataError]);
+
+  // Keep direct URL navigation subject to the same role permissions as the sidebar.
+  useEffect(() => {
+    if (currentUser && !ROLE_VIEWS[currentUser.role]?.includes(currentView)) {
+      navigate(ROUTES.DASHBOARD.path, { replace: true });
+    }
+  }, [currentUser, currentView, navigate]);
 
   // Close notification panel when clicking outside
   useEffect(() => {
@@ -194,8 +203,6 @@ export function AppRoutesEnhanced() {
   }
 
   // Main application with enhanced navigation
-  const currentView = pathToView(location.hash.replace('#', '')) || 'DASHBOARD';
-
   const canAccess = (view: AppView, role: UserRole, context: any) => {
     return ROLE_VIEWS[role]?.includes(view) || false;
   };
@@ -219,13 +226,11 @@ export function AppRoutesEnhanced() {
       analytics: ROUTES.ANALYTICS.path,
       settings: ROUTES.SETTINGS.path,
       billing: ROUTES.BILLING.path,
-      teams: '/teams',
-      subscriptions: '/subscriptions',
+      'audit-logs': ROUTES.AUDIT_LOGS.path,
       'registration-requests': ROUTES.REGISTRATION_REQUESTS.path,
       churches: ROUTES.TENANTS.path,
       platform: ROUTES.PLATFORM_DASHBOARD.path,
-      reviews: ROUTES.REPORTS.path,
-      notifications: ROUTES.COMMUNICATION.path,
+
     };
     navigate(paths[target] ?? (target.startsWith('/') ? target : `/${target}`));
   };
@@ -234,11 +239,13 @@ export function AppRoutesEnhanced() {
     <div className="imani-workspace flex h-screen bg-gray-50 dark:bg-gray-900">
       {/* Enhanced Sidebar Navigation */}
       <Sidebar 
-        activeItem={currentView.toLowerCase()} 
+        activeItem={currentView.toLowerCase().replace(/_/g, '-')}
         onNavigate={navigateToPath} 
         isCollapsed={false} 
         onToggleCollapse={() => {}} 
-        userRole={currentUser?.role === UserRole.SUPER_ADMIN ? 'platform_owner' : currentUser?.role === UserRole.MEMBER ? 'member' : 'admin'}
+        userRole={currentUser.role}
+        isOpen={mobileNavOpen}
+        onClose={() => setMobileNavOpen(false)}
         onLogout={handleLogout}
       />
 
@@ -264,6 +271,8 @@ export function AppRoutesEnhanced() {
         {/* Enhanced Header */}
         <Header 
           user={currentUser}
+          churchName={activeChurch?.name}
+          onMenuClick={() => setMobileNavOpen(true)}
           unreadCount={notifications.filter((n) => !n.read).length + (dataError && !errorDismissed ? 1 : 0)}
           onSearch={(query) => {
             navigate(`/dashboard?q=${encodeURIComponent(query)}`);

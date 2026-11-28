@@ -1,0 +1,53 @@
+/* Non-animated base styles for components */
+.no-animation {
+  animation: none !important;
+  transition: none !important;
+}
+
+.smooth-transition {
+  transition: all 0.3s ease !important;
+  animation: none !important;
+}
+
+/* Static skeleton styles */
+.skeleton-static {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: none !important;
+}
+
+/* Loading states */
+.loading-overlay {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(4px);
+}
+
+/* Prevent flicker during content loads */
+.content-container {
+  min-height: 200px;
+  position: relative;
+}
+
+.content-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(248, 250, 252, 0.8);
+  z-index: -1;
+}
+
+/* Route transition */
+.route-transition {
+  transition: opacity 0.2s ease-in-out;
+}
+
+.route-transition-enter {
+  opacity: 0;
+}
+
+.route-transition-enter-active {
+  opacity: 1;
+}

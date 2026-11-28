@@ -23,6 +23,7 @@ const STATUS_DISPLAY: Record<string, string> = {
 const TIER_DISPLAY: Record<string, string> = {
   basic: 'Basic',
   pro: 'Pro',
+  enterprise: 'Enterprise',
 };
 
 interface TenantRegistryProps {
@@ -134,6 +135,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
   };
 
   const getTierStyle = (tier: string) => {
+    if (tier === 'enterprise') return 'bg-violet-50 text-violet-700 border-violet-200';
     if (tier === 'pro') return 'bg-amber-50 text-amber-700 border-amber-200';
     return 'bg-indigo-50 text-indigo-600 border-indigo-200';
   };
@@ -152,6 +154,12 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
         </div>
 
         <div className="flex gap-3">
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-brand-primary px-3.5 text-sm font-semibold text-white hover:bg-brand-indigo"
+          >
+            <Plus size={18} /> Provision client
+          </button>
           <button
             onClick={handleExportCSV}
             className="flex h-10 items-center gap-2 rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
@@ -184,6 +192,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
               <option value="Active">Active</option>
               <option value="Suspended">Suspended</option>
               <option value="Trialing">Trialing</option>
+              <option value="Onboarding">Onboarding</option>
             </select>
             <select
               className="px-6 py-4 bg-white border border-slate-200 rounded-2xl text-[10px] font-black uppercase outline-none cursor-pointer"
@@ -193,6 +202,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
               <option value="All">All Tiers</option>
               <option value="Basic">Basic</option>
               <option value="Pro">Pro</option>
+              <option value="Enterprise">Enterprise</option>
             </select>
             <button onClick={fetchChurches} className="px-4 py-4 bg-white border border-slate-200 rounded-2xl text-slate-400 hover:text-brand-primary transition-all">
               <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
@@ -206,18 +216,25 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
               <Loader2 className="animate-spin text-brand-primary" size={40} />
             </div>
           ) : (
-            <table className="w-full text-left min-w-[1000px]">
+            <table className="w-full text-left min-w-[920px]">
               <thead className="bg-slate-50 text-[10px] uppercase text-slate-400 font-black tracking-widest border-b border-slate-100">
                 <tr>
-                  <th className="px-10 py-6">Parish Identity</th>
-                  <th className="px-10 py-6">Sub-Domain</th>
-                  <th className="px-10 py-6">Tier</th>
-                  <th className="px-10 py-6">Members</th>
-                  <th className="px-10 py-6">Status</th>
+                  <th className="px-5 py-4">Parish Identity</th>
+                  <th className="px-5 py-4">Sub-Domain</th>
+                  <th className="px-5 py-4">Tier</th>
+                  <th className="px-5 py-4">Members</th>
+                  <th className="px-5 py-4">Status</th>
                   <th className="px-10 py-6 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
+                {filteredChurches.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="px-5 py-16 text-center text-sm text-slate-500">
+                      No client workspaces match the current filters.
+                    </td>
+                  </tr>
+                )}
                 {filteredChurches.map((c) => {
                   const sc = getStatusColor(c.status);
                   return (
@@ -226,7 +243,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                       onClick={() => setSelectedChurch(c)}
                       className="hover:bg-slate-50/80 transition-all group cursor-pointer"
                     >
-                      <td className="px-10 py-8">
+                      <td className="px-5 py-5">
                         <div className="flex items-center gap-4">
                            <div className="p-3 bg-brand-primary/5 text-brand-primary rounded-xl shadow-sm">
                               <Building2 size={20}/>
@@ -237,23 +254,23 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                            </div>
                         </div>
                       </td>
-                      <td className="px-10 py-8">
-                        <code className="px-3 py-1 bg-slate-100 text-brand-primary rounded-lg text-[10px] font-black uppercase tracking-widest border border-slate-200">
+                      <td className="px-5 py-5">
+                        <code className="whitespace-nowrap px-3 py-1 bg-slate-100 text-brand-primary rounded-lg text-[10px] font-black uppercase tracking-widest border border-slate-200">
                            {c.slug}.imani.cms
                         </code>
                       </td>
-                      <td className="px-10 py-8">
+                      <td className="px-5 py-5">
                         <span className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm border ${getTierStyle(c.tier)}`}>
                            {TIER_DISPLAY[c.tier] || c.tier}
                         </span>
                       </td>
-                      <td className="px-10 py-8">
+                      <td className="px-5 py-5">
                         <div className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500">
                            <Database size={14} className="text-slate-300"/>
                            {c.memberCount?.toLocaleString() || 0}
                         </div>
                       </td>
-                      <td className="px-10 py-8">
+                      <td className="px-5 py-5">
                          <div className="flex items-center gap-3">
                             <div className={`w-2.5 h-2.5 rounded-full ${sc.dot}`}/>
                             <span className={`text-[10px] font-black uppercase tracking-widest ${sc.text}`}>
@@ -261,23 +278,23 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                             </span>
                          </div>
                       </td>
-                      <td className="px-10 py-8 text-right relative">
+                      <td className="px-5 py-5 text-right relative">
                         <div className="flex items-center justify-end gap-2" onClick={e => e.stopPropagation()}>
-                           {c.status === 'trialing' || (c.status !== 'suspended' && c.status !== 'active') ? (
-                             <button
-                               onClick={() => handleToggleStatus(c)}
-                               className="flex items-center gap-2 px-4 py-2 bg-rose-50 text-rose-600 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-rose-600 hover:text-white transition-all shadow-sm border border-rose-100"
-                             >
-                                <ShieldX size={14}/> Suspend
-                             </button>
-                           ) : c.status === 'suspended' ? (
+                           {c.status === 'suspended' ? (
                              <button
                                onClick={() => handleToggleStatus(c)}
                                className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-600 hover:text-white transition-all shadow-sm border border-emerald-100"
                              >
                                 <CheckCircle2 size={14}/> Activate
                              </button>
-                           ) : null}
+                           ) : (
+                             <button
+                               onClick={() => handleToggleStatus(c)}
+                               className="flex items-center gap-2 px-4 py-2 bg-rose-50 text-rose-600 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-rose-600 hover:text-white transition-all shadow-sm border border-rose-100"
+                             >
+                                <ShieldX size={14}/> Suspend
+                             </button>
+                           )}
                            <button
                             onClick={() => onImpersonate(c.id)}
                             disabled={c.status === 'suspended'}
@@ -387,6 +404,12 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
 
               <div className="p-5 border-t border-slate-100 bg-slate-50/50 flex gap-4">
                  <button
+                  onClick={() => { handleToggleStatus(selectedChurch); setSelectedChurch(null); }}
+                  className={`flex-1 py-5 rounded-2xl font-black uppercase text-xs tracking-widest shadow-sm transition-all flex items-center justify-center gap-2 ${selectedChurch.status === 'suspended' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-600 hover:text-white'}`}
+                 >
+                    {selectedChurch.status === 'suspended' ? <><CheckCircle2 size={16}/> Activate client</> : <><ShieldX size={16}/> Suspend client</>}
+                 </button>
+                 <button
                   onClick={() => { onImpersonate(selectedChurch.id); setSelectedChurch(null); }}
                   className="flex-1 py-5 bg-brand-primary text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-sm hover:bg-brand-indigo transition-all flex items-center justify-center gap-2"
                  >
@@ -479,6 +502,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                        >
                           <option value="basic">Basic (Trial)</option>
                           <option value="pro">Pro (Monthly)</option>
+                          <option value="enterprise">Enterprise (Contract)</option>
                        </select>
                     </div>
                  </div>

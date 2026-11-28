@@ -150,7 +150,9 @@ export type AppView =
   | 'PLATFORM_DASHBOARD'
   | 'TENANTS'
   | 'INVITATIONS'
-  | 'PLATFORM_SETTINGS';
+  | 'PLATFORM_SETTINGS'
+  | 'SELF_REGISTRATION'
+  | 'REGISTRATION_REQUESTS';
 
 export interface Toast {
   id: string;

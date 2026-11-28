@@ -1,12 +1,13 @@
 
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Lock, Mail, ArrowRight, Loader2, 
   Eye, EyeOff, Quote, AlertCircle, 
   ArrowLeft, CheckCircle2, Globe
 } from 'lucide-react';
 import { User as UserType, AppView } from '../types';
-import { ImaniLogoIcon } from './Sidebar';
+import { ImaniLogoIcon } from './ImaniLogoIcon';
 import { useAuth } from '../src/lib/supabase-auth';
 import { mapSupabaseUserToAppUser } from '../src/lib/app-user';
 import { LoginFormSchema, PasswordResetSchema, validateFormData } from '../src/lib/validation';
@@ -41,6 +42,7 @@ const ImaniBrandingLogo = () => (
 );
 
 const Login: React.FC<LoginProps> = ({ onLogin, onNavigateLegal }) => {
+  const navigate = useNavigate();
   const [mode, setMode] = useState<AuthMode>('LOGIN');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -154,7 +156,15 @@ const Login: React.FC<LoginProps> = ({ onLogin, onNavigateLegal }) => {
 
         {/* Right Side: Auth Forms */}
         <div className="min-h-0 overflow-y-auto p-5 sm:p-8 lg:p-9 xl:p-11 flex flex-col justify-center bg-white relative">
-          
+
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="absolute right-5 top-5 sm:right-8 sm:top-8 lg:right-9 lg:top-10 flex items-center gap-1.5 text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-400 hover:text-brand-primary transition-colors"
+          >
+            <ArrowLeft size={16} /> Back to website
+          </button>
+
           {/* Mobile Logo Section */}
           <div className="lg:hidden flex flex-col items-center mb-5 sm:mb-6 animate-in fade-in slide-in-from-top-4 duration-500">
              <div className="w-12 h-12 sm:w-14 sm:h-14 mb-2 drop-shadow-md">

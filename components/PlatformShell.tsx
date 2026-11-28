@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Activity, Building2, Globe, LogOut, Network, RefreshCw, ShieldCheck, PlugZap } from 'lucide-react';
-import PlatformDashboard from './PlatformDashboard';
+import { Activity, Building2, Globe, LogOut, Network, RefreshCw, ShieldCheck, PlugZap, Settings } from 'lucide-react';
+import PlatformDashboardEnhanced from './PlatformDashboardEnhanced';
 import TenantRegistry from './TenantRegistry';
 import PlatformControls from './PlatformControls';
+import PlatformSettings from './PlatformSettings';
 import IntegrationSettingsPanel from './IntegrationSettingsPanel';
-import { ImaniLogoIcon } from './Sidebar';
+import { ImaniLogoIcon } from './ImaniLogoIcon';
 
 type Props = {
   onOpenClient: () => void;
@@ -25,17 +26,20 @@ const PlatformShell: React.FC<Props> = ({ onOpenClient, onSelectClient, onLogout
   const isUpdates = location.pathname.startsWith('/platform/updates');
   const isActivity = location.pathname.startsWith('/platform/activity');
   const isIntegrations = location.pathname.startsWith('/platform/integrations');
+  const isSettings = location.pathname.startsWith('/platform/settings');
   const isControls = isBilling || isRestrictions || isSuspensions || isUpdates || isActivity;
   const items = [
-    { label: 'Overview', path: '/platform', icon: Activity, active: !isTenants && !isControls && !isIntegrations },
+    { label: 'Overview', path: '/platform', icon: Activity, active: !isTenants && !isControls && !isIntegrations && !isSettings },
+    { label: 'Client Workspaces', path: '/tenants', icon: Globe, active: isTenants },
     { label: 'Billing & Plans', path: '/platform/billing', icon: Building2, active: isBilling },
     { label: 'Restrictions', path: '/platform/restrictions', icon: ShieldCheck, active: isRestrictions },
     { label: 'Suspensions', path: '/platform/suspensions', icon: Network, active: isSuspensions },
     { label: 'Updates & Releases', path: '/platform/updates', icon: RefreshCw, active: isUpdates },
     { label: 'Audit & Activity', path: '/platform/activity', icon: Activity, active: isActivity },
     { label: 'Integrations', path: '/platform/integrations', icon: PlugZap, active: isIntegrations },
-    { label: 'Client Workspace', path: '/tenants', icon: Globe, active: isTenants },
+    { label: 'Platform Settings', path: '/platform/settings', icon: Settings, active: isSettings },
   ];
+  const currentLabel = items.find(item => item.active)?.label || 'Platform overview';
 
   return (
     <div className="imani-platform min-h-screen bg-[#f3f6f5] text-slate-800">
@@ -58,7 +62,7 @@ const PlatformShell: React.FC<Props> = ({ onOpenClient, onSelectClient, onLogout
       {mobileMenuOpen && <button aria-label="Close platform menu" className="fixed inset-0 z-40 bg-slate-950/30 lg:hidden" onClick={() => setMobileMenuOpen(false)} />}
       <main className="min-h-screen bg-[#f3f6f5] lg:pl-64">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/85 px-5 backdrop-blur-md sm:px-8">
-          <div className="flex items-center gap-3"><button type="button" aria-expanded={mobileMenuOpen} aria-controls="platform-navigation" aria-label={mobileMenuOpen ? 'Close platform navigation' : 'Open platform navigation'} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold lg:hidden" onClick={() => setMobileMenuOpen(v => !v)}>Menu</button><div><p className="text-sm font-semibold text-slate-900">Platform overview</p><p className="text-xs text-slate-500">Manage client workspaces and services</p></div></div>
+          <div className="flex items-center gap-3"><button type="button" aria-expanded={mobileMenuOpen} aria-controls="platform-navigation" aria-label={mobileMenuOpen ? 'Close platform navigation' : 'Open platform navigation'} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold lg:hidden" onClick={() => setMobileMenuOpen(v => !v)}>Menu</button><div><p className="text-sm font-semibold text-slate-900">{currentLabel}</p><p className="text-xs text-slate-500">Manage client workspaces and services</p></div></div>
           <span className="hidden text-xs font-medium uppercase tracking-[0.16em] text-slate-500 sm:block">Signed in as platform owner</span>
         </header>
         <div className="mx-auto max-w-[1500px] p-5 sm:p-5 lg:p-6">
@@ -66,9 +70,11 @@ const PlatformShell: React.FC<Props> = ({ onOpenClient, onSelectClient, onLogout
             ? <TenantRegistry onImpersonate={onSelectClient} />
             : isIntegrations
               ? <IntegrationSettingsPanel scope="platform" role="SUPER_ADMIN" />
+            : isSettings
+              ? <PlatformSettings />
             : isControls
               ? <PlatformControls />
-              : <PlatformDashboard onOpenClient={onOpenClient} />}
+              : <PlatformDashboardEnhanced />}
         </div>
       </main>
     </div>

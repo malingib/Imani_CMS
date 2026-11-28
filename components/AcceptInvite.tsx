@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { User, Lock, Eye, EyeOff, ArrowRight, Loader2, CheckCircle2, AlertCircle, Mail } from 'lucide-react';
+import { User, Lock, Eye, EyeOff, ArrowLeft, ArrowRight, Loader2, CheckCircle2, AlertCircle, Mail } from 'lucide-react';
 import { supabase } from '../src/lib/supabase';
 import { AcceptInviteFormSchema, validateFormData } from '../src/lib/validation';
-import { ImaniLogoIcon } from './Sidebar';
+import { ImaniLogoIcon } from './ImaniLogoIcon';
 import { UserRole } from '../types';
 import { getDefaultViewForUserRole } from '../src/lib/app-user';
 import { ROUTES } from '../src/lib/router';
@@ -28,6 +28,13 @@ const AcceptInvite: React.FC = () => {
           <AlertCircle size={48} className="mx-auto text-rose-400 mb-4" />
           <h1 className="text-2xl font-black text-brand-primary mb-2">Invalid Link</h1>
           <p className="text-slate-500 font-medium">This invitation link is missing a token. Check the link you received or request a new invitation.</p>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="mt-6 inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-brand-primary transition-colors"
+          >
+            <ArrowLeft size={16} /> Back to website
+          </button>
         </div>
       </div>
     );
@@ -91,6 +98,13 @@ const AcceptInvite: React.FC = () => {
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-4 sm:p-6 lg:p-6">
       <div className="w-full max-w-md">
         <div className="bg-white rounded-xl shadow-sm p-5 sm:p-6">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="mb-4 inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-brand-primary transition-colors"
+          >
+            <ArrowLeft size={14} /> Back to website
+          </button>
           <div className="flex flex-col items-center mb-8">
             <div className="w-16 h-16 mb-4">
               <ImaniLogoIcon />

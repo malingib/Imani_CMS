@@ -1,6 +1,7 @@
 
 import React, { useState, useMemo } from 'react';
 import FinanceOverview from './FinanceOverview';
+import { ClientPageHeader } from './shared/ClientPageHeader';
 import MpesaPaymentDialog from './MpesaPaymentDialog';
 import { 
   Filter, Download, TrendingUp, TrendingDown, 
@@ -206,31 +207,31 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
 
   return (
     <div className="imani-page imani-page--finance space-y-6 pb-10">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">Finance</h2>
-          <p className="mt-1 text-sm text-slate-500">Income, expenses, giving and payment reconciliation.</p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          {[UserRole.ADMIN, UserRole.TREASURER, UserRole.SUPER_ADMIN].includes(currentUserRole) && <MpesaPaymentDialog churchId={churchId} />}
-          {currentUserRole !== UserRole.MEMBER && (
-            <>
-              <button 
-                onClick={() => handleOpenForm('NEW_EXPENSE')}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
-              >
-                <TrendingDown size={18} /> Record Expense
-              </button>
-              <button 
-                onClick={() => handleOpenForm('NEW_INCOME')}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800"
-              >
-                <Plus size={18} /> Record Income
-              </button>
-            </>
-          )}
-        </div>
-      </div>
+      <ClientPageHeader
+        title="Finance"
+        subtitle="Income, expenses, giving and payment reconciliation."
+        actions={
+          <>
+            {[UserRole.ADMIN, UserRole.TREASURER, UserRole.SUPER_ADMIN].includes(currentUserRole) && <MpesaPaymentDialog churchId={churchId} />}
+            {currentUserRole !== UserRole.MEMBER && (
+              <>
+                <button 
+                  onClick={() => handleOpenForm('NEW_EXPENSE')}
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                >
+                  <TrendingDown size={18} /> Record Expense
+                </button>
+                <button 
+                  onClick={() => handleOpenForm('NEW_INCOME')}
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800"
+                >
+                  <Plus size={18} /> Record Income
+                </button>
+              </>
+            )}
+          </>
+        }
+      />
 
       <FinanceOverview transactions={transactions} budgets={budgets} />
 

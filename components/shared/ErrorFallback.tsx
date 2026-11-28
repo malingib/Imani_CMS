@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertCircle, RefreshCw, ArrowLeft, Home } from 'lucide-react';
-import { ImaniLogoIcon } from '../Sidebar';
+import { ImaniLogoIcon } from '../ImaniLogoIcon';
 
 interface ErrorFallbackProps {
   error?: Error | null;

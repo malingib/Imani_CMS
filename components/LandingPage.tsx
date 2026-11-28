@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, ArrowUpRight, Menu, X, Check, ChevronDown } from 'lucide-react';
-import { ImaniLogoIcon } from './Sidebar';
+import { ImaniLogoIcon } from './ImaniLogoIcon';
 
 interface LandingPageProps {
   onGetStarted: () => void;
@@ -95,7 +95,15 @@ const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
           <div className="relative">
             <div className="absolute -inset-4 rounded-[2rem] bg-[#dcd8fa] opacity-60 blur-2xl" aria-hidden="true" />
             <div className="relative overflow-hidden rounded-[1.5rem] border border-white bg-white p-2.5 shadow-[0_24px_70px_-34px_rgba(27,25,74,0.32)]">
-              <img src="https://images.unsplash.com/photo-1765947382559-93260e5d6c89?auto=format&fit=crop&fm=jpg&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&ixlib=rb-4.1.0&q=60&w=3000" alt="A congregation gathered together inside a church" className="aspect-[5/4] w-full rounded-[1.1rem] object-cover" loading="eager" fetchPriority="high" />
+              <img
+                src="https://images.unsplash.com/photo-1765947382559-93260e5d6c89?auto=format&fit=crop&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&ixlib=rb-4.1.0&q=70&w=1200"
+                srcSet="https://images.unsplash.com/photo-1765947382559-93260e5d6c89?auto=format&fit=crop&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&ixlib=rb-4.1.0&q=70&w=800 800w, https://images.unsplash.com/photo-1765947382559-93260e5d6c89?auto=format&fit=crop&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&ixlib=rb-4.1.0&q=70&w=1200 1200w, https://images.unsplash.com/photo-1765947382559-93260e5d6c89?auto=format&fit=crop&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&ixlib=rb-4.1.0&q=70&w=1600 1600w"
+                sizes="(min-width: 1024px) 520px, 100vw"
+                alt="A congregation gathered together inside a church"
+                className="aspect-[5/4] w-full rounded-[1.1rem] object-cover"
+                loading="eager"
+                fetchPriority="high"
+              />
             </div>
             <p className="mt-4 text-right text-[11px] font-medium tracking-[0.04em] text-[#77778b]">ONE CONNECTED WORKSPACE FOR CHURCH LIFE</p>
           </div>

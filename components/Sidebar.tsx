@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import {
   LayoutDashboard, Users, CalendarDays, Settings as SettingsIcon,
   LogOut, Layers, MessageSquare, BarChart3, PieChart, X,
-  Building2, ChevronDown, ShieldCheck, CreditCard, Receipt, Globe, Network
+  Building2, ChevronDown, ShieldCheck, CreditCard, Receipt, Globe, Network,
+  FileText
 } from 'lucide-react';
 import { AppView, User, UserRole } from '../types';
 import { getVisibleViewsForContext } from '../src/lib/view-routing';
+import { ImaniLogoIcon } from './ImaniLogoIcon';
 
 interface SidebarProps {
   currentView: AppView;
@@ -23,16 +25,7 @@ interface SidebarProps {
   activeContext?: 'workspace' | 'platform';
 }
 
-export const ImaniLogoIcon = ({ className = "w-full h-full" }: { className?: string }) => (
-  <svg viewBox="0 0 200 200" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="100" cy="100" r="80" fill="#1E293B" />
-    <circle cx="100" cy="100" r="70" stroke="white" strokeWidth="6" opacity="0.9" />
-    <path d="M60 140 V100 L100 70 L140 100 V140 H60Z" fill="white" opacity="0.9" />
-    <path d="M85 140 V115 C85 105 115 105 115 115 V140 H85Z" fill="#FFB800" />
-    <rect x="96" y="30" width="8" height="35" rx="2" fill="#FFB800" />
-    <rect x="85" y="40" width="30" height="8" rx="2" fill="#FFB800" />
-  </svg>
-);
+export { ImaniLogoIcon } from './ImaniLogoIcon';
 
 const adminItems = [
   { id: 'DASHBOARD', label: 'Dashboard', icon: LayoutDashboard, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN, UserRole.TREASURER, UserRole.SECRETARY] },
@@ -41,10 +34,13 @@ const adminItems = [
   { id: 'EVENTS', label: 'Calendar', icon: CalendarDays, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SECRETARY, UserRole.SUPER_ADMIN, UserRole.STAFF] },
   { id: 'COMMUNICATION', label: 'Outreach', icon: MessageSquare, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SECRETARY, UserRole.SUPER_ADMIN] },
   { id: 'GROUPS', label: 'Departments', icon: Layers, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN, UserRole.STAFF] },
+  { id: 'TEAMS', label: 'Teams', icon: Users, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN] },
+  { id: 'SUBSCRIPTIONS', label: 'Subscriptions', icon: CreditCard, roles: [UserRole.ADMIN, UserRole.SUPER_ADMIN] },
+  { id: 'REGISTRATION_REQUESTS', label: 'Registration Requests', icon: FileText, roles: [UserRole.ADMIN, UserRole.SUPER_ADMIN] },
   { id: 'REPORTS', label: 'Reports', icon: BarChart3, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN, UserRole.TREASURER] },
   { id: 'ANALYTICS', label: 'Analytics', icon: PieChart, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN] },
   { id: 'AUDIT_LOGS', label: 'System Audit', icon: ShieldCheck, roles: [UserRole.ADMIN, UserRole.SUPER_ADMIN] },
-  { id: 'BILLING', label: 'Subscription', icon: CreditCard, roles: [UserRole.ADMIN] },
+  { id: 'BILLING', label: 'Billing', icon: CreditCard, roles: [UserRole.ADMIN] },
   { id: 'PLATFORM_DASHBOARD', label: 'Superadmin Dashboard', icon: Globe, roles: [UserRole.SUPER_ADMIN] },
   { id: 'TENANTS', label: 'Client Workspace', icon: Network, roles: [UserRole.SUPER_ADMIN] },
 ];

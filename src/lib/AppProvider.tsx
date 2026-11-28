@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode, Suspense } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode, useMemo } from 'react';
 import { useSession } from './supabase-auth';
 import { useChurch } from './church-context';
 import { supabase } from './supabase-auth';
@@ -108,8 +108,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     viewingChurch: false,
   });
 
-  const isPlatformSession = state.currentUser?.role === UserRole.SUPER_ADMIN && !state.viewingChurch;
-  const churchId = isPlatformSession ? null : activeChurchId ?? state.currentUser?.churchId ?? null;
+  const isPlatformSession = useMemo(() => 
+    state.currentUser?.role === UserRole.SUPER_ADMIN && !state.viewingChurch, 
+    [state.currentUser?.role, state.viewingChurch]
+  );
+  
+  const churchId = useMemo(() => 
+    isPlatformSession ? null : activeChurchId ?? state.currentUser?.churchId ?? null, 
+    [isPlatformSession, activeChurchId, state.currentUser]
+  );
 
   const addToast = useCallback((message: string, type: Toast['type'] = 'success') => {
     const id = crypto.randomUUID();
@@ -165,15 +172,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // Active-church changes also retrigger this effect. Preserve an explicit
         // superadmin workspace selection for the same authenticated user.
         const isNewSession = prev.currentUser?.id !== nextUser.id;
+        const newViewingPlatform = nextUser.role === UserRole.SUPER_ADMIN
+          ? (isNewSession || !activeChurchId)
+          : false;
+        const newViewingChurch = nextUser.role === UserRole.SUPER_ADMIN
+          ? (!isNewSession && !!activeChurchId)
+          : !!(activeChurchId ?? nextUser.churchId);
+        
+        // Only update if values actually changed
+        if (prev.currentUser?.id === nextUser.id && 
+            prev.viewingPlatform === newViewingPlatform && 
+            prev.viewingChurch === newViewingChurch) {
+          return prev;
+        }
+        
         return {
           ...prev,
           currentUser: nextUser,
-          viewingPlatform: nextUser.role === UserRole.SUPER_ADMIN
-            ? (isNewSession || !activeChurchId)
-            : false,
-          viewingChurch: nextUser.role === UserRole.SUPER_ADMIN
-            ? (!isNewSession && !!activeChurchId)
-            : !!(activeChurchId ?? nextUser.churchId),
+          viewingPlatform: newViewingPlatform,
+          viewingChurch: newViewingChurch,
         };
       });
       if (nextUser.role !== UserRole.SUPER_ADMIN && !activeChurchId && nextUser.churchId) {
@@ -193,12 +210,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setState(prev => ({ ...prev, loading: 'ready', dataError: null }));
       return;
     }
+    
+    // Only trigger loading if we're not already in data-loading state
+    if (state.loading !== 'data-loading') {
+      setState(prev => ({ ...prev, loading: 'data-loading', dataError: null }));
+    }
+    
     const controller = new AbortController();
-    setState(prev => ({ ...prev, loading: 'data-loading', dataError: null }));
     const dateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     const today = new Date();
     const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
     const end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    
     Promise.all([
       appDataService.loadChurchAppData(churchId, 0, 100, controller.signal),
       appDataService.loadAllMembers(churchId, controller.signal),

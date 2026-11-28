@@ -154,14 +154,14 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
   if (submitSuccess) {
     return (
       <div className="imani-page imani-page--members mx-auto max-w-[1500px] space-y-6 pb-10">
-        <div className="bg-green-50 border border-green-200 rounded-lg p-6 text-center">
-          <svg className="mx-auto h-12 w-12 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div className="bg-white border border-[#dfe9e5] rounded-xl p-6 text-center">
+          <svg className="mx-auto h-12 w-12 text-[#58726d]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <h3 className="text-lg font-medium text-green-800 mt-2">Success!</h3>
-          <p className="text-green-700 mt-1">Member has been created successfully.</p>
+          <h3 className="text-lg font-semibold text-[#173b3a] mt-2">Member added</h3>
+          <p className="text-[#58726d] mt-1">The congregation directory has been updated.</p>
           <BaseButton 
-            onClick={() => setSubmitSuccess(false)} 
+            onClick={() => { setSubmitSuccess(false); setShowForm(true); }} 
             className="mt-4"
           >
             Add Another Member
@@ -173,7 +173,7 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
 
   return (
     <ErrorBoundary>
-      <div className="imani-page imani-page--members mx-auto max-w-2xl p-6">
+      <div className="imani-page imani-page--members mx-auto max-w-[1500px] space-y-6 pb-10">
         <ClientPageHeader
           title="Congregation"
           subtitle="Manage member records, contact details and membership status."

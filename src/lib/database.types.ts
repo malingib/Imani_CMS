@@ -39,6 +39,8 @@ export interface TransactionRow {
   created_at: string | null;
   updated_at: string | null;
   church_id: string | null;
+  fund_id: string | null;
+  project_id: string | null;
 }
 
 export interface ChurchEventRow {

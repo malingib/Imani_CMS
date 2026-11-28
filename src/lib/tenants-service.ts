@@ -39,6 +39,20 @@ export function createTenantsService(client: SupabaseLikeClient) {
     async updateChurchStatus(church: Pick<ChurchRecord, 'id'>, status: 'active' | 'suspended'): Promise<void> {
       const { error } = await client.from('churches').update({ status }).eq('id', church.id);
       if (error) throw new Error(error.message);
+
+      // Keep the subscription record in sync: it is the billing source of truth.
+      // Restore the previous state when reactivating a suspended workspace.
+      const { data: subscription } = await client.from('subscriptions')
+        .select('status')
+        .eq('church_id', church.id)
+        .maybeSingle();
+      const nextSubscriptionStatus = status === 'suspended'
+        ? 'suspended'
+        : subscription?.status === 'suspended' ? 'active' : subscription?.status || 'active';
+      const { error: subscriptionError } = await client.from('subscriptions')
+        .update({ status: nextSubscriptionStatus })
+        .eq('church_id', church.id);
+      if (subscriptionError) throw new Error(subscriptionError.message);
     },
   };
 }

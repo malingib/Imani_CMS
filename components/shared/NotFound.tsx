@@ -1,6 +1,6 @@
 import React from 'react';
 import { Home, Search, ArrowLeft } from 'lucide-react';
-import { ImaniLogoIcon } from '../Sidebar';
+import { ImaniLogoIcon } from '../ImaniLogoIcon';
 
 interface NotFoundProps {
   onHome?: () => void;

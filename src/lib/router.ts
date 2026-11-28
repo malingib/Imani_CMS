@@ -31,6 +31,8 @@ export const ROUTES: Record<AppView, Route> = {
   TENANTS: { view: 'TENANTS', path: '/tenants', label: 'Tenants' },
   INVITATIONS: { view: 'INVITATIONS', path: '/invitations', label: 'Invitations' },
   PLATFORM_SETTINGS: { view: 'PLATFORM_SETTINGS', path: '/platform-settings', label: 'Platform Settings' },
+  SELF_REGISTRATION: { view: 'SELF_REGISTRATION', path: '/register', label: 'Register' },
+  REGISTRATION_REQUESTS: { view: 'REGISTRATION_REQUESTS', path: '/admin/registration-requests', label: 'Registration Requests' },
 };
 
 /**

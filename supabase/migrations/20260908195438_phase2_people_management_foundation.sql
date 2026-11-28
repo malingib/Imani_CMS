@@ -9,7 +9,7 @@ create index if not exists member_follow_ups_church_member_idx on public.member_
 create index if not exists member_follow_ups_due_idx on public.member_follow_ups(church_id, due_at) where status in ('OPEN','IN_PROGRESS');
 create index if not exists member_status_history_member_idx on public.member_status_history(church_id, member_id, changed_at desc);
 create index if not exists members_church_name_idx on public.members(church_id, last_name, first_name);
-create index if not exists members_church_phone_idx on public.members(church_id, phone);
+-- members_church_phone_idx is redundant with uq_members_church_phone (church_id, phone).
 create index if not exists members_church_status_idx on public.members(church_id, status);
 alter table public.households enable row level security;
 alter table public.household_members enable row level security;

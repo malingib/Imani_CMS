@@ -13,9 +13,26 @@ export default defineConfig(({ command }) => {
       server: {
         middlewareMode: false,
       },
+      build: {
+        rollupOptions: {
+          output: {
+            manualChunks(id) {
+              if (!id.includes('node_modules')) return undefined;
+              if (id.includes('@supabase')) return 'supabase';
+              if (id.includes('recharts') || id.includes('/d3-')) return 'charts';
+              if (id.includes('lucide-react')) return 'icons';
+              if (/\/react\/|\/react-dom\/|\/react-router|\/scheduler\//.test(id)) return 'react-vendor';
+              return undefined;
+            },
+          },
+        },
+      },
       test: {
         include: ['src/**/*.test.ts', 'src/**/*.spec.ts', 'src/**/*.test.tsx', 'src/**/*.spec.tsx'],
         exclude: ['e2e/**', 'node_modules/**'],
+      },
+      css: {
+        postcss: './postcss.config.js',
       }
     };
 });

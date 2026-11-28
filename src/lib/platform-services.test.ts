@@ -113,21 +113,40 @@ describe("platform services", () => {
 
   it("sets tenant status explicitly instead of toggling trialing workspaces to active", async () => {
     const writes: unknown[] = [];
+    const subscriptionWrites: unknown[] = [];
     const client = {
       from(table: string) {
-        if (table !== "churches") throw new Error(`unexpected table ${table}`);
-        return {
-          update(payload: unknown) {
-            writes.push(payload);
-            return { eq: async (_column: string, _value: string) => ({ error: null }) };
-          },
-        };
+        if (table === "churches") {
+          return {
+            update(payload: unknown) {
+              writes.push(payload);
+              return { eq: async (_column: string, _value: string) => ({ error: null }) };
+            },
+          };
+        }
+        if (table === "subscriptions") {
+          return {
+            select() {
+              return {
+                eq() {
+                  return { maybeSingle: async () => ({ data: { status: "active" }, error: null }) };
+                },
+              };
+            },
+            update(payload: unknown) {
+              subscriptionWrites.push(payload);
+              return { eq: async (_column: string, _value: string) => ({ error: null }) };
+            },
+          };
+        }
+        throw new Error(`unexpected table ${table}`);
       },
     };
     const service = createTenantsService(client);
     await service.updateChurchStatus({ id: "church-trial" }, "suspended");
     await service.updateChurchStatus({ id: "church-suspended" }, "active");
     expect(writes).toEqual([{ status: "suspended" }, { status: "active" }]);
+    expect(subscriptionWrites).toEqual([{ status: "suspended" }, { status: "active" }]);
   });
 
   it("creates a church with subscription and optional invitation", async () => {

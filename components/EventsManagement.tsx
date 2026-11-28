@@ -11,6 +11,7 @@ import {
   Mail
 } from 'lucide-react';
 import { ChurchEvent, Member, RecurrenceType, ChurchEventType, User as UserType, UserRole } from '../types';
+import { ClientPageHeader } from './shared/ClientPageHeader';
 
 interface EventsManagementProps {
   events: ChurchEvent[];
@@ -139,19 +140,17 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
   return (
     <div className="imani-page imani-page--events space-y-8 animate-in fade-in duration-500 pb-10">
       {eventError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{eventError}</p>}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-          <h2 className="text-2xl font-semibold text-slate-800 tracking-tight text-brand-primary uppercase">Events Management</h2>
-          <p className="text-slate-500 mt-2 text-lg">Manage church events and track attendance.</p>
-        </div>
-        <div className="flex gap-3">
-          {!isReadOnly && currentUser?.role !== UserRole.MEMBER && (
-            <button onClick={() => setShowAddModal(true)} className="flex items-center gap-2 px-6 py-2.5 bg-brand-primary text-white rounded-xl font-black hover:bg-indigo-700 transition-all shadow-sm shadow-indigo-200 text-xs sm:text-sm">
+      <ClientPageHeader
+        title="Events"
+        subtitle="Manage church events and track attendance."
+        actions={
+          !isReadOnly && currentUser?.role !== UserRole.MEMBER ? (
+            <button onClick={() => setShowAddModal(true)} className="flex items-center gap-2 px-6 py-2.5 bg-brand-primary text-white rounded-xl font-black hover:bg-indigo-700 transition-all text-xs sm:text-sm">
               <Plus size={20} /> Schedule Event
             </button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       <div className="flex bg-white p-1.5 rounded-[1.5rem] border border-slate-200 shadow-sm self-start overflow-x-auto no-scrollbar max-w-full">
         <button onClick={() => setViewMode('GRID')} className={`px-6 py-3 rounded-2xl text-xs font-black transition-all flex items-center gap-2 whitespace-nowrap ${viewMode === 'GRID' ? 'bg-brand-primary text-white shadow-sm' : 'text-slate-400 hover:text-brand-primary'}`}><LayoutGrid size={16}/> Cards</button>

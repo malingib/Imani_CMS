@@ -31,6 +31,16 @@ CREATE TYPE notification_type AS ENUM ('SYSTEM', 'MPESA', 'MEMBER', 'EVENT');
 
 CREATE TYPE severity AS ENUM ('INFO', 'WARN', 'CRITICAL');
 
+-- Shared trigger function for keeping updated_at in sync. Later migrations
+-- attach it to every table that carries an updated_at column.
+CREATE OR REPLACE FUNCTION public.update_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
 -- Members
 CREATE TABLE members (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -206,5 +216,6 @@ CREATE TABLE audit_logs (
   timestamp text,
   severity severity DEFAULT 'INFO',
   metadata jsonb,
-  tenant_id text
+  tenant_id text,
+  created_at timestamptz DEFAULT now()
 );

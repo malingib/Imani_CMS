@@ -96,16 +96,36 @@ export function DashboardEnhanced({ churchId: churchIdProp }: { churchId?: strin
         throw new Error('No church context found');
       }
 
-      const [membersResult, transactionsResult] = await Promise.all([
-        supabase.from('members').select('*').eq('church_id', churchId),
-        supabase.from('transactions').select('*').eq('church_id', churchId).order('date', { ascending: false }),
-      ]);
-
-      if (membersResult.error) throw new Error(membersResult.error.message);
-      if (transactionsResult.error) throw new Error(transactionsResult.error.message);
-
-      setMembers(membersResult.data || []);
-      setTransactions(transactionsResult.data || []);
+      // Page through the complete church datasets. Supabase's default row cap
+      // must not silently truncate lifetime totals or the tithe history.
+      const loadMembers = async () => {
+        const rows: any[] = [];
+        for (let offset = 0; ; offset += 1000) {
+          const { data, error } = await supabase.from('members').select('*')
+            .eq('church_id', churchId).order('created_at', { ascending: false })
+            .range(offset, offset + 999);
+          if (error) throw new Error(error.message);
+          rows.push(...(data || []));
+          if (!data || data.length < 1000) break;
+        }
+        return rows;
+      };
+      const loadTransactions = async () => {
+        const rows: any[] = [];
+        for (let offset = 0; ; offset += 1000) {
+          const { data, error } = await supabase.from('transactions').select('*')
+            .eq('church_id', churchId).is('deleted_at', null)
+            .order('date', { ascending: false }).order('created_at', { ascending: false })
+            .range(offset, offset + 999);
+          if (error) throw new Error(error.message);
+          rows.push(...(data || []));
+          if (!data || data.length < 1000) break;
+        }
+        return rows;
+      };
+      const [allMembers, allTransactions] = await Promise.all([loadMembers(), loadTransactions()]);
+      setMembers(allMembers);
+      setTransactions(allTransactions);
     } catch (err) {
       console.error('Error fetching dashboard data:', err);
       setError(err instanceof Error ? err.message : 'Failed to load dashboard data');

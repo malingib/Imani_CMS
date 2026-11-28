@@ -9,10 +9,10 @@ async function postPayment(admin:any,intent:any,data:any){
  if(currency!=='KES'||amount!==Number(intent.amount)||reference!==intent.reference)throw new Error('Payment details do not match the stored intent.');
  const receipt=reference;
  const dateParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Nairobi',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
- const {error}=await admin.from('transactions').insert({church_id:intent.church_id,member_id:null,member_name:intent.payer_name||null,amount:intent.amount,type:intent.purpose,payment_method:'Paystack M-Pesa',date:dateParts,reference:receipt,category:'Income',notes:'Confirmed by Paystack charge.success webhook',phone_number:intent.phone_number,source:'INTEGRATED'});
+ const {error}=await admin.from('transactions').insert({church_id:intent.church_id,member_id:null,member_name:intent.payer_name||null,amount:intent.amount,type:intent.purpose,payment_method:'M-Pesa',date:dateParts,reference:receipt,category:'Income',notes:'Confirmed by Paystack charge.success webhook',phone_number:intent.phone_number,source:'INTEGRATED'});
  if(error&&error.code!=='23505')throw error;
  if(error?.code==='23505'){
-  const {data:existing,error:lookupError}=await admin.from('transactions').select('id,church_id,amount,type,reference').eq('reference',receipt).eq('payment_method','Paystack M-Pesa').eq('source','INTEGRATED').maybeSingle();
+  const {data:existing,error:lookupError}=await admin.from('transactions').select('id,church_id,amount,type,reference').eq('reference',receipt).eq('payment_method','M-Pesa').eq('source','INTEGRATED').maybeSingle();
   if(lookupError||!existing||existing.church_id!==intent.church_id||Number(existing.amount)!==Number(intent.amount)||existing.type!==intent.purpose)throw new Error('Payment reference conflicts with an existing ledger record.');
  }
  let smsStatus='not_sent';

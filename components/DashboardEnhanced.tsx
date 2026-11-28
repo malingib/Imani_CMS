@@ -419,10 +419,18 @@ export function DashboardEnhanced({ churchId: churchIdProp }: { churchId?: strin
   if (loading) {
     return (
       <div className={`${pageClass} space-y-6`} aria-busy="true" aria-label="Loading dashboard">
-        <div className="space-y-2">
-          <div className="h-3.5 w-32 animate-pulse rounded bg-[var(--nx-subtle)]"></div>
-          <div className="h-7 w-52 animate-pulse rounded bg-[var(--nx-subtle)]"></div>
+        <div className="h-8 w-56 animate-pulse rounded bg-[var(--nx-subtle)]" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((item) => <div key={item} className="h-24 animate-pulse rounded-xl bg-[var(--nx-subtle)]" />)}
         </div>
+        <div className="h-80 animate-pulse rounded-xl bg-[var(--nx-subtle)]" />
+      </div>
+    );
+  }
+
+  return (
+      <div className={pageClass}>
+        <ClientPageHeader title="Dashboard" subtitle="Your church at a glance." />
         <section className="space-y-5" aria-label="Church financial overview">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {([

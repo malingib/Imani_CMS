@@ -16,14 +16,14 @@
   --imani-chart-grid: #dde8e5;
 
   /* NexLink finance-dashboard tokens (shared cards, charts, tables). */
-  --nx-ink: #0c243c;
-  --nx-muted: #696981;
-  --nx-border: #eeeef3;
-  --nx-subtle: #f2f2f6;
-  --nx-accent: #5955d1;
-  --nx-accent-strong: #4a45c4;
-  --nx-accent-soft: #f5f5fc;
-  --nx-grid: #e8eef5;
+  --nx-ink: #173b3a;
+  --nx-muted: #58726d;
+  --nx-border: #dfe9e5;
+  --nx-subtle: #f5f8f7;
+  --nx-accent: #173b3a;
+  --nx-accent-strong: #102d2d;
+  --nx-accent-soft: #e8f0ee;
+  --nx-grid: #e5eeeb;
 }
 
 html, body, #root {
@@ -32,7 +32,7 @@ html, body, #root {
 }
 
 body {
-  background: linear-gradient(180deg, #f3f6f5 0%, #edf3f2 100%);
+  background: #f3f6f5;
   color: var(--imani-ink);
 }
 

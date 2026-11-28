@@ -421,3 +421,13 @@ verify_jwt = true
 # Public recovery endpoint: no user session is required; the handler validates input and rate-limits.
 [functions.password-reset]
 verify_jwt = false
+
+# Provider configuration endpoints are authenticated and enforce server-side roles.
+[functions.integration-settings]
+verify_jwt = true
+
+[functions.mobiwave-send]
+verify_jwt = true
+
+[functions.mobiwave-status]
+verify_jwt = true

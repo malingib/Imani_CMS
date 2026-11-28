@@ -3,7 +3,7 @@ const URL=Deno.env.get('SUPABASE_URL')||'',SERVICE=Deno.env.get('SUPABASE_SERVIC
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
 const hex=(bytes:Uint8Array)=>[...bytes].map(b=>b.toString(16).padStart(2,'0')).join('');
 const equal=(a:string,b:string)=>{if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;};
-async function hmac(key:string,message:Uint8Array){const cryptoKey=await crypto.subtle.importKey('raw',new TextEncoder().encode(key),{name:'HMAC',hash:'SHA-512'},false,['sign']);return hex(new Uint8Array(await crypto.subtle.sign('HMAC',cryptoKey,message)));}
+async function hmac(key:string,message:Uint8Array){const keyBytes=new TextEncoder().encode(key),messageBytes=new Uint8Array(message);const cryptoKey=await crypto.subtle.importKey('raw',keyBytes.buffer as ArrayBuffer,{name:'HMAC',hash:'SHA-512'},false,['sign']);return hex(new Uint8Array(await crypto.subtle.sign('HMAC',cryptoKey,messageBytes.buffer as ArrayBuffer)));}
 async function postPayment(admin:any,intent:any,data:any){
  const amount=Number(data.amount)/100,reference=String(data.reference||''),currency=String(data.currency||'');
  if(currency!=='KES'||amount!==Number(intent.amount)||reference!==intent.reference)throw new Error('Payment details do not match the stored intent.');

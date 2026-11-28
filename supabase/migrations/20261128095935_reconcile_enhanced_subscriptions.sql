@@ -114,22 +114,22 @@ ALTER TABLE public.tier_features ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.subscription_changes ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS subscription_events_tenant_access ON public.subscription_events;
-CREATE POLICY subscription_events_tenant_access ON public.subscription_events FOR ALL
+CREATE POLICY subscription_events_tenant_access ON public.subscription_events FOR ALL TO authenticated
   USING (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']))
   WITH CHECK (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']));
 
 DROP POLICY IF EXISTS subscription_usage_tenant_access ON public.subscription_usage;
-CREATE POLICY subscription_usage_tenant_access ON public.subscription_usage FOR ALL
+CREATE POLICY subscription_usage_tenant_access ON public.subscription_usage FOR ALL TO authenticated
   USING (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR', 'TREASURER']))
   WITH CHECK (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']));
 
 DROP POLICY IF EXISTS payment_methods_tenant_access ON public.payment_methods;
-CREATE POLICY payment_methods_tenant_access ON public.payment_methods FOR ALL
+CREATE POLICY payment_methods_tenant_access ON public.payment_methods FOR ALL TO authenticated
   USING (public.has_church_role(church_id, ARRAY['ADMIN', 'TREASURER']))
   WITH CHECK (public.has_church_role(church_id, ARRAY['ADMIN']));
 
 DROP POLICY IF EXISTS payment_failures_tenant_access ON public.payment_failures;
-CREATE POLICY payment_failures_tenant_access ON public.payment_failures FOR ALL
+CREATE POLICY payment_failures_tenant_access ON public.payment_failures FOR ALL TO authenticated
   USING (public.has_church_role(church_id, ARRAY['ADMIN', 'TREASURER']))
   WITH CHECK (public.has_church_role(church_id, ARRAY['ADMIN']));
 
@@ -138,9 +138,13 @@ CREATE POLICY tier_features_public_read ON public.tier_features FOR SELECT
   TO authenticated USING (true);
 
 DROP POLICY IF EXISTS subscription_changes_tenant_access ON public.subscription_changes;
-CREATE POLICY subscription_changes_tenant_access ON public.subscription_changes FOR ALL
+CREATE POLICY subscription_changes_tenant_access ON public.subscription_changes FOR ALL TO authenticated
   USING (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']))
   WITH CHECK (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']));
+
+REVOKE ALL ON TABLE public.subscription_events, public.subscription_usage, public.payment_methods, public.payment_failures, public.tier_features, public.subscription_changes FROM PUBLIC, anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.subscription_events, public.subscription_usage, public.payment_methods, public.payment_failures, public.subscription_changes TO authenticated;
+GRANT SELECT ON TABLE public.tier_features TO authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Tier feature catalogue

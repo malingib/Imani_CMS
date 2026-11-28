@@ -59,7 +59,8 @@ Database RLS and server-side role checks remain enabled. Church staff are resolv
 
 1. **Supabase** — Create a project at supabase.com, copy your URL + anon key
 2. **Gemini AI** (optional) — Get an API key from Google AI Studio, store it as the `GEMINI_API_KEY` Supabase secret; the Edge Function uses `gemini-3.5-flash-lite` with bounded output and transient-503 backoff
-3. **M-Pesa** (optional) — Configure via the Settings page after login
+3. **M-Pesa Daraja** (optional) — Configure platform credentials in Platform Settings or a church-specific override in Church Settings. Production reconciliation requires the consumer key, consumer secret, LNM passkey, shortcode, initiator name and Safaricom-encrypted security credential.
+4. **MobiWave SMS** (optional) — Configure a platform API token and approved sender ID, or a church-specific override, through the Integrations settings. Provider secrets are stored in Supabase Vault and are never exposed to the browser.
 
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
@@ -87,3 +88,8 @@ The sending domain must be verified with Resend. The password-reset endpoint is 
 2. Platform owners create client workspaces and invite the first church administrator.
 3. Church administrators invite additional staff using the supported invitation workflow.
 4. Membership roles are managed through the server-authorised membership RPCs; do not write role claims or membership rows directly from a browser client.
+
+
+## Cloudflare build verification
+
+Cloudflare Pages builds from GitHub `main`. Every preview and production build runs TypeScript checking, the Vitest suite, and the production Vite build in sequence. Supabase Edge Function checks and tests are defined in `.github/workflows/ci.yml`.

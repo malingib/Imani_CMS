@@ -88,3 +88,8 @@ The sending domain must be verified with Resend. The password-reset endpoint is 
 2. Platform owners create client workspaces and invite the first church administrator.
 3. Church administrators invite additional staff using the supported invitation workflow.
 4. Membership roles are managed through the server-authorised membership RPCs; do not write role claims or membership rows directly from a browser client.
+
+
+## Cloudflare build verification
+
+Cloudflare Pages builds from GitHub `main`. Every preview and production build runs TypeScript checking, the Vitest suite, and the production Vite build in sequence. Supabase Edge Function checks and tests are defined in `.github/workflows/ci.yml`.

@@ -101,7 +101,7 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
 
   const handleSetBudgetAction = async () => {
     setSaveError('');
-    const monthIsValid = /^\\d{4}-(0[1-9]|1[0-2])$/.test(budgetForm.month);
+    const monthIsValid = /^\d{4}-(0[1-9]|1[0-2])$/.test(budgetForm.month);
     if (!budgetForm.category.trim() || !Number.isFinite(budgetForm.amount) || budgetForm.amount <= 0
       || !Number.isFinite(budgetForm.spent) || budgetForm.spent < 0 || !monthIsValid) {
       setSaveError('Enter a category, a positive budget, a valid spent amount and a month in YYYY-MM format.');

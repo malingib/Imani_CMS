@@ -274,13 +274,7 @@ export function AppRoutesEnhanced() {
           churchName={activeChurch?.name}
           onMenuClick={() => setMobileNavOpen(true)}
           unreadCount={notifications.filter((n) => !n.read).length + (dataError && !errorDismissed ? 1 : 0)}
-          onSearch={(query) => {
-            navigate(`/dashboard?q=${encodeURIComponent(query)}`);
-          }}
           onNotificationClick={() => setNotifOpen((open) => !open)}
-          onThemeToggle={() => {
-            // Theme is controlled by the Header component itself.
-          }}
           onLogout={handleLogout}
         />
 

@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS public.custom_role_permissions (
 );
 
 -- ---------------------------------------------------------------------------
--- Row level security
+-- Row level security and API grants
 -- ---------------------------------------------------------------------------
 ALTER TABLE public.teams ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.team_members ENABLE ROW LEVEL SECURITY;
@@ -79,45 +79,74 @@ ALTER TABLE public.role_permissions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.custom_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.custom_role_permissions ENABLE ROW LEVEL SECURITY;
 
+REVOKE ALL ON TABLE public.teams, public.team_members, public.permissions, public.role_permissions, public.custom_roles, public.custom_role_permissions FROM PUBLIC, anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.teams, public.team_members, public.permissions, public.role_permissions, public.custom_roles, public.custom_role_permissions TO authenticated;
+
 DROP POLICY IF EXISTS teams_tenant_access ON public.teams;
 DROP POLICY IF EXISTS teams_tenant_read ON public.teams;
-CREATE POLICY teams_tenant_access ON public.teams FOR ALL
+DROP POLICY IF EXISTS teams_tenant_insert ON public.teams;
+DROP POLICY IF EXISTS teams_tenant_update ON public.teams;
+DROP POLICY IF EXISTS teams_tenant_delete ON public.teams;
+CREATE POLICY teams_tenant_read ON public.teams FOR SELECT TO authenticated
+  USING (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR', 'TREASURER', 'SECRETARY', 'STAFF']));
+CREATE POLICY teams_tenant_insert ON public.teams FOR INSERT TO authenticated
+  WITH CHECK (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']));
+CREATE POLICY teams_tenant_update ON public.teams FOR UPDATE TO authenticated
   USING (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']))
   WITH CHECK (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']));
-CREATE POLICY teams_tenant_read ON public.teams FOR SELECT
-  USING (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR', 'TREASURER', 'SECRETARY', 'STAFF']));
+CREATE POLICY teams_tenant_delete ON public.teams FOR DELETE TO authenticated
+  USING (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']));
 
 DROP POLICY IF EXISTS team_members_tenant_access ON public.team_members;
 DROP POLICY IF EXISTS team_members_tenant_read ON public.team_members;
-CREATE POLICY team_members_tenant_access ON public.team_members FOR ALL
+DROP POLICY IF EXISTS team_members_tenant_insert ON public.team_members;
+DROP POLICY IF EXISTS team_members_tenant_update ON public.team_members;
+DROP POLICY IF EXISTS team_members_tenant_delete ON public.team_members;
+CREATE POLICY team_members_tenant_read ON public.team_members FOR SELECT TO authenticated
+  USING (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR', 'TREASURER', 'SECRETARY', 'STAFF']));
+CREATE POLICY team_members_tenant_insert ON public.team_members FOR INSERT TO authenticated
+  WITH CHECK (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']));
+CREATE POLICY team_members_tenant_update ON public.team_members FOR UPDATE TO authenticated
   USING (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']))
   WITH CHECK (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']));
-CREATE POLICY team_members_tenant_read ON public.team_members FOR SELECT
-  USING (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR', 'TREASURER', 'SECRETARY', 'STAFF']));
+CREATE POLICY team_members_tenant_delete ON public.team_members FOR DELETE TO authenticated
+  USING (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']));
 
 DROP POLICY IF EXISTS permissions_public_read ON public.permissions;
-CREATE POLICY permissions_public_read ON public.permissions FOR SELECT
-  TO authenticated USING (true);
 DROP POLICY IF EXISTS permissions_super_admin_write ON public.permissions;
-CREATE POLICY permissions_super_admin_write ON public.permissions FOR ALL
+DROP POLICY IF EXISTS permissions_super_admin_insert ON public.permissions;
+DROP POLICY IF EXISTS permissions_super_admin_update ON public.permissions;
+DROP POLICY IF EXISTS permissions_super_admin_delete ON public.permissions;
+CREATE POLICY permissions_public_read ON public.permissions FOR SELECT TO authenticated USING (true);
+CREATE POLICY permissions_super_admin_insert ON public.permissions FOR INSERT TO authenticated
+  WITH CHECK (public.app_role() = 'SUPER_ADMIN');
+CREATE POLICY permissions_super_admin_update ON public.permissions FOR UPDATE TO authenticated
   USING (public.app_role() = 'SUPER_ADMIN')
   WITH CHECK (public.app_role() = 'SUPER_ADMIN');
+CREATE POLICY permissions_super_admin_delete ON public.permissions FOR DELETE TO authenticated
+  USING (public.app_role() = 'SUPER_ADMIN');
 
 DROP POLICY IF EXISTS role_permissions_tenant_access ON public.role_permissions;
 DROP POLICY IF EXISTS role_permissions_read ON public.role_permissions;
-CREATE POLICY role_permissions_read ON public.role_permissions FOR SELECT
-  TO authenticated USING (true);
-CREATE POLICY role_permissions_tenant_access ON public.role_permissions FOR ALL
+DROP POLICY IF EXISTS role_permissions_insert ON public.role_permissions;
+DROP POLICY IF EXISTS role_permissions_update ON public.role_permissions;
+DROP POLICY IF EXISTS role_permissions_delete ON public.role_permissions;
+CREATE POLICY role_permissions_read ON public.role_permissions FOR SELECT TO authenticated USING (true);
+CREATE POLICY role_permissions_insert ON public.role_permissions FOR INSERT TO authenticated
+  WITH CHECK (public.app_role() = 'SUPER_ADMIN');
+CREATE POLICY role_permissions_update ON public.role_permissions FOR UPDATE TO authenticated
   USING (public.app_role() = 'SUPER_ADMIN')
   WITH CHECK (public.app_role() = 'SUPER_ADMIN');
+CREATE POLICY role_permissions_delete ON public.role_permissions FOR DELETE TO authenticated
+  USING (public.app_role() = 'SUPER_ADMIN');
 
 DROP POLICY IF EXISTS custom_roles_tenant_access ON public.custom_roles;
-CREATE POLICY custom_roles_tenant_access ON public.custom_roles FOR ALL
+CREATE POLICY custom_roles_tenant_access ON public.custom_roles FOR ALL TO authenticated
   USING (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']))
   WITH CHECK (public.has_church_role(church_id, ARRAY['ADMIN', 'PASTOR']));
 
 DROP POLICY IF EXISTS custom_role_permissions_tenant_access ON public.custom_role_permissions;
-CREATE POLICY custom_role_permissions_tenant_access ON public.custom_role_permissions FOR ALL
+CREATE POLICY custom_role_permissions_tenant_access ON public.custom_role_permissions FOR ALL TO authenticated
   USING (EXISTS (
     SELECT 1 FROM public.custom_roles cr
     WHERE cr.id = custom_role_permissions.custom_role_id

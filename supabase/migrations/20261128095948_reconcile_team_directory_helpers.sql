@@ -50,7 +50,7 @@ AS $$
   LIMIT 1
 $$;
 
-REVOKE ALL ON FUNCTION public.team_members_directory(uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.find_church_staff_id(uuid, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.team_members_directory(uuid) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.find_church_staff_id(uuid, text) TO authenticated;
+REVOKE ALL ON FUNCTION public.team_members_directory(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.find_church_staff_id(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.team_members_directory(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.find_church_staff_id(uuid, text) TO authenticated, service_role;

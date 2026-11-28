@@ -8,13 +8,29 @@ async function postPayment(admin:any,intent:any,data:any){
  const amount=Number(data.amount)/100,reference=String(data.reference||''),currency=String(data.currency||'');
  if(currency!=='KES'||amount!==Number(intent.amount)||reference!==intent.reference)throw new Error('Payment details do not match the stored intent.');
  const receipt=reference;
- const {error}=await admin.from('transactions').insert({church_id:intent.church_id,member_id:null,member_name:intent.payer_name||null,amount:intent.amount,type:intent.purpose,payment_method:'Paystack M-Pesa',date:new Date().toISOString().slice(0,10),reference:receipt,category:'Income',notes:'Confirmed by Paystack charge.success webhook',phone_number:intent.phone_number,source:'INTEGRATED'});
+ const dateParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Nairobi',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const {error}=await admin.from('transactions').insert({church_id:intent.church_id,member_id:null,member_name:intent.payer_name||null,amount:intent.amount,type:intent.purpose,payment_method:'Paystack M-Pesa',date:dateParts,reference:receipt,category:'Income',notes:'Confirmed by Paystack charge.success webhook',phone_number:intent.phone_number,source:'INTEGRATED'});
  if(error&&error.code!=='23505')throw error;
  if(error?.code==='23505'){
   const {data:existing,error:lookupError}=await admin.from('transactions').select('id,church_id,amount,type,reference').eq('reference',receipt).eq('payment_method','Paystack M-Pesa').eq('source','INTEGRATED').maybeSingle();
   if(lookupError||!existing||existing.church_id!==intent.church_id||Number(existing.amount)!==Number(intent.amount)||existing.type!==intent.purpose)throw new Error('Payment reference conflicts with an existing ledger record.');
  }
- await admin.from('paystack_payment_intents').update({status:'succeeded',provider_status:'success',provider_message:'Payment confirmed and posted to the church ledger.',provider_payload:data,paid_at:new Date().toISOString()}).eq('id',intent.id).in('status',['pending','initiating','verification_required']);
+ let smsStatus='not_sent';
+ try {
+  const readConfig=async(scope:'church'|'platform',churchId:string|null)=>{
+   const {data,error}=await admin.rpc('integration_config_get',{p_scope:scope,p_church_id:churchId,p_provider:'mobiwave'});
+   if(error)throw error;const row=Array.isArray(data)?data[0]:data;
+   return row?.secret&&row?.settings?{secret:row.secret as Record<string,unknown>,settings:row.settings as Record<string,unknown>}:null;
+  };
+  const cfg=await readConfig('church',String(intent.church_id))||await readConfig('platform',null);
+  const token=String(cfg?.secret.apiToken||''),sender=String(cfg?.settings.senderId||'');
+  if(token&&sender){
+   const payer=String(intent.payer_name||'').trim(),msg='Imani: Thank you'+(payer?', '+payer:'')+'. We have received KES '+Number(intent.amount).toLocaleString('en-KE')+' via Paystack M-Pesa. Reference: '+reference+'.';
+   const sms=await fetch('https://sms.mobiwave.co.ke/api/v3/sms/send',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({recipient:String(intent.phone_number),sender_id:sender,type:'plain',message:msg}),signal:AbortSignal.timeout(12000)});
+   const result=await sms.json().catch(()=>null);smsStatus=sms.ok&&result?.status==='success'?'sent':'failed';
+  }else smsStatus='not_configured';
+ } catch { smsStatus='failed'; }
+ await admin.from('paystack_payment_intents').update({status:'succeeded',provider_status:'success',provider_message:'Payment confirmed and posted to the church ledger.',provider_payload:data,paid_at:new Date().toISOString(),sms_status:smsStatus}).eq('id',intent.id).in('status',['pending','initiating','verification_required']);
 }
 Deno.serve(async(req:Request)=>{
  if(req.method!=='POST')return json(405,{error:'Method not allowed.'});

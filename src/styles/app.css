@@ -599,3 +599,32 @@
 .imani-workspace aside.sidebar button.bg-teal-600:hover {
   background-color: var(--nx-accent-strong) !important;
 }
+
+/* Imani client workspace visual system: solid surfaces, deep teal and restrained brass. */
+.imani-workspace, .imani-platform { background: #f3f6f5 !important; }
+.imani-client-sidebar { box-shadow: none !important; }
+.imani-client-header { left: 0; }
+@media (min-width: 1024px) { .imani-client-header { left: 16rem; } }
+.nx-workspace-main { padding-top: 5rem !important; }
+@media (min-width: 640px) { .nx-workspace-main { padding-top: 5.5rem !important; } }
+.imani-page--dashboard {
+  --nx-ink: #173b3a; --nx-muted: #58726d; --nx-border: #dfe9e5;
+  --nx-subtle: #f5f8f7; --nx-accent: #173b3a; --nx-accent-strong: #102d2d;
+  --nx-accent-soft: #e8f0ee; --nx-grid: #e5eeeb; --page-rule: #dfe9e5;
+  --page-muted: #58726d; --page-ink: #173b3a; --page-paper: #ffffff;
+  --page-subtle: #f5f8f7; background: transparent !important;
+  border: 0 !important; padding: 0 !important;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.imani-page--dashboard .nx-card {
+  background: #ffffff !important; border: 1px solid #dfe9e5 !important;
+  border-radius: .7rem !important; box-shadow: none !important;
+}
+.imani-page--dashboard .nx-kpi-label { color: #58726d; font-size: .8rem; font-weight: 500; }
+.imani-page--dashboard .nx-kpi-value { color: #173b3a; font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.imani-page--dashboard .recharts-cartesian-grid line { stroke: #e5eeeb !important; }
+.imani-page--dashboard .recharts-legend-item-text { color: #58726d !important; }
+@media (max-width: 1023px) {
+  .imani-client-header { left: 0 !important; }
+  .nx-workspace-main { padding-left: 1rem !important; padding-right: 1rem !important; }
+}

@@ -93,7 +93,7 @@ export function AppRoutesEnhanced() {
   const { activeChurch } = useChurch();
   const [notifOpen, setNotifOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const currentView = pathToView(location.hash.replace('#', '')) || 'DASHBOARD';
+  const currentView = pathToView(location.pathname) || 'DASHBOARD';
   const [errorDismissed, setErrorDismissed] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
 

@@ -171,44 +171,6 @@ export function DashboardEnhanced({ churchId: churchIdProp }: { churchId?: strin
     };
   }, [members, transactions]);
 
-  // Monthly target: this month's giving measured against last month's.
-  const target = useMemo(() => {
-    const now = new Date();
-    const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-    let thisMonth = 0;
-    let lastMonth = 0;
-    let today = 0;
-    let count = 0;
-
-    transactions.forEach((t) => {
-      if (t.category !== 'Income') return;
-      const date = new Date(t.date);
-      if (Number.isNaN(date.getTime())) return;
-      const amount = Number(t.amount || 0);
-      if (date >= startOfThisMonth) {
-        thisMonth += amount;
-        count += 1;
-      } else if (date >= startOfLastMonth) lastMonth += amount;
-      if (date >= startOfToday) today += amount;
-    });
-
-    const percent = lastMonth > 0 ? Math.round((thisMonth / lastMonth) * 100) : thisMonth > 0 ? 100 : 0;
-    const delta = lastMonth > 0 ? Math.round(((thisMonth - lastMonth) / lastMonth) * 100) : null;
-
-    return {
-      thisMonth,
-      lastMonth,
-      today,
-      count,
-      percent,
-      delta,
-      monthLabel: now.toLocaleString('en', { month: 'long' }),
-    };
-  }, [transactions]);
-
   // Revenue vs Expenses for the selected year.
   const financeChart = useMemo<ChartData>(() => {
     const now = new Date();

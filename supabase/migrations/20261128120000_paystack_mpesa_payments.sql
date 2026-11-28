@@ -32,5 +32,5 @@ DROP TRIGGER IF EXISTS set_paystack_payment_intent_updated_at ON public.paystack
 CREATE TRIGGER set_paystack_payment_intent_updated_at BEFORE UPDATE ON public.paystack_payment_intents
 FOR EACH ROW EXECUTE FUNCTION public.set_paystack_payment_intent_updated_at();
 CREATE UNIQUE INDEX IF NOT EXISTS transactions_integrated_paystack_reference_unique
-ON public.transactions(reference) WHERE source='INTEGRATED' AND payment_method='Paystack M-Pesa' AND reference IS NOT NULL;
+ON public.transactions(reference) WHERE source='INTEGRATED' AND payment_method='M-Pesa' AND reference IS NOT NULL;
 COMMIT;

@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Coins, CreditCard, BarChart3, Users, RefreshCw } from 'lucide-react';
 import { useApp } from '../src/lib/AppProvider';
 import { ClientPageHeader } from './shared/ClientPageHeader';
-import { StatsCard } from './StatsCard';
 import { Chart, FinanceChart, type ChartData, type ChartLegendRow } from './Chart';
 import { DataTable } from './DataTable';
 import { supabase } from '../src/lib/supabase';
@@ -54,40 +53,6 @@ const initialsOf = (name: string) =>
     .slice(0, 2)
     .map((word) => word[0]?.toUpperCase() ?? '')
     .join('') || 'CH';
-
-/** Semicircular gauge, NexLink Monthly Target style. */
-function Gauge({ percent, value, label }: { percent: number; value: string; label: string }) {
-  const clamped = Math.max(0, Math.min(100, percent));
-  const radius = 78;
-  const arcLength = Math.PI * radius;
-  const dash = (clamped / 100) * arcLength;
-  const arc = `M 22 96 A ${radius} ${radius} 0 0 1 178 96`;
-
-  return (
-    <svg
-      viewBox="0 0 200 116"
-      className="w-full max-w-[240px]"
-      role="img"
-      aria-label={`${label}: ${value}`}
-    >
-      <path d={arc} fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="14" strokeLinecap="round" />
-      <path
-        d={arc}
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="14"
-        strokeLinecap="round"
-        strokeDasharray={`${dash} ${arcLength}`}
-      />
-      <text x="100" y="80" textAnchor="middle" fill="#ffffff" style={{ fontSize: 26, fontWeight: 700 }}>
-        {value}
-      </text>
-      <text x="100" y="99" textAnchor="middle" fill="rgba(255,255,255,0.85)" style={{ fontSize: 12 }}>
-        {label}
-      </text>
-    </svg>
-  );
-}
 
 /* ----------------------------------------------------------------- component */
 
@@ -399,7 +364,7 @@ export function DashboardEnhanced({ churchId: churchIdProp }: { churchId?: strin
       title: 'Name',
       render: (_value: unknown, row: TransactionRow) => (
         <span className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eceafd] text-xs font-bold text-[var(--nx-accent)]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e8f0ee] text-xs font-bold text-[var(--nx-accent)]">
             {row.initials}
           </span>
           <span className="font-medium text-[var(--nx-ink)]">{row.name}</span>

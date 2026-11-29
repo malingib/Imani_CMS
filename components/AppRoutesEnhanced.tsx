@@ -121,12 +121,18 @@ export function AppRoutesEnhanced() {
   // Close notification panel when clicking outside
   useEffect(() => {
     if (!notifOpen) return;
-    const handler = (e: MouseEvent) => { 
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) 
-        setNotifOpen(false); 
+    const handler = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) setNotifOpen(false);
+    };
+    const keyHandler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNotifOpen(false);
     };
     document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener('keydown', keyHandler);
+    return () => {
+      document.removeEventListener('mousedown', handler);
+      document.removeEventListener('keydown', keyHandler);
+    };
   }, [notifOpen]);
 
   // Public pages (marketing site, login, invite acceptance) paint immediately.
@@ -333,7 +339,7 @@ export function AppRoutesEnhanced() {
         )}
 
         {/* Page Content */}
-        <main className="nx-workspace-main flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main className="nx-workspace-main flex-1 overflow-y-auto p-4 pt-20 sm:p-6 sm:pt-20 lg:p-8 lg:pt-20">
           <ErrorBoundary>
             <Routes>
               {/* Public routes */}

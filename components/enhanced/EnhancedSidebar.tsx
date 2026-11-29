@@ -26,6 +26,7 @@ const items: Item[] = [
   { id: 'events', title: 'Calendar', icon: CalendarDays, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SECRETARY, UserRole.STAFF, UserRole.SUPER_ADMIN] },
   { id: 'communication', title: 'Outreach', icon: MessageSquare, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SECRETARY, UserRole.SUPER_ADMIN] },
   { id: 'groups', title: 'Departments', icon: Layers, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.STAFF, UserRole.SUPER_ADMIN] },
+  { id: 'teams', title: 'Teams', icon: Users, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN] },
   { id: 'reports', title: 'Reports', icon: BarChart3, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.TREASURER, UserRole.SUPER_ADMIN] },
   { id: 'analytics', title: 'Analytics', icon: PieChart, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN] },
   { id: 'audit-logs', title: 'Audit trail', icon: ShieldCheck, roles: [UserRole.ADMIN, UserRole.SUPER_ADMIN] },
@@ -73,7 +74,7 @@ export function EnhancedSidebar({
           <button type="button" onClick={onClose} aria-label="Close navigation" className="rounded-md p-2 text-slate-500 hover:bg-slate-100 lg:hidden"><X size={18}/></button>
         </div>
         <nav className="min-h-0 flex-1 overflow-y-auto px-3 pb-5" aria-label="Main navigation">
-          {renderItems('Workspace', visible.filter(item => ['dashboard','members','finance','events','communication','groups'].includes(item.id)))}
+          {renderItems('Workspace', visible.filter(item => ['dashboard','members','finance','events','communication','groups','teams'].includes(item.id)))}
           {renderItems('Insights', visible.filter(item => ['reports','analytics'].includes(item.id)))}
           {renderItems('Administration', visible.filter(item => ['audit-logs','billing','registration-requests','settings'].includes(item.id)))}
         </nav>

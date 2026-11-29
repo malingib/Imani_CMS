@@ -59,9 +59,6 @@ export interface TeamPermission {
 export interface TeamAnalytics {
   totalTeams: number;
   totalMembers: number;
-  teamGrowth: number;
-  activeTeams: number;
-  inactiveTeams: number;
 }
 
 export interface EnhancedTeamService {
@@ -457,31 +454,20 @@ export function createEnhancedTeamService() {
     },
     
     async getTeamAnalytics(churchId: string): Promise<TeamAnalytics> {
-      const { data: teams } = await supabase
-        .from('teams')
-        .select('*', { count: 'exact' })
-        .eq('church_id', churchId);
-      
-      const { count: totalMembers } = await supabase
-        .from('team_members')
-        .select('*', { count: 'exact', head: true })
-        .eq('church_id', churchId);
-      
-      const { data: recentActivity } = await supabase
-        .from('audit_logs')
-        .select('*')
-        .eq('church_id', churchId)
-        .gte('timestamp', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
-      
+      const [{ count: totalTeams, error: teamsError }, { count: totalMembers, error: membersError }] = await Promise.all([
+        supabase.from('teams').select('id', { count: 'exact', head: true }).eq('church_id', churchId),
+        supabase.from('team_members').select('id', { count: 'exact', head: true }).eq('church_id', churchId),
+      ]);
+
+      if (teamsError) throw new Error(teamsError.message);
+      if (membersError) throw new Error(membersError.message);
+
       return {
-        totalTeams: teams?.length || 0,
+        totalTeams: totalTeams || 0,
         totalMembers: totalMembers || 0,
-        teamGrowth: recentActivity?.length || 0,
-        activeTeams: teams?.filter(t => t.created_at > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()).length || 0,
-        inactiveTeams: teams?.filter(t => t.created_at <= new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()).length || 0,
       };
     },
-    
+
     async getTeamActivity(teamId: string, startDate?: string, endDate?: string) {
       const query = supabase
         .from('audit_logs')

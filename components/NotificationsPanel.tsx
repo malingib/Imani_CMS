@@ -55,7 +55,7 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
               Mark all as read
             </button>
           )}
-          <button onClick={onClose} className="p-2 hover:bg-white rounded-lg transition-colors text-slate-400">
+          <button type="button" aria-label="Close notifications" onClick={onClose} className="p-2 hover:bg-white rounded-lg transition-colors text-slate-400">
             <X size={18} />
           </button>
         </div>
@@ -111,13 +111,7 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
         )}
       </div>
 
-      {notifications.length > 0 && (
-        <div className="p-4 bg-slate-50 border-t border-slate-100 text-center">
-          <button className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-indigo-600 transition-colors">
-            View All Notifications
-          </button>
-        </div>
-      )}
+
     </div>
   );
 };

@@ -23,12 +23,8 @@ interface CommunicationCenterProps {
 const CommunicationCenter: React.FC<CommunicationCenterProps> = ({ members, churchId, logs, onSendBroadcast, currentUser, addToast }) => {
   const [activeTab, setActiveTab] = useState<'LOGS' | 'COMPOSE' | 'AUTOMATION' | 'TEMPLATES'>('LOGS');
   const [searchTerm, setSearchTerm] = useState('');
-  const [messageType, setMessageType] = useState<'SMS' | 'Email' | 'WhatsApp'>('SMS');
   const [broadcastTarget, setBroadcastTarget] = useState('All Members');
   const [content, setContent] = useState('');
-  const [subject, setSubject] = useState('');
-  const [scheduledDate, setScheduledDate] = useState('');
-  const [scheduledTime, setScheduledTime] = useState('');
   const [showLogDetails, setShowLogDetails] = useState<CommunicationLog | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [deliveryStatuses, setDeliveryStatuses] = useState<Record<string, { status: string; deliveredAt?: string }>>({});
@@ -37,8 +33,6 @@ const CommunicationCenter: React.FC<CommunicationCenterProps> = ({ members, chur
   // Templates
   const templates: CommunicationTemplate[] = [
     { id: 't1', name: 'M-Pesa Tithe Receipt', content: 'Jambo {name}, we have received your Tithe of KES {amount}. May the Lord bless the work of your hands! Reference: {ref}. Imani Parish.', type: 'SMS' },
-    { id: 't2', name: 'Sunday Service Invite', content: 'Blessed morning! We invite you to our Sunday Service at Main Sanctuary from 9:00 AM. Topic: "Walking in Faith". Karibu Sana!', type: 'WhatsApp' },
-    { id: 't3', name: 'Bereavement Notice', content: 'Dear Church Family, we are saddened to announce the passing of {name}. Let us stand with the family in prayer. Viewing at {location} on {date}.', type: 'Email' },
     { id: 't4', name: 'Harambee Reminder', content: 'Reminder: Our Project Harambee is this Sunday. Let us come together to build the sanctuary. "God loves a cheerful giver."', type: 'SMS' }
   ];
 
@@ -51,10 +45,6 @@ const CommunicationCenter: React.FC<CommunicationCenterProps> = ({ members, chur
     }
     if (/\{(?:name|amount|ref|location|date)\}/i.test(content)) {
       addToast?.('Replace the template placeholders before sending. Personalised variable expansion is not enabled for this dispatch.', 'error');
-      return;
-    }
-    if (messageType !== 'SMS') {
-      addToast?.('Only SMS delivery is connected. Email and WhatsApp are not enabled in this workspace.', 'error');
       return;
     }
     if (!churchId) {
@@ -97,7 +87,7 @@ const CommunicationCenter: React.FC<CommunicationCenterProps> = ({ members, chur
 
     const log: CommunicationLog = {
       id: crypto.randomUUID(), type: 'SMS', recipientCount: recipients.length,
-      targetGroupName: broadcastTarget, subject: subject.trim() || 'SMS broadcast',
+      targetGroupName: broadcastTarget, subject: 'SMS broadcast',
       content: content.trim(), date: new Date().toISOString(), status: 'Sent', sender: currentUser.name,
       ...(providerMessageId ? { deliveryBreakdown: { delivered: 0, opened: 0, failed: 0, providerMessageId, providerStatus: 'sent' } } : {}),
     };
@@ -134,16 +124,11 @@ const CommunicationCenter: React.FC<CommunicationCenterProps> = ({ members, chur
 
   const useTemplate = (t: CommunicationTemplate) => {
     setContent(t.content);
-    setMessageType(t.type);
-    if (t.subject) setSubject(t.subject);
     setActiveTab('COMPOSE');
   };
 
   const resetForm = () => {
     setContent('');
-    setSubject('');
-    setScheduledDate('');
-    setScheduledTime('');
     setBroadcastTarget('All Members');
   };
 
@@ -264,10 +249,6 @@ const CommunicationCenter: React.FC<CommunicationCenterProps> = ({ members, chur
                </button>
             </div>
           ))}
-          <div className="bg-slate-50 border-2 border-dashed border-slate-200 p-5 rounded-xl flex flex-col items-center justify-center text-center space-y-4">
-             <div className="w-12 h-12 rounded-full bg-white border border-slate-100 flex items-center justify-center text-slate-200 shadow-inner"><Plus size={24}/></div>
-             <p className="text-xs sm:text-sm font-bold text-slate-400">Save your custom messages as templates for the whole team.</p>
-          </div>
         </div>
       )}
 
@@ -277,10 +258,8 @@ const CommunicationCenter: React.FC<CommunicationCenterProps> = ({ members, chur
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-3">
                 <label className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Channel</label>
-                <div className="flex gap-2">
-                  {(['SMS', 'Email', 'WhatsApp'] as const).map(t => (
-                    <button key={t} onClick={() => setMessageType(t)} disabled={t !== 'SMS'} title={t === 'SMS' ? 'MobiWave SMS delivery is connected' : t + ' delivery is not connected'} className={`flex-1 py-3 rounded-xl sm:rounded-2xl font-black text-[9px] sm:text-[10px] transition-all border-2 disabled:cursor-not-allowed disabled:opacity-40 ${messageType === t ? 'bg-brand-primary text-white border-brand-primary shadow-sm' : 'bg-slate-50 text-slate-400 border-slate-50 hover:bg-slate-100'}`}>{t}</button>
-                  ))}
+                <div className="flex items-center gap-3 rounded-xl border border-[#dfe9e5] bg-[#f5f8f7] px-4 py-3 text-sm font-semibold text-[#173b3a]" aria-label="Delivery channel: SMS">
+                  <Smartphone size={17} aria-hidden="true" /> SMS through MobiWave
                 </div>
               </div>
               <div className="space-y-3">
@@ -293,9 +272,6 @@ const CommunicationCenter: React.FC<CommunicationCenterProps> = ({ members, chur
             </div>
 
             <div className="space-y-4">
-              {messageType === 'Email' && (
-                <input type="text" placeholder="Email Subject Header" className="w-full p-4 bg-slate-50 border border-slate-100 rounded-xl sm:rounded-2xl font-black text-sm text-slate-700 outline-none focus:ring-2 focus:ring-brand-indigo shadow-inner" value={subject} onChange={(e) => setSubject(e.target.value)} />
-              )}
               <textarea rows={8} placeholder="Type your message here..." className="w-full p-6 sm:p-5 bg-slate-50 border border-slate-100 rounded-[1.5rem] sm:rounded-xl font-bold text-sm sm:text-base text-slate-700 outline-none focus:ring-2 focus:ring-brand-indigo shadow-inner" value={content} onChange={(e) => setContent(e.target.value)} />
             </div>
 
@@ -303,7 +279,7 @@ const CommunicationCenter: React.FC<CommunicationCenterProps> = ({ members, chur
                <button onClick={resetForm} className="w-full sm:w-auto px-10 py-5 bg-slate-50 text-slate-400 rounded-xl sm:rounded-2xl font-black uppercase text-[10px] hover:bg-slate-100 transition-all order-2 sm:order-1">Clear Draft</button>
                <button onClick={handleSend} disabled={!content || isSending} className="flex-1 py-5 bg-brand-primary text-white rounded-xl sm:rounded-[1.5rem] font-black text-sm sm:text-lg shadow-sm hover:bg-brand-primary-700 transition-all flex items-center justify-center gap-3 disabled:opacity-50 order-1 sm:order-2">
                  {isSending ? <Loader2 className="animate-spin" size={24} /> : <Send size={24} />} 
-                 {isSending ? 'Dispatching...' : `Send ${messageType}`}
+                 {isSending ? 'Dispatching...' : 'Send SMS'}
                </button>
             </div>
           </div>

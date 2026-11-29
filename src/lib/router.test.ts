@@ -45,6 +45,8 @@ describe("viewToPath", () => {
   it("returns path for known view", () => {
     expect(viewToPath("DASHBOARD")).toBe("/dashboard");
     expect(viewToPath("MEMBERS")).toBe("/members");
+    expect(viewToPath("TEAMS")).toBe("/teams");
+    expect(viewToPath("SUBSCRIPTIONS")).toBe("/subscriptions");
   });
 
   it("uses fallback for unknown view", () => {

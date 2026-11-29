@@ -801,10 +801,10 @@ function UpgradeSubscriptionModal({ subscription, onUpgrade, onCancel }: Upgrade
   const proratedAmount = newPrice - currentPrice;
   
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="upgrade-subscription-title" className="mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
         <div className="mt-3">
-          <h3 className="text-lg font-medium text-gray-900 mb-4">Upgrade Subscription</h3>
+          <h3 id="upgrade-subscription-title" className="mb-4 text-lg font-semibold text-gray-900">Change Subscription Plan</h3>
           <p className="text-sm text-gray-600 mb-4">
             Upgrading {subscription.church_name} from {subscription.tier} to {newTier}
           </p>
@@ -890,10 +890,10 @@ function SuspendSubscriptionModal({ subscription, onSuspend, onCancel }: Suspend
   };
   
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="suspend-subscription-title" className="mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
         <div className="mt-3">
-          <h3 className="text-lg font-medium text-gray-900 mb-4">Suspend Subscription</h3>
+          <h3 id="suspend-subscription-title" className="mb-4 text-lg font-semibold text-gray-900">Suspend Subscription</h3>
           <p className="text-sm text-gray-600 mb-4">
             Suspending {subscription.church_name} subscription
           </p>
@@ -997,9 +997,9 @@ function PaymentMethodModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Add Payment Method</h3>
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="add-payment-method-title" className="mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
+        <h3 id="add-payment-method-title" className="mb-4 text-lg font-semibold text-gray-900">Add Payment Method</h3>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="payment-type" className="block text-sm font-medium text-gray-700 mb-1">Type</label>

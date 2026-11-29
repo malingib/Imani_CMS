@@ -102,14 +102,17 @@ export async function getRegistrationRequests(
 export async function updateRegistrationStatus(
   id: string,
   status: RegistrationStatus,
-  adminNotes?: string
+  adminNotes?: string,
+  reviewedBy?: string
 ): Promise<RegistrationRecord> {
-  const updateData: any = { status };
-  
+  const updateData: Record<string, unknown> = { status };
+
   if (status !== 'pending') {
+    if (!reviewedBy?.trim()) {
+      throw new Error('A signed-in platform reviewer is required to approve or reject this request.');
+    }
     updateData.reviewed_at = new Date().toISOString();
-    // Note: In a real app, you'd get the admin user ID from the session
-    updateData.reviewed_by = 'system'; // This should be the actual admin user ID
+    updateData.reviewed_by = reviewedBy;
   }
 
   if (adminNotes) {

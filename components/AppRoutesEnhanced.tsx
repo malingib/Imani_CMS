@@ -15,15 +15,15 @@ import ErrorBoundary from './shared/ErrorBoundary';
 
 const ADMIN_VIEWS: AppView[] = [
   'DASHBOARD', 'MEMBERS', 'FINANCE', 'GROUPS', 'EVENTS', 'COMMUNICATION',
-  'REPORTS', 'ANALYTICS', 'AUDIT_LOGS', 'BILLING', 'SETTINGS', 'REGISTRATION_REQUESTS',
+  'REPORTS', 'ANALYTICS', 'AUDIT_LOGS', 'BILLING', 'SETTINGS', 'REGISTRATION_REQUESTS', 'TEAMS', 'SUBSCRIPTIONS',
 ];
 const ROLE_VIEWS: Record<UserRole, AppView[]> = {
   SUPER_ADMIN: [...ADMIN_VIEWS, 'PLATFORM_DASHBOARD', 'TENANTS'],
   ADMIN: ADMIN_VIEWS,
-  PASTOR: ['DASHBOARD', 'MEMBERS', 'EVENTS', 'COMMUNICATION', 'GROUPS', 'REPORTS', 'ANALYTICS', 'SETTINGS'],
+  PASTOR: ['DASHBOARD', 'MEMBERS', 'EVENTS', 'COMMUNICATION', 'GROUPS', 'TEAMS', 'REPORTS', 'ANALYTICS', 'SETTINGS'],
   TREASURER: ['DASHBOARD', 'FINANCE', 'REPORTS', 'SETTINGS'],
   SECRETARY: ['DASHBOARD', 'MEMBERS', 'EVENTS', 'COMMUNICATION', 'SETTINGS'],
-  STAFF: ['DASHBOARD', 'MEMBERS', 'EVENTS', 'COMMUNICATION'],
+  STAFF: ['DASHBOARD', 'EVENTS', 'GROUPS'],
   MEMBER: [],
 };
 
@@ -60,6 +60,7 @@ export function AppRoutesEnhanced() {
     loading,
     dataError,
     notifications,
+    toasts,
     handleMarkNotificationRead,
     handleMarkAllNotificationsRead,
     handleDeleteNotification,
@@ -110,22 +111,12 @@ export function AppRoutesEnhanced() {
   // Re-show a sync error notice whenever a new error appears.
   useEffect(() => setErrorDismissed(false), [dataError]);
 
-  // Direct-route policies for legacy modules that are not represented in AppView.
-  const directRouteRoles: Record<string, UserRole[]> = {
-    '/teams': [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN],
-    // This legacy screen aggregates subscriptions across churches; keep it platform-owner only.
-    '/subscriptions': [UserRole.SUPER_ADMIN],
-  };
-
   // Keep direct URL navigation subject to the same role permissions as the sidebar.
   useEffect(() => {
-    if (!currentUser) return;
-    const allowedByView = ROLE_VIEWS[currentUser.role]?.includes(currentView) ?? false;
-    const allowedByPath = directRouteRoles[location.pathname];
-    if (!allowedByView || (allowedByPath && !allowedByPath.includes(currentUser.role))) {
+    if (currentUser && currentUser.role !== UserRole.MEMBER && !ROLE_VIEWS[currentUser.role]?.includes(currentView)) {
       navigate(ROUTES.DASHBOARD.path, { replace: true });
     }
-  }, [currentUser, currentView, location.pathname, navigate]);
+  }, [currentUser, currentView, navigate]);
 
   // Close notification panel when clicking outside
   useEffect(() => {
@@ -163,6 +154,24 @@ export function AppRoutesEnhanced() {
         </ErrorBoundary>
       </div>
     );
+  }
+
+  // MEMBER accounts have no administrative workspace. Do not mount any church modules for them.
+  if (currentUser.role === UserRole.MEMBER) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+          <h1 className="text-lg font-semibold text-slate-900">Administrative access required</h1>
+          <p className="mt-2 text-sm text-slate-600">This account does not have access to the Imani administrative workspace. Contact your church administrator if you need staff access.</p>
+          <button type="button" onClick={handleLogout} className="mt-5 min-h-11 rounded-md bg-[#173b3a] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#24514e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173b3a]">Sign out</button>
+        </div>
+      </div>
+    );
+  }
+
+  // Deny unauthorized views before their route components can mount or issue data requests.
+  if (!ROLE_VIEWS[currentUser.role]?.includes(currentView)) {
+    return <Navigate to={ROUTES.DASHBOARD.path} replace />;
   }
 
   // Platform administration has its own shell and navigation. Church modules are
@@ -209,12 +218,6 @@ export function AppRoutesEnhanced() {
     );
   }
 
-  // Block restricted legacy routes before their page components can mount or fetch data.
-  const restrictedRoles = directRouteRoles[location.pathname];
-  if (restrictedRoles && !restrictedRoles.includes(currentUser.role)) {
-    return <Navigate to={ROUTES.DASHBOARD.path} replace />;
-  }
-
   // Main application with enhanced navigation
   const canAccess = (view: AppView, role: UserRole, context: any) => {
     return ROLE_VIEWS[role]?.includes(view) || false;
@@ -241,6 +244,8 @@ export function AppRoutesEnhanced() {
       billing: ROUTES.BILLING.path,
       'audit-logs': ROUTES.AUDIT_LOGS.path,
       'registration-requests': ROUTES.REGISTRATION_REQUESTS.path,
+      teams: ROUTES.TEAMS.path,
+      subscriptions: ROUTES.SUBSCRIPTIONS.path,
       churches: ROUTES.TENANTS.path,
       platform: ROUTES.PLATFORM_DASHBOARD.path,
 
@@ -355,12 +360,12 @@ export function AppRoutesEnhanced() {
               } />
               <Route path={ROUTES.TENANTS.path} element={
                 <Suspense fallback={<div className="p-8"><StaticCardSkeleton /></div>}>
-                  <TenantRegistry onImpersonate={(id) => {}} />
+                  <TenantRegistry onImpersonate={(id) => { handleSelectChurch(id); navigate(ROUTES.DASHBOARD.path); }} />
                 </Suspense>
               } />
               <Route path={ROUTES.GROUPS.path} element={
                 <Suspense fallback={<div className="p-8"><StaticCardSkeleton /></div>}>
-                  <GroupsManagement members={members} groups={groups} onCreateGroup={handleAddGroup} onUpdateGroup={handleUpdateGroup} onDeleteGroup={handleDeleteGroup} onOpenCommunications={() => navigate(ROUTES.COMMUNICATION.path)} />
+                  <GroupsManagement members={members} groups={groups} readOnly={currentUser.role === UserRole.STAFF} onCreateGroup={currentUser.role === UserRole.STAFF ? undefined : handleAddGroup} onUpdateGroup={currentUser.role === UserRole.STAFF ? undefined : handleUpdateGroup} onDeleteGroup={currentUser.role === UserRole.STAFF ? undefined : handleDeleteGroup} onOpenCommunications={currentUser.role === UserRole.STAFF ? undefined : () => navigate(ROUTES.COMMUNICATION.path)} />
                 </Suspense>
               } />
               <Route path={ROUTES.COMMUNICATION.path} element={
@@ -440,7 +445,7 @@ export function AppRoutesEnhanced() {
         </main>
       </div>
 
-      <ToastContainer toasts={[]} />
+      <ToastContainer toasts={toasts} />
     </div>
   );
 }

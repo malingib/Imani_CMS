@@ -180,13 +180,30 @@ describe("platform services", () => {
             update() {
               return { eq() { return Promise.resolve({ error: null }); } };
             },
+            delete() {
+              return { eq() { return Promise.resolve({ error: null }); } };
+            },
           };
         }
-        if (table === "subscriptions" || table === "invitations") {
+        if (table === "subscriptions") {
           return {
             insert(rows: any[]) {
-              inserted[table].push(...rows);
+              inserted.subscriptions.push(...rows);
               return Promise.resolve({ data: rows, error: null });
+            },
+          };
+        }
+        if (table === "invitations") {
+          return {
+            insert(rows: any[]) {
+              inserted.invitations.push(...rows);
+              return {
+                select() {
+                  return {
+                    single: async () => ({ data: { id: "invite-99", ...rows[0] }, error: null }),
+                  };
+                },
+              };
             },
           };
         }

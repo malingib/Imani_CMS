@@ -239,9 +239,7 @@ export function DataTable<T>({
                 return (
                   <th
                     key={index}
-                    className={`px-5 py-3 text-left text-[13px] font-semibold text-[var(--nx-ink)] ${
-                      column.sortable ? 'cursor-pointer select-none hover:text-[var(--nx-accent)]' : ''
-                    }`}
+                    className="px-5 py-3 text-left text-[13px] font-semibold text-[var(--nx-ink)]"
                     style={{ width: column.width }}
                     aria-sort={
                       isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined
@@ -252,15 +250,10 @@ export function DataTable<T>({
                         type="button"
                         onClick={() => handleSort(column.key)}
                         aria-label={`Sort by ${column.title}`}
-                        className="inline-flex items-center gap-1.5 rounded-sm text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nx-accent)]"
+                        className="inline-flex min-h-8 items-center gap-1.5 rounded-sm text-left hover:text-[var(--nx-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nx-accent)]"
                       >
                         {column.title}
-                        <span
-                          className={`inline-flex flex-col ${
-                            isActive ? 'text-[var(--nx-accent)]' : 'opacity-40'
-                          }`}
-                          aria-hidden="true"
-                        >
+                        <span className={`inline-flex flex-col ${isActive ? 'text-[var(--nx-accent)]' : 'opacity-40'}`} aria-hidden="true">
                           <ChevronUp className="-mb-1 h-3 w-3" />
                           <ChevronDown className="-mt-1 h-3 w-3" />
                         </span>

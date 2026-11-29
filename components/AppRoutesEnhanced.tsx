@@ -332,12 +332,13 @@ export function AppRoutesEnhanced() {
           onMenuClick={() => setMobileNavOpen(true)}
           unreadCount={notifications.filter((n) => !n.read).length + (dataError && !errorDismissed ? 1 : 0)}
           onNotificationClick={() => setNotifOpen((open) => !open)}
+          notificationsOpen={notifOpen}
           onLogout={handleLogout}
         />
 
         {/* Notifications: clients can dismiss individual items or the whole panel */}
         {notifOpen && (
-          <div ref={notifRef} className="fixed right-4 top-16 z-50 sm:right-8">
+          <div id="notifications-panel" ref={notifRef} role="region" aria-label="Notifications" className="fixed right-4 top-16 z-50 sm:right-8">
             <NotificationsPanel
               notifications={notifications}
               onClose={() => setNotifOpen(false)}

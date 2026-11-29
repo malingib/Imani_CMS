@@ -242,7 +242,6 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
               </div>
             </div>
           )}
-        }
         </section>
         <h1 className="sr-only">Add New Member</h1>
         

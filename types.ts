@@ -137,6 +137,8 @@ export type AppView =
   | 'MEMBERS' 
   | 'FINANCE' 
   | 'GROUPS' 
+  | 'TEAMS'
+  | 'SUBSCRIPTIONS'
   | 'EVENTS' 
   | 'COMMUNICATION' 
   | 'REPORTS' 

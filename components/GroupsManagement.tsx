@@ -9,6 +9,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { Member, Group } from '../types';
+import { useDialogAccessibility } from '../src/lib/use-dialog-accessibility';
 
 interface GroupsManagementProps {
   members: Member[];
@@ -23,10 +24,6 @@ interface GroupsManagementProps {
 const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: propGroups, readOnly = false, onCreateGroup, onUpdateGroup, onDeleteGroup, onOpenCommunications }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
-  const createGroupDialogRef = useDialogAccessibility(showCreateModal, () => setShowCreateModal(false));
-  const groupMembersDialogRef = useDialogAccessibility(Boolean(viewingMembersGroup), () => setViewingMembersGroup(null));
-  const editGroupDialogRef = useDialogAccessibility(Boolean(editingGroup), () => setEditingGroup(null));
-  const messageGroupDialogRef = useDialogAccessibility(Boolean(messagingGroup), () => setMessagingGroup(null));
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [viewingMembersGroup, setViewingMembersGroup] = useState<Group | null>(null);
   const [messagingGroup, setMessagingGroup] = useState<Group | null>(null);
@@ -37,6 +34,11 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
   const [newGroupDesc, setNewGroupDesc] = useState('');
   const [editGroupName, setEditGroupName] = useState('');
   const [editGroupDesc, setEditGroupDesc] = useState('');
+
+  const createGroupDialogRef = useDialogAccessibility(showCreateModal, () => setShowCreateModal(false));
+  const groupMembersDialogRef = useDialogAccessibility(Boolean(viewingMembersGroup), () => setViewingMembersGroup(null));
+  const editGroupDialogRef = useDialogAccessibility(Boolean(editingGroup), () => setEditingGroup(null));
+  const messageGroupDialogRef = useDialogAccessibility(Boolean(messagingGroup), () => setMessagingGroup(null));
 
   const filteredGroups = propGroups.filter(g => {
     const matchesSearch = g.name.toLowerCase().includes(searchTerm.toLowerCase());

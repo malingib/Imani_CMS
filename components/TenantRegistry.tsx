@@ -41,8 +41,8 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedChurch, setSelectedChurch] = useState<ChurchRecord | null>(null);
   const tenantProfileDialogRef = useDialogAccessibility(Boolean(selectedChurch), () => setSelectedChurch(null));
-  const suspendTenantDialogRef = useDialogAccessibility(Boolean(suspensionConfirm), () => setSuspensionConfirm(null));
   const [suspensionConfirm, setSuspensionConfirm] = useState<ChurchRecord | null>(null);
+  const suspendTenantDialogRef = useDialogAccessibility(Boolean(suspensionConfirm), () => setSuspensionConfirm(null));
   const [isSuspending, setIsSuspending] = useState(false);
   const [isReactivating, setIsReactivating] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);

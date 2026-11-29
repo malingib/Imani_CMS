@@ -8,7 +8,7 @@ type SupabaseLikeClient = {
 export type ProvisionTenantInput = {
   name: string;
   slug?: string;
-  tier: string;
+  tier: 'basic' | 'pro' | 'enterprise';
   adminEmail?: string;
   onboardingStep?: string;
 };
@@ -32,8 +32,19 @@ export async function provisionTenantChurch(client: SupabaseLikeClient, input: P
   const name = input.name.trim();
   if (!name) throw new Error('Church name is required');
 
+  if (name.length > 160) throw new Error('Church name must be 160 characters or fewer');
+
   const slug = input.slug?.trim() || createChurchSlug(name);
-  if (!slug) throw new Error('Invalid church name');
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 63) {
+    throw new Error('Workspace slug must use lowercase letters, numbers, and single hyphens (maximum 63 characters).');
+  }
+  if (!['basic', 'pro', 'enterprise'].includes(input.tier)) {
+    throw new Error('Choose a valid subscription plan.');
+  }
+  const adminEmail = input.adminEmail?.trim().toLowerCase();
+  if (adminEmail && (adminEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail))) {
+    throw new Error('Enter a valid administrator email address.');
+  }
 
   const { data: existing, error: existingError } = await client.from('churches').select('id').eq('slug', slug).maybeSingle();
   if (existingError) throw new Error(existingError.message);
@@ -67,7 +78,6 @@ export async function provisionTenantChurch(client: SupabaseLikeClient, input: P
     }]);
     if (subscriptionError) throw subscriptionError;
 
-    const adminEmail = input.adminEmail?.trim().toLowerCase();
     if (adminEmail) {
       const { data: invitation, error: invitationError } = await client.from('invitations')
         .insert([{

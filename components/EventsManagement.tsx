@@ -292,14 +292,14 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
       {/* View Event Detail Modal */}
       {viewingEvent && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-4xl shadow-sm overflow-hidden animate-in zoom-in-95 duration-200 border border-white/20 flex flex-col max-h-[90vh]">
+          <div role="dialog" aria-modal="true" aria-labelledby="event-detail-title" className="bg-white rounded-xl w-full max-w-4xl shadow-sm overflow-hidden animate-in zoom-in-95 duration-200 border border-white/20 flex flex-col max-h-[90vh]">
             <div className={`p-6 text-white relative overflow-hidden flex-shrink-0 ${EVENT_TYPE_CONFIG[viewingEvent.type].color}`}>
               <div className="relative z-10 flex justify-between items-start">
                 <div className="space-y-4">
                   <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-black uppercase tracking-widest">
                     {EVENT_TYPE_CONFIG[viewingEvent.type].label}
                   </div>
-                  <h3 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight">{viewingEvent.title}</h3>
+                  <h3 id="event-detail-title" className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight">{viewingEvent.title}</h3>
                 </div>
                 <button onClick={() => setViewingEvent(null)} className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all border border-white/10">
                   <X size={24} />
@@ -399,7 +399,7 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
       {/* Add Event Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-3xl shadow-sm overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in duration-200">
+          <div role="dialog" aria-modal="true" aria-labelledby="add-event-title" className="bg-white rounded-xl w-full max-w-3xl shadow-sm overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in duration-200">
             <form onSubmit={handleSubmit} className="flex flex-col h-full">
               {eventError && <p role="alert" className="mx-6 mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{eventError}</p>}
               <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
@@ -407,7 +407,7 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                   <div className="p-3 bg-brand-primary text-white rounded-2xl shadow-sm">
                     <Calendar size={24}/>
                   </div>
-                  <h3 className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Schedule New Event</h3>
+                  <h3 id="add-event-title" className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Schedule New Event</h3>
                 </div>
                 <button type="button" onClick={() => setShowAddModal(false)} className="p-2 text-slate-400 hover:bg-slate-100 rounded-full transition-colors"><X size={24}/></button>
               </div>
@@ -558,13 +558,13 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
       {/* Attendance / Roll Call Modal */}
       {showAttendanceModal && activeEventForRollCall && (
         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-xl z-[500] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in-95 duration-300 flex flex-col max-h-[90vh] border border-white/20">
+          <div role="dialog" aria-modal="true" aria-labelledby="roll-call-title" className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in-95 duration-300 flex flex-col max-h-[90vh] border border-white/20">
             {eventError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{eventError}</p>}
             <div className="flex justify-between items-center">
                <div className="flex items-center gap-5">
                  <div className="p-4 bg-brand-gold text-brand-primary rounded-[1.5rem] shadow-sm shadow-brand-gold/20"><ClipboardList size={32}/></div>
                  <div>
-                   <h3 className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Mark Roll Call</h3>
+                   <h3 id="roll-call-title" className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Mark Roll Call</h3>
                    <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px] mt-1">{activeEventForRollCall.title} • {activeEventForRollCall.date}</p>
                  </div>
                </div>
@@ -639,13 +639,13 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
       {/* Edit Event Modal */}
       {editingEvent && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-3xl shadow-sm overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in duration-200">
+          <div role="dialog" aria-modal="true" aria-labelledby="edit-event-title" className="bg-white rounded-xl w-full max-w-3xl shadow-sm overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in duration-200">
             <form onSubmit={handleEditSubmit} className="flex flex-col h-full">
               {eventError && <p role="alert" className="mx-6 mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{eventError}</p>}
               <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-brand-indigo text-white rounded-2xl shadow-sm"><Edit2 size={24}/></div>
-                  <h3 className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Edit Event</h3>
+                  <h3 id="edit-event-title" className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Edit Event</h3>
                 </div>
                 <button type="button" onClick={() => setEditingEvent(null)} className="p-2 text-slate-400 hover:bg-slate-100 rounded-full transition-colors"><X size={24}/></button>
               </div>

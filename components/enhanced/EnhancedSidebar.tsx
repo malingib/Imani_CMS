@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Home, Users, CalendarDays, Receipt, MessageSquare, Layers,
-  BarChart3, PieChart, Settings, ShieldCheck, CreditCard, FileText, X, LogOut, Users2,
+  BarChart3, PieChart, Settings, ShieldCheck, CreditCard, FileText, X, LogOut,
 } from 'lucide-react';
 import { UserRole } from '../../types';
 import { ImaniLogoIcon } from '../ImaniLogoIcon';
@@ -26,7 +26,7 @@ const items: Item[] = [
   { id: 'events', title: 'Calendar', icon: CalendarDays, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SECRETARY, UserRole.STAFF, UserRole.SUPER_ADMIN] },
   { id: 'communication', title: 'Outreach', icon: MessageSquare, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SECRETARY, UserRole.SUPER_ADMIN] },
   { id: 'groups', title: 'Departments', icon: Layers, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.STAFF, UserRole.SUPER_ADMIN] },
-  { id: 'teams', title: 'Teams', icon: Users2, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN] },
+  { id: 'teams', title: 'Teams', icon: Users, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN] },
   { id: 'subscriptions', title: 'Subscriptions', icon: CreditCard, roles: [UserRole.ADMIN, UserRole.SUPER_ADMIN] },
   { id: 'reports', title: 'Reports', icon: BarChart3, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.TREASURER, UserRole.SUPER_ADMIN] },
   { id: 'analytics', title: 'Analytics', icon: PieChart, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN] },

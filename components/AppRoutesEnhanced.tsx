@@ -67,6 +67,7 @@ export function AppRoutesEnhanced() {
     handleSelectChurch,
     refreshData,
     members,
+    allMembers,
     transactions,
     events,
     budgets,
@@ -391,19 +392,19 @@ export function AppRoutesEnhanced() {
               } />
               <Route path={ROUTES.GROUPS.path} element={
                 <Suspense fallback={<div className="p-8"><StaticCardSkeleton /></div>}>
-                  <GroupsManagement members={members} groups={groups} readOnly={currentUser.role === UserRole.STAFF} onCreateGroup={currentUser.role === UserRole.STAFF ? undefined : handleAddGroup} onUpdateGroup={currentUser.role === UserRole.STAFF ? undefined : handleUpdateGroup} onDeleteGroup={currentUser.role === UserRole.STAFF ? undefined : handleDeleteGroup} onOpenCommunications={currentUser.role === UserRole.STAFF ? undefined : () => navigate(ROUTES.COMMUNICATION.path)} />
+                  <GroupsManagement members={allMembers} groups={groups} readOnly={currentUser.role === UserRole.STAFF} onCreateGroup={currentUser.role === UserRole.STAFF ? undefined : handleAddGroup} onUpdateGroup={currentUser.role === UserRole.STAFF ? undefined : handleUpdateGroup} onDeleteGroup={currentUser.role === UserRole.STAFF ? undefined : handleDeleteGroup} onOpenCommunications={currentUser.role === UserRole.STAFF ? undefined : () => navigate(ROUTES.COMMUNICATION.path)} />
                 </Suspense>
               } />
               <Route path={ROUTES.COMMUNICATION.path} element={
                 <Suspense fallback={<div className="p-8"><StaticCardSkeleton /></div>}>
-                  <CommunicationCenter members={members} churchId={activeChurch?.id || ''} logs={communications} onSendBroadcast={handleSendBroadcast} currentUser={currentUser} addToast={addToast} />
+                  <CommunicationCenter members={allMembers} churchId={activeChurch?.id || ''} logs={communications} onSendBroadcast={handleSendBroadcast} currentUser={currentUser} addToast={addToast} />
                 </Suspense>
               } />
               <Route path={ROUTES.FINANCE.path} element={
                 <Suspense fallback={<div className="p-8"><StaticCardSkeleton /></div>}>
                   <FinanceReporting
                     transactions={transactions}
-                    members={members}
+                    members={allMembers}
                     onAddTransaction={handleAddTransaction}
                     onUpdateTransaction={handleUpdateTransaction}
                     onDeleteTransaction={handleDeleteTransaction}
@@ -418,17 +419,17 @@ export function AppRoutesEnhanced() {
               } />
               <Route path={ROUTES.EVENTS.path} element={
                 <Suspense fallback={<div className="p-8"><StaticCardSkeleton /></div>}>
-                  <EventsManagement events={events} members={members} currentUser={currentUser} onAddEvent={handleAddEvent} onUpdateEvent={handleUpdateEvent} onDeleteEvent={handleDeleteEvent} onUpdateAttendance={handleUpdateAttendance} />
+                  <EventsManagement events={events} members={allMembers} currentUser={currentUser} onAddEvent={handleAddEvent} onUpdateEvent={handleUpdateEvent} onDeleteEvent={handleDeleteEvent} onUpdateAttendance={handleUpdateAttendance} />
                 </Suspense>
               } />
               <Route path={ROUTES.REPORTS.path} element={
                 <Suspense fallback={<div className="p-8"><StaticCardSkeleton /></div>}>
-                  <ReportsCenter transactions={transactions} members={members} events={events} />
+                  <ReportsCenter transactions={transactions} members={allMembers} events={events} />
                 </Suspense>
               } />
               <Route path={ROUTES.ANALYTICS.path} element={
                 <Suspense fallback={<div className="p-8"><StaticCardSkeleton /></div>}>
-                  <DemographicsAnalysis members={members} events={events} />
+                  <DemographicsAnalysis members={allMembers} events={events} />
                 </Suspense>
               } />
               <Route path={ROUTES.AUDIT_LOGS.path} element={

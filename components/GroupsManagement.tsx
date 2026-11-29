@@ -191,10 +191,10 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
       {/* Create Group Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in duration-200">
+          <div role="dialog" aria-modal="true" aria-labelledby="create-group-title" className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in duration-200">
             <div className="flex justify-between items-center">
-              <h3 className="text-2xl font-semibold text-slate-800 tracking-tight text-brand-primary uppercase">Create New Group</h3>
-              <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-rose-500 transition-all"><X size={24}/></button>
+              <h3 id="create-group-title" className="text-2xl font-semibold text-slate-800 tracking-tight text-brand-primary uppercase">Create New Group</h3>
+              <button type="button" aria-label="Close create group dialog" onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-rose-500 transition-all"><X size={24}/></button>
             </div>
             
             <div className="space-y-6">
@@ -221,12 +221,12 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
       {/* View Members Modal */}
       {viewingMembersGroup && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-4xl shadow-sm p-6 space-y-8 animate-in zoom-in duration-200 max-h-[90vh] flex flex-col">
+          <div role="dialog" aria-modal="true" aria-labelledby="group-members-title" className="bg-white rounded-xl w-full max-w-4xl shadow-sm p-6 space-y-8 animate-in zoom-in duration-200 max-h-[90vh] flex flex-col">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-4">
                 <div className={`p-4 rounded-2xl bg-slate-50`}>{getCategoryIcon(viewingMembersGroup.name)}</div>
                 <div>
-                  <h3 className="text-2xl font-semibold text-slate-800 tracking-tight text-brand-primary uppercase">{viewingMembersGroup.name} Members</h3>
+                  <h3 id="group-members-title" className="text-2xl font-semibold text-slate-800 tracking-tight text-brand-primary uppercase">{viewingMembersGroup.name} Members</h3>
                   {viewingMembersGroup.description && <p className="text-slate-500 font-medium">{viewingMembersGroup.description}</p>}
                 </div>
               </div>
@@ -268,10 +268,10 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
       {/* Edit Group Modal */}
       {editingGroup && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in duration-200">
+          <div role="dialog" aria-modal="true" aria-labelledby="edit-group-title" className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in duration-200">
             <div className="flex justify-between items-center">
-              <h3 className="text-2xl font-semibold text-slate-800 tracking-tight text-brand-primary uppercase">Edit Group</h3>
-              <button onClick={() => setEditingGroup(null)} className="text-slate-400 hover:text-rose-500 transition-all"><X size={24}/></button>
+              <h3 id="edit-group-title" className="text-2xl font-semibold text-slate-800 tracking-tight text-brand-primary uppercase">Edit Group</h3>
+              <button type="button" aria-label="Close edit group dialog" onClick={() => setEditingGroup(null)} className="text-slate-400 hover:text-rose-500 transition-all"><X size={24}/></button>
             </div>
             <div className="space-y-6">
               <div className="space-y-1.5">

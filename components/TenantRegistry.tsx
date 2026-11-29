@@ -72,23 +72,27 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
   const filteredChurches = useMemo(() => {
     return churches.filter(c => {
       const matchesSearch = c.name.toLowerCase().includes(searchTerm.toLowerCase()) || c.slug.includes(searchTerm);
-      const matchesStatus = statusFilter === 'All' || STATUS_DISPLAY[c.status] === statusFilter || (statusFilter === 'Past Due' && false);
+      const matchesStatus = statusFilter === 'All' || STATUS_DISPLAY[c.status] === statusFilter;
       const matchesTier = tierFilter === 'All' || TIER_DISPLAY[c.tier] === tierFilter;
       return matchesSearch && matchesStatus && matchesTier;
     });
   }, [searchTerm, statusFilter, tierFilter, churches]);
 
   const handleExportCSV = () => {
-    const headers = "ID,Parish Name,Slug,Tier,Status,Members\n";
-    const rows = filteredChurches.map(c =>
-      `${c.id},${c.name},${c.slug},${TIER_DISPLAY[c.tier] || c.tier},${STATUS_DISPLAY[c.status] || c.status},${c.memberCount || 0}`
-    ).join("\n");
-    const blob = new Blob([headers + rows], { type: 'text/csv' });
+    const csvCell = (value: unknown) => {
+      const raw = String(value ?? '');
+      const safe = /^[=+@\\-]/.test(raw) ? `'${raw}` : raw;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const headers = ['ID', 'Church Name', 'Workspace Slug', 'Plan', 'Status', 'Members'].map(csvCell).join(',');
+    const rows = filteredChurches.map(church => [church.id, church.name, church.slug, TIER_DISPLAY[church.tier] || church.tier, STATUS_DISPLAY[church.status] || church.status, church.memberCount || 0].map(csvCell).join(',')).join('\\n');
+    const blob = new Blob([[headers, rows].filter(Boolean).join('\\n')], { type: 'text/csv;charset=utf-8' });
     const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `tenant_registry_export_${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `church_workspaces_${new Date().toISOString().split('T')[0]}.csv`;
+    anchor.click();
+    window.URL.revokeObjectURL(url);
   };
 
   const handleToggleStatus = async (church: ChurchRecord) => {
@@ -187,7 +191,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
             </div>
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Tenant Registry</h2>
           </div>
-          <p className="text-sm text-slate-600">Manage global church instances, sub-domains, and platform licenses.</p>
+          <p className="text-sm text-slate-600">Manage church workspaces, trial status, and platform plans.</p>
         </div>
 
         <div className="flex gap-3">
@@ -195,7 +199,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
             onClick={() => setShowAddModal(true)}
             className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-brand-primary px-3.5 text-sm font-semibold text-white hover:bg-brand-indigo"
           >
-            <Plus size={18} /> Provision client
+            <Plus size={18} /> Create church workspace
           </button>
           <button
             onClick={handleExportCSV}
@@ -207,13 +211,19 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
         </div>
       </div>
 
+      {registryMessage && (
+        <div role={registryMessage.tone === 'error' ? 'alert' : 'status'} aria-live={registryMessage.tone === 'error' ? 'assertive' : 'polite'} className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${registryMessage.tone === 'error' ? 'border-rose-200 bg-rose-50 text-rose-900' : registryMessage.tone === 'warning' ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`}>
+          <span>{registryMessage.text}</span>
+          <button type="button" aria-label="Dismiss registry message" onClick={() => setRegistryMessage(null)} className="min-h-10 rounded-md p-2 hover:bg-black/5"><X size={16} aria-hidden="true" /></button>
+        </div>
+      )}
       <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden min-h-[600px] flex flex-col">
         <div className="p-6 border-b border-slate-100 bg-slate-50/30 flex flex-col xl:flex-row items-center justify-between gap-6">
           <div className="relative flex-1 w-full xl:max-w-xl">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
             <input
               type="text"
-              placeholder="Search by parish name or sub-domain..."
+              aria-label="Search church workspaces" placeholder="Search by church name or workspace slug..."
               className="w-full pl-12 pr-6 py-4 bg-white border border-slate-200 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary shadow-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -221,7 +231,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
           </div>
           <div className="flex gap-3 w-full xl:w-auto">
             <select
-              className="px-6 py-4 bg-white border border-slate-200 rounded-2xl text-[10px] font-black uppercase outline-none cursor-pointer"
+              className="px-6 py-4 bg-white border border-slate-200 rounded-2xl text-[10px] font-black uppercase outline-none"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
             >
@@ -256,19 +266,19 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
             <table className="w-full text-left min-w-[920px]">
               <thead className="bg-slate-50 text-[10px] uppercase text-slate-400 font-black tracking-widest border-b border-slate-100">
                 <tr>
-                  <th className="px-5 py-4">Parish Identity</th>
-                  <th className="px-5 py-4">Sub-Domain</th>
-                  <th className="px-5 py-4">Tier</th>
-                  <th className="px-5 py-4">Members</th>
-                  <th className="px-5 py-4">Status</th>
-                  <th className="px-10 py-6 text-right">Actions</th>
+                  <th scope="col" className="px-5 py-4">Church</th>
+                  <th scope="col" className="px-5 py-4">Workspace slug</th>
+                  <th scope="col" className="px-5 py-4">Tier</th>
+                  <th scope="col" className="px-5 py-4">Members</th>
+                  <th scope="col" className="px-5 py-4">Status</th>
+                  <th scope="col" className="px-10 py-6 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
                 {filteredChurches.length === 0 && (
                   <tr>
                     <td colSpan={6} className="px-5 py-16 text-center text-sm text-slate-500">
-                      No client workspaces match the current filters.
+                      No church workspaces match the current filters.
                     </td>
                   </tr>
                 )}
@@ -277,7 +287,6 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                   return (
                     <tr
                       key={c.id}
-                      onClick={() => setSelectedChurch(c)}
                       className="hover:bg-slate-50/80 transition-all group cursor-pointer"
                     >
                       <td className="px-5 py-5">
@@ -287,13 +296,12 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                            </div>
                            <div>
                               <p className="font-black text-slate-800 text-base">{c.name}</p>
-                              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{c.memberCount?.toLocaleString() || 0} Members</p>
                            </div>
                         </div>
                       </td>
                       <td className="px-5 py-5">
                         <code className="whitespace-nowrap px-3 py-1 bg-slate-100 text-brand-primary rounded-lg text-[10px] font-black uppercase tracking-widest border border-slate-200">
-                           {c.slug}.imani.cms
+                           {c.slug}
                         </code>
                       </td>
                       <td className="px-5 py-5">
@@ -316,13 +324,14 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                          </div>
                       </td>
                       <td className="px-5 py-5 text-right relative">
-                        <div className="flex items-center justify-end gap-2" onClick={e => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-2">
+                            <button type="button" onClick={() => setSelectedChurch(c)} aria-label={`View ${c.name} details`} className="min-h-10 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">Details</button>
                            {c.status === 'suspended' ? (
                              <button
-                               onClick={() => handleToggleStatus(c)}
+                               onClick={() => void handleToggleStatus(c)}
                                className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-600 hover:text-white transition-all shadow-sm border border-emerald-100"
                              >
-                                <CheckCircle2 size={14}/> Activate
+                                {isReactivating === c.id ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14}/>} {isReactivating === c.id ? 'Activating…' : 'Activate'}
                              </button>
                            ) : (
                              <button
@@ -336,7 +345,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                             onClick={() => onImpersonate(c.id)}
                             disabled={c.status === 'suspended'}
                             className="p-3 bg-white border border-slate-100 text-slate-400 rounded-xl hover:bg-brand-primary hover:text-white transition-all shadow-sm disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-400"
-                            title={c.status === 'suspended' ? 'Suspended workspaces cannot be opened' : 'Open client workspace as superadmin'}
+                            title={c.status === 'suspended' ? 'Suspended workspaces cannot be opened' : 'Open this church workspace as platform owner'}
                             aria-label={c.status === 'suspended' ? 'Suspended workspace unavailable' : 'Open client workspace as superadmin'}
                            >
                               <ExternalLink size={16}/>
@@ -450,7 +459,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                   onClick={() => { onImpersonate(selectedChurch.id); setSelectedChurch(null); }}
                   className="flex-1 py-5 bg-brand-primary text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-sm hover:bg-brand-indigo transition-all flex items-center justify-center gap-2"
                  >
-                    <ExternalLink size={16}/> Proxy Login
+                    <ExternalLink size={16}/> Open workspace
                  </button>
               </div>
            </div>
@@ -467,7 +476,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
               <div className="space-y-4">
                  <h3 id="suspend-tenant-title" className="text-3xl font-black text-slate-800 uppercase tracking-tight leading-tight">Suspend Tenant</h3>
                  <p className="text-slate-500 font-medium text-base leading-relaxed">
-                   You are about to suspend <span className="text-slate-900 font-black">{suspensionConfirm.name}</span>. Their sub-domain will redirect to the platform portal.
+                   You are about to suspend <span className="text-slate-900 font-black">{suspensionConfirm.name}</span>. Their workspace access will be suspended until a platform owner reactivates it.
                  </p>
               </div>
               <div className="flex flex-col gap-4">
@@ -496,8 +505,8 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                           <Plus size={32}/>
                        </div>
                        <div>
-                          <h3 id="provision-parish-title" className="text-3xl font-black text-slate-800 uppercase tracking-tight">Provision Parish</h3>
-                          <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest mt-1">Tenant Sub-Domain Deployment</p>
+                          <h3 id="provision-parish-title" className="text-3xl font-black text-slate-800 uppercase tracking-tight">Create church workspace</h3>
+                          <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest mt-1">Set up the church workspace and optional administrator access</p>
                        </div>
                     </div>
                     <button type="button" aria-label="Close parish form" onClick={() => setShowAddModal(false)} className="p-3 bg-slate-50 text-slate-400 hover:text-rose-500 rounded-3xl transition-all"><X size={24}/></button>
@@ -505,7 +514,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
 
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-2">
-                       <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Parish Name</label>
+                       <label htmlFor="tenant-name" className="text-[10px] font-black uppercase text-slate-400 ml-2">Church name</label>
                        <input className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary shadow-inner"
                          placeholder="e.g. Nairobi Central"
                          value={newName}
@@ -513,26 +522,25 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                        />
                     </div>
                     <div className="space-y-2">
-                       <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Sub-Domain</label>
+                       <label htmlFor="tenant-slug" className="text-[10px] font-black uppercase text-slate-400 ml-2">Workspace slug</label>
                        <div className="relative">
-                          <input className="w-full p-4 pr-32 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary shadow-inner"
+                          <input id="tenant-slug" aria-describedby="tenant-slug-help" className="w-full p-4 px-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary shadow-inner"
                             placeholder="nairobi-central"
                             value={newSlug}
                             onChange={(e) => setNewSlug(e.target.value)}
                           />
-                          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-300 uppercase">.imani.cms</span>
                        </div>
                     </div>
                     <div className="space-y-2">
-                       <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Admin Email</label>
-                       <input type="email" className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary shadow-inner"
+                       <label htmlFor="tenant-admin-email" className="text-[10px] font-black uppercase text-slate-400 ml-2">Initial administrator email (optional)</label>
+                       <input id="tenant-admin-email" type="email" className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary shadow-inner"
                          placeholder="admin@church.org"
                          value={newEmail}
                          onChange={(e) => setNewEmail(e.target.value)}
                        />
                     </div>
                     <div className="space-y-2">
-                       <label className="text-[10px] font-black uppercase text-slate-400 ml-2">License Tier</label>
+                       <label htmlFor="tenant-tier" className="text-[10px] font-black uppercase text-slate-400 ml-2">Plan</label>
                        <select className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none"
                          value={newTier}
                          onChange={(e) => setNewTier(e.target.value)}
@@ -552,16 +560,16 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
 
                  <div className="p-6 bg-emerald-50 rounded-xl border border-dashed border-emerald-200 flex items-start gap-4">
                     <CheckCircle2 className="text-emerald-500 shrink-0 mt-1" size={20}/>
-                    <p className="text-[11px] text-slate-600 font-medium leading-relaxed">A 14-day trial instance will be created. An admin invite will be dispatched to the provided email.</p>
+                    <p className="text-[11px] text-slate-600 font-medium leading-relaxed">A 14-day trial workspace will be created. If an administrator email is provided, Imani creates an invitation and attempts email delivery. Delivery failures are shown so the invitation can be resent.</p>
                  </div>
 
                  <div className="flex gap-4">
                     <button onClick={() => setShowAddModal(false)} className="flex-1 py-5 font-black text-slate-400 hover:bg-slate-50 rounded-2xl uppercase text-xs tracking-widest transition-all">Cancel</button>
                     <button
-                       onClick={handleCreateChurch}
+                       onClick={handleCreateChurch} disabled={isCreating}
                        className="flex-[2] py-5 bg-brand-primary text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-sm hover:bg-brand-indigo transition-all flex items-center justify-center gap-3"
                     >
-                       <PackageCheck size={20}/> Push Live
+                       {isCreating ? <Loader2 size={18} className="animate-spin" /> : <PackageCheck size={18}/>} {isCreating ? 'Creating workspace…' : 'Create workspace'}
                     </button>
                  </div>
               </div>

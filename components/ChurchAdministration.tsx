@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Building2, CheckCircle2, ChevronRight, Loader2, Mail, Save, Shield, UserPlus, Users, X } from 'lucide-react';
+import { AlertCircle, Building2, CheckCircle2, ChevronRight, Loader2, Mail, Save, Shield, UserPlus, Users, X } from 'lucide-react';
 import { UserRole } from '../types';
 import { createChurchAdministrationService, type ChurchProfile, type InvitationRole, type MembershipAdminRow } from '../src/lib/church-administration-service';
 import { supabase } from '../src/lib/supabase';
@@ -33,6 +33,8 @@ const ChurchAdministration: React.FC<Props> = ({ currentUserRole, churchId }) =>
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState<'success' | 'error'>('success');
+  const notify = (text: string, type: 'success' | 'error' = 'success') => { setMessage(text); setMessageType(type); };
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<InvitationRole>('STAFF');
@@ -97,7 +99,7 @@ const ChurchAdministration: React.FC<Props> = ({ currentUserRole, churchId }) =>
       });
       if (isAdmin) setMemberships(await service.listMemberships(churchId));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Unable to load church administration.');
+      notify(error instanceof Error ? error.message : 'Unable to load church administration.', 'error');
     } finally {
       setLoading(false);
     }
@@ -112,26 +114,26 @@ const ChurchAdministration: React.FC<Props> = ({ currentUserRole, churchId }) =>
 
   const saveProfile = async () => {
     if (!churchId || !profile.name.trim()) return;
-    setSaving(true); setMessage('');
+    setSaving(true); setMessage(''); setMessageType('success');
     try {
       const updated = await service.updateProfile({ churchId, name: profile.name.trim(), address: profile.address, phone: profile.phone, email: profile.email, website: profile.website, logoUrl: profile.logoUrl });
       setChurch(updated);
-      setMessage('Church profile saved.');
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'Unable to save profile.'); }
+      notify('Church profile saved.');
+    } catch (error) { notify(error instanceof Error ? error.message : 'Unable to save profile.', 'error'); }
     finally { setSaving(false); }
   };
 
   const advanceOnboarding = async () => {
     if (!churchId) return;
     const next = STEPS[Math.min(currentStepIndex + 1, STEPS.length - 1)].id as 'welcome' | 'profile' | 'team' | 'preferences' | 'complete';
-    try { setChurch(await service.setOnboardingStep(churchId, next)); setMessage('Onboarding progress updated.'); }
-    catch (error) { setMessage(error instanceof Error ? error.message : 'Unable to update onboarding.'); }
+    try { setChurch(await service.setOnboardingStep(churchId, next)); notify('Onboarding progress updated.'); }
+    catch (error) { notify(error instanceof Error ? error.message : 'Unable to update onboarding.', 'error'); }
   };
 
   const createInvite = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!churchId || !inviteEmail.trim()) return;
-    setInviteSaving(true); setMessage('');
+    setInviteSaving(true); setMessage(''); setMessageType('success');
     try {
       let invitationId = pendingInvitationId;
       if (!invitationId) {
@@ -149,23 +151,23 @@ const ChurchAdministration: React.FC<Props> = ({ currentUserRole, churchId }) =>
 
       setPendingInvitationId(null);
       setInviteEmail(''); setInviteRole('STAFF'); setInviteOpen(false);
-      setMessage('Invitation email sent successfully. The recipient can complete account setup using the secure link.');
+      notify('Invitation email sent successfully. The recipient can complete account setup using the secure link.');
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Unable to send invitation email.');
+      notify(error instanceof Error ? error.message : 'Unable to send invitation email.', 'error');
     } finally {
       setInviteSaving(false);
     }
   };
 
   const changeRole = async (row: MembershipAdminRow, role: InvitationRole) => {
-    try { const updated = await service.setRole(row.id, role); setMemberships(items => items.map(item => item.id === row.id ? updated : item)); setMessage('Membership role updated.'); }
-    catch (error) { setMessage(error instanceof Error ? error.message : 'Unable to update role.'); }
+    try { const updated = await service.setRole(row.id, role); setMemberships(items => items.map(item => item.id === row.id ? updated : item)); notify('Membership role updated.'); }
+    catch (error) { notify(error instanceof Error ? error.message : 'Unable to update role.', 'error'); }
   };
 
   const changeStatus = async (row: MembershipAdminRow) => {
     const status = row.status === 'active' ? 'suspended' : 'active';
-    try { const updated = await service.setStatus(row.id, status); setMemberships(items => items.map(item => item.id === row.id ? updated : item)); setMessage(status === 'active' ? 'Membership restored.' : 'Membership suspended.'); }
-    catch (error) { setMessage(error instanceof Error ? error.message : 'Unable to update membership.'); }
+    try { const updated = await service.setStatus(row.id, status); setMemberships(items => items.map(item => item.id === row.id ? updated : item)); notify(status === 'active' ? 'Membership restored.' : 'Membership suspended.'); }
+    catch (error) { notify(error instanceof Error ? error.message : 'Unable to update membership.', 'error'); }
   };
 
   if (!isAdmin) {
@@ -182,7 +184,16 @@ const ChurchAdministration: React.FC<Props> = ({ currentUserRole, churchId }) =>
         <p className="text-slate-500 font-medium mt-2">Manage your church identity, onboarding, team access, and system configuration.</p>
       </header>
 
-      {message && <div className="p-4 rounded-2xl bg-brand-primary/5 border border-brand-primary/10 text-sm font-bold text-brand-primary flex items-center gap-2"><CheckCircle2 size={18} />{message}</div>}
+      {message && (
+        <div
+          role={messageType === 'error' ? 'alert' : 'status'}
+          aria-live={messageType === 'error' ? 'assertive' : 'polite'}
+          className={`flex items-center gap-2 rounded-xl border p-4 text-sm font-semibold ${messageType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}
+        >
+          {messageType === 'error' ? <AlertCircle size={18} aria-hidden="true" /> : <CheckCircle2 size={18} aria-hidden="true" />}
+          {message}
+        </div>
+      )}
 
       <nav className="flex gap-2 overflow-x-auto pb-1">
         {[

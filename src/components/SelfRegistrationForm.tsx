@@ -13,7 +13,6 @@ import {
 import { BaseAlert, BaseAlertDescription } from '../lib/shared/BaseAlert';
 import { Loader2 } from 'lucide-react';
 import { createRegistrationRequest } from '../lib/self-registration-service';
-import { sendInviteEmail } from '../lib/emailService';
 
 const formSchema = z.object({
   email: z.string().email({
@@ -56,6 +55,7 @@ export function SelfRegistrationForm({ onSuccess }: SelfRegistrationFormProps) {
   const [errors, setErrors] = useState<Partial<Record<keyof FormValues, string>>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submittedEmail, setSubmittedEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const setField = (field: keyof FormValues) => (
@@ -83,8 +83,8 @@ export function SelfRegistrationForm({ onSuccess }: SelfRegistrationFormProps) {
     setIsSubmitting(true);
 
     try {
-      // Create registration request
-      const registrationRequest = await createRegistrationRequest({
+      // This is a church onboarding request, not an account creation or member signup.
+      await createRegistrationRequest({
         email: parsed.data.email,
         firstName: parsed.data.firstName,
         lastName: parsed.data.lastName,
@@ -94,20 +94,7 @@ export function SelfRegistrationForm({ onSuccess }: SelfRegistrationFormProps) {
         message: parsed.data.message,
       });
 
-      // Send invitation email (this will use SMTP with EmailJS fallback)
-      const inviteLink = `${window.location.origin}/invite/${registrationRequest.id}`;
-      const emailResult = await sendInviteEmail({
-        to_email: parsed.data.email,
-        token: registrationRequest.id,
-        church_name: parsed.data.churchName,
-        role: parsed.data.role,
-        invite_link: inviteLink,
-      });
-
-      if (!emailResult.success) {
-        throw new Error('Failed to send invitation email: ' + emailResult.error);
-      }
-
+      setSubmittedEmail(parsed.data.email);
       setIsSuccess(true);
       setValues(emptyValues);
       onSuccess?.();
@@ -123,13 +110,13 @@ export function SelfRegistrationForm({ onSuccess }: SelfRegistrationFormProps) {
     return (
       <BaseCard className="w-full max-w-md mx-auto">
         <BaseCardHeader>
-          <BaseCardTitle className="text-center text-green-600">Registration Successful!</BaseCardTitle>
+          <BaseCardTitle className="text-center text-green-600">Request received</BaseCardTitle>
         </BaseCardHeader>
         <BaseCardContent>
           <div className="text-center space-y-4">
-            <p>Thank you for your registration request.</p>
-            <p>We've sent an invitation email to {values.email}.</p>
-            <p>Please check your inbox and follow the instructions to complete your registration.</p>
+            <p>Thank you. Your church onboarding request has been received.</p>
+            <p>We will review your request and contact you at {submittedEmail}. No account has been created.</p>
+            <p>Once approved, the platform team will help set up your church workspace and administrator access.</p>
             <BaseButton
               onClick={() => {
                 setIsSuccess(false);
@@ -137,7 +124,7 @@ export function SelfRegistrationForm({ onSuccess }: SelfRegistrationFormProps) {
               }}
               variant="secondary"
             >
-              Register Another Account
+              Submit Another Church Request
             </BaseButton>
           </div>
         </BaseCardContent>
@@ -148,9 +135,9 @@ export function SelfRegistrationForm({ onSuccess }: SelfRegistrationFormProps) {
   return (
     <BaseCard className="w-full max-w-md mx-auto">
       <BaseCardHeader>
-        <BaseCardTitle>Church Registration</BaseCardTitle>
+        <BaseCardTitle>Request a church workspace</BaseCardTitle>
         <BaseCardDescription>
-          Request access to join a church on Imani CMS
+          Submit a church onboarding request for Imani CMS.
         </BaseCardDescription>
       </BaseCardHeader>
       <BaseCardContent>
@@ -192,7 +179,7 @@ export function SelfRegistrationForm({ onSuccess }: SelfRegistrationFormProps) {
 
           <div className="space-y-2">
             <label className="text-sm font-medium leading-none" htmlFor="role">Role</label>
-            <BaseInput id="role" placeholder="e.g., Pastor, Admin, Member" value={values.role} onChange={setField('role')} />
+            <BaseInput id="role" placeholder="e.g., Church Administrator, Pastor" value={values.role} onChange={setField('role')} />
             {errors.role && <p className="text-sm font-medium text-red-500">{errors.role}</p>}
           </div>
 

@@ -98,6 +98,13 @@ interface SubscriptionAnalytics {
   };
 }
 
+const maskAccountNumber = (value?: string) => {
+  if (!value) return '';
+  const compact = value.replace(/\s+/g, '');
+  const visibleSuffix = compact.slice(-4);
+  return `•••• ${visibleSuffix}`;
+};
+
 const SubscriptionManagement = () => {
   const { currentUser } = useApp();
   const { activeChurchId, churches } = useChurch();
@@ -683,7 +690,7 @@ const SubscriptionManagement = () => {
                         <div>
                           <span className="text-sm font-medium">{method.type}</span>
                           {method.accountNumber && (
-                            <p className="text-xs text-gray-500">{method.accountNumber}</p>
+                            <p className="text-xs text-gray-500" aria-label="Masked payment account">{maskAccountNumber(method.accountNumber)}</p>
                           )}
                         </div>
                       </div>

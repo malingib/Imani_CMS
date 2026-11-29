@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Coins, CreditCard, BarChart3, Users, RefreshCw } from 'lucide-react';
 import { useApp } from '../src/lib/AppProvider';
 import { ClientPageHeader } from './shared/ClientPageHeader';
@@ -79,8 +79,10 @@ export function DashboardEnhanced({ churchId: churchIdProp }: { churchId?: strin
   const [chartYear, setChartYear] = useState<'this' | 'last'>('this');
   const [txPage, setTxPage] = useState(1);
   const [txPageSize, setTxPageSize] = useState(10);
+  const fetchSequence = useRef(0);
 
   const fetchData = async () => {
+    const requestId = ++fetchSequence.current;
     try {
       setLoading(true);
       setError(null);
@@ -102,7 +104,7 @@ export function DashboardEnhanced({ churchId: churchIdProp }: { churchId?: strin
         const rows: any[] = [];
         for (let offset = 0; ; offset += 1000) {
           const { data, error } = await supabase.from('members').select('*')
-            .eq('church_id', churchId).order('created_at', { ascending: false })
+            .eq('church_id', churchId).is('deleted_at', null).order('created_at', { ascending: false })
             .range(offset, offset + 999);
           if (error) throw new Error(error.message);
           rows.push(...(data || []));
@@ -124,13 +126,16 @@ export function DashboardEnhanced({ churchId: churchIdProp }: { churchId?: strin
         return rows;
       };
       const [allMembers, allTransactions] = await Promise.all([loadMembers(), loadTransactions()]);
+      if (requestId !== fetchSequence.current) return;
       setMembers(allMembers);
       setTransactions(allTransactions);
     } catch (err) {
-      console.error('Error fetching dashboard data:', err);
-      setError(err instanceof Error ? err.message : 'Failed to load dashboard data');
+      if (requestId === fetchSequence.current) {
+        console.error('Error fetching dashboard data:', err);
+        setError(err instanceof Error ? err.message : 'Failed to load dashboard data');
+      }
     } finally {
-      setLoading(false);
+      if (requestId === fetchSequence.current) setLoading(false);
     }
   };
 
@@ -144,7 +149,10 @@ export function DashboardEnhanced({ churchId: churchIdProp }: { churchId?: strin
   };
 
   useEffect(() => {
-    fetchData();
+    void fetchData();
+    return () => {
+      fetchSequence.current += 1;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser?.id, churchIdProp]);
 

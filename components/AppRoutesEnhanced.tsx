@@ -166,6 +166,15 @@ export function AppRoutesEnhanced() {
     );
   }
 
+  // Reject unauthorized routes before protected page components can mount or issue data requests.
+  if (currentUser.role !== UserRole.MEMBER) {
+    const allowedByView = ROLE_VIEWS[currentUser.role]?.includes(currentView) ?? false;
+    const allowedByPath = directRouteRoles[location.pathname];
+    if (!allowedByView || (allowedByPath && !allowedByPath.includes(currentUser.role))) {
+      return <Navigate to={ROUTES.DASHBOARD.path} replace />;
+    }
+  }
+
   // MEMBER accounts have no administrative workspace. Do not mount church modules for them.
   if (currentUser.role === UserRole.MEMBER) {
     return (

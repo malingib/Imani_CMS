@@ -254,7 +254,7 @@ const SubscriptionManagement = () => {
       await fetchSubscriptions();
       setShowUpgradeModal(false);
     } catch (err) {
-      console.error('Error upgrading subscription:', err);
+      setError(err instanceof Error ? err.message : 'Could not change the subscription plan.');
     }
   };
   
@@ -264,16 +264,23 @@ const SubscriptionManagement = () => {
       await fetchSubscriptions();
       setShowSuspendModal(false);
     } catch (err) {
-      console.error('Error suspending subscription:', err);
+      setError(err instanceof Error ? err.message : 'Could not suspend the subscription.');
     }
   };
   
   const handleResumeSubscription = async (subscriptionId: string) => {
+    const subscription = subscriptions.find(s => s.id === subscriptionId);
+    if (!subscription) {
+      setError('The selected subscription could not be found. Refresh the list and try again.');
+      return;
+    }
+    const confirmed = window.confirm('Reactivate this church subscription? If it was suspended for payment failure, a verified paid invoice is required.');
+    if (!confirmed) return;
     try {
-      await subscriptionService.resumeSubscription(subscriptions.find(s => s.id === subscriptionId)!.church_id);
+      await subscriptionService.resumeSubscription(subscription.church_id);
       await fetchSubscriptions();
     } catch (err) {
-      console.error('Error resuming subscription:', err);
+      setError(err instanceof Error ? err.message : 'Could not reactivate the subscription.');
     }
   };
   
@@ -925,7 +932,7 @@ function SuspendSubscriptionModal({ subscription, onSuspend, onCancel }: Suspend
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
               <p className="text-xs text-gray-500 mt-1">
-                Church will have access until grace period ends
+                Church access is suspended immediately. The grace period is recorded for follow-up and does not keep the workspace active.
               </p>
             </div>
             

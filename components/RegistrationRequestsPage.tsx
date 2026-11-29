@@ -44,7 +44,7 @@ export function RegistrationRequestsPage() {
         <RegistrationRequestsDashboard 
           userId={currentUser.id}
           userName={currentUser.name}
-          userEmail=""
+          userEmail={currentUser.email}
         />
       </Suspense>
     </div>

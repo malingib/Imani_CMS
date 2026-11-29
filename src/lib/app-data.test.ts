@@ -4,7 +4,7 @@ import { createChurchAppDataService } from "./app-data";
 type QueryResult = { data: unknown[] | null; count: number | null; error: { message: string } | null };
 
 function createQuery(data: unknown[], table: string, calls: string[]) {
-  let isHeadQuery = false;
+  let isHeadQuery = false;\n  let rangeStart = 0;\n  let rangeEnd = data.length - 1;
   const query = {
     select(columns = "*", opts?: { count?: string; head?: boolean }) {
       if (opts?.head) isHeadQuery = true;
@@ -33,7 +33,7 @@ function createQuery(data: unknown[], table: string, calls: string[]) {
       if (isHeadQuery) {
         return Promise.resolve(resolve({ data: null, count: data.length, error: null }));
       }
-      return Promise.resolve(resolve({ data, count: null, error: null }));
+      return Promise.resolve(resolve({ data: data.slice(rangeStart, rangeEnd + 1), count: null, error: null }));
     },
   };
   return query;
@@ -188,6 +188,33 @@ describe("createChurchAppDataService", () => {
     expect(calls).toContain("members.order:created_at:desc");
     expect(calls).toContain("budgets.range:0:99");
     expect(calls).toContain("budgets.order:created_at:desc");
+  });
+
+  it("loads all church operational records beyond the first page", async () => {
+    const calls: string[] = [];
+    const rowsByTable: Record<string, unknown[]> = {
+      audit_logs: Array.from({ length: 1001 }, (_, index) => ({
+        id: `audit-${index}`,
+        user_id: "user-1",
+        user_name: "Admin",
+        action: `Action ${index}`,
+        module: "DASHBOARD",
+        timestamp: "2026-07-01T00:00:00.000Z",
+        severity: "INFO",
+      })),
+    };
+    const service = createChurchAppDataService({
+      from(table: string) { return createQuery(rowsByTable[table] ?? [], table, calls); },
+      rpc() { return { then() { return Promise.resolve({ data: null, error: null }); } }; },
+    });
+
+    const result = await service.loadAllChurchAppData("church-1");
+
+    expect(result.auditLogs).toHaveLength(1001);
+    expect(result.auditLogs[0].id).toBe("audit-0");
+    expect(calls).toContain("audit_logs.eq:church_id:church-1");
+    expect(calls).toContain("audit_logs.range:0:999");
+    expect(calls).toContain("audit_logs.range:1000:1999");
   });
 
   it("loads the complete transaction ledger in ordered pages", async () => {

@@ -218,9 +218,9 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
   };
 
   const getTierStyle = (tier: string) => {
-    if (tier === 'enterprise') return 'bg-violet-50 text-violet-700 border-violet-200';
-    if (tier === 'pro') return 'bg-amber-50 text-amber-700 border-amber-200';
-    return 'bg-indigo-50 text-indigo-600 border-indigo-200';
+    if (tier === 'enterprise') return 'bg-[#e8f0ee] text-[#173b3a] border-[#dfe9e5]';
+    if (tier === 'pro') return 'bg-[#fbf4e8] text-[#946f32] border-[#e7d8b7]';
+    return 'bg-slate-100 text-slate-700 border-slate-200';
   };
 
   return (
@@ -329,7 +329,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                   return (
                     <tr
                       key={c.id}
-                      className="hover:bg-slate-50/80 transition-all group cursor-pointer"
+                      className="hover:bg-slate-50/80 transition-colors group"
                     >
                       <td className="px-5 py-5">
                         <div className="flex items-center gap-4">
@@ -485,7 +485,6 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                              </p>
                           </div>
                        </div>
-                       <div className="absolute top-[-50%] right-[-20%] w-64 h-64 bg-brand-indigo rounded-full blur-[80px] opacity-20 transition-transform duration-1000 group-hover:scale-125" />
                     </div>
                  </section>
               </div>
@@ -498,8 +497,11 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                     {selectedChurch.status === 'suspended' ? <><CheckCircle2 size={16}/> Activate client</> : <><ShieldX size={16}/> Suspend client</>}
                  </button>
                  <button
+                  type="button"
+                  disabled={selectedChurch.status === 'suspended'}
                   onClick={() => { onImpersonate(selectedChurch.id); setSelectedChurch(null); }}
-                  className="flex-1 py-5 bg-brand-primary text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-sm hover:bg-brand-indigo transition-all flex items-center justify-center gap-2"
+                  aria-label={selectedChurch.status === 'suspended' ? 'Suspended workspace unavailable' : 'Open workspace'}
+                  className="flex-1 py-5 bg-brand-primary text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-sm hover:bg-brand-indigo transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
                  >
                     <ExternalLink size={16}/> Open workspace
                  </button>

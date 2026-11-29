@@ -79,25 +79,23 @@ export async function provisionTenantChurch(client: SupabaseLikeClient, input: P
     if (subscriptionError) throw subscriptionError;
 
     if (adminEmail) {
-      const { data: invitation, error: invitationError } = await client.from('invitations')
-        .insert([{
-          church_id: church.id,
-          email: adminEmail,
-          role: 'ADMIN',
-          token: crypto.randomUUID(),
-          expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-        }])
-        .select('id')
-        .single();
+      const invitationId = crypto.randomUUID();
+      const { error: invitationError } = await client.from('invitations').insert([{
+        id: invitationId,
+        church_id: church.id,
+        email: adminEmail,
+        role: 'ADMIN',
+        token: crypto.randomUUID(),
+        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      }]);
       if (invitationError) throw invitationError;
-      if (!invitation?.id) throw new Error('The administrator invitation could not be created.');
 
       try {
         if (!client.functions?.invoke) {
           throw new Error('Invitation email delivery is unavailable in this client.');
         }
         const { error: deliveryError } = await client.functions.invoke('send-invitation', {
-          body: { invitationId: invitation.id, churchId: String(church.id) },
+          body: { invitationId, churchId: String(church.id) },
         });
         if (deliveryError) throw deliveryError;
         invitationEmailStatus = 'sent';

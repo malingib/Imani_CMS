@@ -63,7 +63,7 @@ const PlatformDashboardEnhanced = () => {
   
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [stats, setStats] = useState<any>({ totalChurches: 0, totalMembers: 0, activeSubscriptions: 0, totalRevenue: 0, membersByChurch: {} });
+  const [stats, setStats] = useState<any>({ totalChurches: 0, totalMembers: 0, activeSubscriptions: 0, configuredMonthlyFees: 0, membersByChurch: {} });
   const [charts, setCharts] = useState<{ signups: { labels: string[]; datasets: any[] }; tiers: { labels: string[]; datasets: any[] } }>({
     signups: { labels: [], datasets: [] },
     tiers: { labels: [], datasets: [] },
@@ -120,7 +120,7 @@ const PlatformDashboardEnhanced = () => {
       const totalChurches = churchesData.length;
       const totalMembers = membersData.length;
       const activeSubscriptions = subscriptionsData.filter(s => s.status === 'active').length;
-      const totalRevenue = churchesData.reduce((sum, c) => sum + (c.monthly_fee || 0), 0);
+      const configuredMonthlyFees = churchesData.reduce((sum, c) => sum + (c.monthly_fee || 0), 0);
       const membersByChurch = membersData.reduce<Record<string, number>>((acc, row: any) => {
         if (row.church_id) acc[row.church_id] = (acc[row.church_id] || 0) + 1;
         return acc;
@@ -130,7 +130,7 @@ const PlatformDashboardEnhanced = () => {
         totalChurches,
         totalMembers,
         activeSubscriptions,
-        totalRevenue,
+        configuredMonthlyFees,
         membersByChurch,
       });
 
@@ -383,8 +383,8 @@ const PlatformDashboardEnhanced = () => {
           icon={<CheckCircle className="h-5 w-5" />}
         />
         <StatsCard
-          title="Monthly Revenue"
-          value={`KES ${stats.totalRevenue.toLocaleString()}`}
+          title="Configured Monthly Fees"
+          value={`KES ${stats.configuredMonthlyFees.toLocaleString()}`}
           icon={<CreditCard className="h-5 w-5" />}
         />
       </div>

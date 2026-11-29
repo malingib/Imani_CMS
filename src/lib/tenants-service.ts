@@ -22,7 +22,7 @@ export type ChurchRecord = {
 type CreateChurchInput = {
   name: string;
   slug?: string;
-  tier: string;
+  tier: 'basic' | 'pro' | 'enterprise';
   adminEmail?: string;
 };
 

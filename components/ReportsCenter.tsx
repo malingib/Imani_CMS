@@ -24,7 +24,7 @@ type ReportType = 'FINANCIAL' | 'MEMBERSHIP' | 'ATTENDANCE' | 'SUNDAY_SCHOOL';
 const ReportsCenter: React.FC<ReportsCenterProps> = ({ transactions, members, events }) => {
   const [activeReport, setActiveReport] = useState<ReportType>('FINANCIAL');
 
-  const COLORS = ['#4F46E5', '#10B981', '#FFB800', '#1E293B'];
+  const COLORS = ['#173b3a', '#b58a45', '#527d77', '#83a69f'];
 
   const stats = useMemo(() => {
     const totalIncome = transactions.filter(t => t.category === 'Income').reduce((sum, t) => sum + t.amount, 0);

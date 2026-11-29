@@ -347,8 +347,8 @@ export function createEnhancedTeamService() {
           canManageSettings: false,
         },
         STAFF: {
-          canManageMembers: true,
-          canManageEvents: true,
+          canManageMembers: false,
+          canManageEvents: false,
           canManageFinances: false,
           canManageCommunications: false,
           canViewReports: false,
@@ -366,19 +366,12 @@ export function createEnhancedTeamService() {
         },
       };
       
-      // Check if user is a team leader and enhance permissions
-      const userTeams = await this.getUserTeams(userId);
-      const isTeamLeader = userTeams.some(tm => tm.role === 'leader');
-      
-      if (isTeamLeader && userRole !== 'MEMBER') {
-        // Team leaders get additional permissions within their teams
-        return {
-          ...basePermissions[userRole as UserRole],
-          canManageMembers: true,
-          canManageEvents: true,
-        };
+      // Team leadership is not a church-wide role. Keep permissions tied to the
+      // authenticated user's assigned application role; any future team-scoped
+      // capabilities must be checked against the specific team on the server.
+      if (!Object.prototype.hasOwnProperty.call(basePermissions, userRole)) {
+        throw new Error('Unsupported application role');
       }
-      
       return basePermissions[userRole as UserRole];
     },
     

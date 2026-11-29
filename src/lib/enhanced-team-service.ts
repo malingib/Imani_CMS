@@ -296,6 +296,9 @@ export function createEnhancedTeamService() {
       if (error || !user) {
         throw new Error('User not authenticated');
       }
+      if (user.id !== userId) {
+        throw new Error('Permission checks are limited to the authenticated user');
+      }
       
       const userRole = user.app_metadata?.role || 'MEMBER';
       

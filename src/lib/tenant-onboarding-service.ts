@@ -28,7 +28,7 @@ export type OnboardingStatus = {
 type CreateTenantInput = {
   name: string;
   slug?: string;
-  tier: string;
+  tier: 'basic' | 'pro' | 'enterprise';
   adminEmail?: string;
 };
 

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { CommunicationLog, Member, CommunicationTemplate } from '../types';
 import { supabase } from '../src/lib/supabase';
+import { BaseDialogContent, BaseDialogDescription, BaseDialogHeader, BaseDialogTitle } from '../src/lib/shared/BaseDialog';
 
 interface CommunicationCenterProps {
   members: Member[];
@@ -27,6 +28,7 @@ const CommunicationCenter: React.FC<CommunicationCenterProps> = ({ members, chur
   const [content, setContent] = useState('');
   const [showLogDetails, setShowLogDetails] = useState<CommunicationLog | null>(null);
   const [isSending, setIsSending] = useState(false);
+  const [showSendConfirmation, setShowSendConfirmation] = useState(false);
   const [deliveryStatuses, setDeliveryStatuses] = useState<Record<string, { status: string; deliveredAt?: string }>>({});
   const [checkingStatusId, setCheckingStatusId] = useState<string | null>(null);
 
@@ -63,6 +65,12 @@ const CommunicationCenter: React.FC<CommunicationCenterProps> = ({ members, chur
       return;
     }
 
+    if (!showSendConfirmation) {
+      setShowSendConfirmation(true);
+      return;
+    }
+
+    setShowSendConfirmation(false);
     setIsSending(true);
     const idempotencyKey = crypto.randomUUID();
     let accepted = false;
@@ -304,6 +312,42 @@ const CommunicationCenter: React.FC<CommunicationCenterProps> = ({ members, chur
           </div>
         </div>
       )}
+
+      {showSendConfirmation && (() => {
+        const excluded = new Set(['inactive', 'deceased', 'archived']);
+        const selected = members.filter(member => {
+          const state = String(member.status || '').toLowerCase();
+          const matchesTarget = broadcastTarget === 'All Members' || (member.groups || []).includes(broadcastTarget);
+          return matchesTarget && !excluded.has(state) && !!String(member.phone || '').trim();
+        });
+        const recipientCount = new Set(selected.map(member => String(member.phone).trim())).size;
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/45 p-4">
+            <BaseDialogContent onClose={() => setShowSendConfirmation(false)} className="max-w-xl">
+              <BaseDialogHeader>
+                <BaseDialogTitle>Review SMS broadcast</BaseDialogTitle>
+                <BaseDialogDescription>Confirm the audience and exact message before submitting it to MobiWave.</BaseDialogDescription>
+              </BaseDialogHeader>
+              <div className="space-y-4 px-6 pb-6">
+                <dl className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
+                  <div><dt className="text-slate-500">Recipient group</dt><dd className="mt-1 font-semibold text-slate-900">{broadcastTarget}</dd></div>
+                  <div><dt className="text-slate-500">Unique phone numbers</dt><dd className="mt-1 font-semibold text-slate-900">{recipientCount}</dd></div>
+                </dl>
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Message to be sent</p>
+                  <p className="whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-800">{content.trim()}</p>
+                </div>
+                <p className="text-xs leading-5 text-slate-500">This action submits an SMS dispatch. Provider acceptance does not guarantee handset delivery. The dispatch cannot be recalled after submission.</p>
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                  <button type="button" onClick={() => setShowSendConfirmation(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Back to edit</button>
+                  <button type="button" disabled={isSending || recipientCount === 0} onClick={() => void handleSend()} className="rounded-lg bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-700 disabled:cursor-not-allowed disabled:opacity-50">{isSending ? 'Submitting…' : 'Confirm and send SMS'}</button>
+                </div>
+              </div>
+            </BaseDialogContent>
+          </div>
+        );
+      })()}
     </div>
   );
 };

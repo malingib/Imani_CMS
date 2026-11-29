@@ -22,7 +22,14 @@ function fakeClient() {
         if (failOnTable.has(table)) return Promise.reject(new Error(`DB down on ${table}`));
         const inserted = rows.map((r) => ({ ...r, id: crypto.randomUUID() }));
         inserted.forEach((r) => (tables[table] = tables[table] || []).push(r));
-        return { select() { return Promise.resolve({ data: inserted, error: null }); } };
+        return {
+          select() {
+            const result = Promise.resolve({ data: inserted, error: null });
+            return Object.assign(result, {
+              single: async () => ({ data: inserted[0], error: null }),
+            });
+          },
+        };
       },
       select(_columns?: string, _opts?: unknown) {
         const data = tables[table] || [];

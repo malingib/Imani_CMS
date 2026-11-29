@@ -73,8 +73,6 @@ const PlatformDashboardEnhanced = () => {
   const [upcomingRenewals, setUpcomingRenewals] = useState<any[]>([]);
   const [suspendedChurches, setSuspendedChurches] = useState<any[]>([]);
   const [selectedChurch, setSelectedChurch] = useState<string>(activeChurchId || '');
-  const [showTeamModal, setShowTeamModal] = useState(false);
-  const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
   
   useEffect(() => {
     if (currentUser?.role !== 'SUPER_ADMIN') {

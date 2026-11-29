@@ -132,16 +132,16 @@ export function AppRoutesEnhanced() {
   // Close notification panel when clicking outside
   useEffect(() => {
     if (!notifOpen) return;
-    const handler = (e: MouseEvent) => {
+    const handler = (e: PointerEvent) => {
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) setNotifOpen(false);
     };
     const keyHandler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setNotifOpen(false);
     };
-    document.addEventListener('mousedown', handler);
+    document.addEventListener('pointerdown', handler);
     document.addEventListener('keydown', keyHandler);
     return () => {
-      document.removeEventListener('mousedown', handler);
+      document.removeEventListener('pointerdown', handler);
       document.removeEventListener('keydown', keyHandler);
     };
   }, [notifOpen]);

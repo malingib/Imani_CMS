@@ -35,7 +35,7 @@ const CommunicationCenter = lazy(() => import('./CommunicationCenter'));
 const DemographicsAnalysis = lazy(() => import('./DemographicsAnalysis'));
 const GroupsManagement = lazy(() => import('./GroupsManagement'));
 const ReportsCenter = lazy(() => import('./ReportsCenter'));
-const Settings = lazy(() => import('./Settings'));
+const ChurchAdministration = lazy(() => import('./ChurchAdministration'));
 const Billing = lazy(() => import('./Billing'));
 const AcceptInvite = lazy(() => import('./AcceptInvite'));
 const DashboardEnhanced = lazy(() =>
@@ -441,7 +441,7 @@ export function AppRoutesEnhanced() {
               } />
               <Route path={ROUTES.SETTINGS.path} element={
                 <Suspense fallback={<div className="p-8"><StaticCardSkeleton /></div>}>
-                  <Settings currentUserRole={currentUser.role} churchId={activeChurch?.id || ''} />
+                  <ChurchAdministration currentUserRole={currentUser.role} churchId={activeChurch?.id || ''} />
                 </Suspense>
               } />
               

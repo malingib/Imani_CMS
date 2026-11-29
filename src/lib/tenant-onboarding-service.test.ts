@@ -11,6 +11,7 @@ function fakeClient() {
     members: [],
   };
   const failOnTable = new Set<string>();
+  const invitationCalls: Array<{ name: string; options: { body: Record<string, string> } }> = [];
 
   function findRow(table: string, col: string, val: string) {
     return (tables[table] || []).find((r) => r[col] === val) || null;
@@ -72,6 +73,8 @@ function fakeClient() {
 
   return {
     _tables: tables,
+    invitationCalls,
+    functions: { invoke: async (name: string, options: { body: Record<string, string> }) => { invitationCalls.push({ name, options }); return { error: null }; } },
     setFailOn(table: string) { failOnTable.add(table); },
     from(table: string) { return query(table); },
   };
@@ -102,6 +105,8 @@ describe("tenant onboarding service", () => {
     const invites = client._tables.invitations;
     expect(invites).toHaveLength(1);
     expect(invites[0].email).toBe("pastor@grace.test");
+    expect(client.invitationCalls).toHaveLength(1);
+    expect(client.invitationCalls[0]).toEqual({ name: "send-invitation", options: { body: { invitationId: invites[0].id, churchId: result.church.id } } });
   });
 
   it("returns the current onboarding status with completed steps", async () => {

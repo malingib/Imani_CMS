@@ -41,25 +41,33 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
   const [selectedChurch, setSelectedChurch] = useState<ChurchRecord | null>(null);
   const [suspensionConfirm, setSuspensionConfirm] = useState<ChurchRecord | null>(null);
   const [isSuspending, setIsSuspending] = useState(false);
+  const [isReactivating, setIsReactivating] = useState<string | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [registryMessage, setRegistryMessage] = useState<{ tone: 'success' | 'warning' | 'error'; text: string } | null>(null);
 
   const [newName, setNewName] = useState('');
   const [newSlug, setNewSlug] = useState('');
   const [newEmail, setNewEmail] = useState('');
-  const [newTier, setNewTier] = useState('basic');
+  const [newTier, setNewTier] = useState<'basic' | 'pro' | 'enterprise'>('basic');
   const [createError, setCreateError] = useState('');
 
-  const fetchChurches = async () => {
+  const fetchChurches = async (): Promise<boolean> => {
     setLoading(true);
     try {
       const data = await tenantsService.listChurchesWithMemberCounts();
       setChurches(data.filter(church => church.status !== 'archived'));
       await refreshChurchContext();
+      setRegistryMessage(previous => previous?.tone === 'error' ? null : previous);
+      return true;
+    } catch (error) {
+      setRegistryMessage({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to load church workspaces.' });
+      return false;
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { fetchChurches(); }, [activeChurchId]);
+  useEffect(() => { void fetchChurches(); }, [activeChurchId]);
 
   const filteredChurches = useMemo(() => {
     return churches.filter(c => {
@@ -85,8 +93,17 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
 
   const handleToggleStatus = async (church: ChurchRecord) => {
     if (church.status === 'suspended') {
-      await tenantsService.updateChurchStatus(church, 'active');
-      await fetchChurches();
+      setIsReactivating(church.id);
+      setRegistryMessage(null);
+      try {
+        await tenantsService.updateChurchStatus(church, 'active');
+        const refreshed = await fetchChurches();
+        if (refreshed) setRegistryMessage({ tone: 'success', text: `${church.name} has been reactivated.` });
+      } catch (error) {
+        setRegistryMessage({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to reactivate this workspace.' });
+      } finally {
+        setIsReactivating(null);
+      }
       return;
     }
     setSuspensionConfirm(church);
@@ -95,20 +112,31 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
   const handleConfirmSuspend = async () => {
     if (!suspensionConfirm) return;
     setIsSuspending(true);
+    setRegistryMessage(null);
     try {
-      await tenantsService.updateChurchStatus(suspensionConfirm, 'suspended');
-      await fetchChurches();
+      const church = suspensionConfirm;
+      await tenantsService.updateChurchStatus(church, 'suspended');
+      setSuspensionConfirm(null);
+      const refreshed = await fetchChurches();
+      if (refreshed) setRegistryMessage({ tone: 'success', text: `${church.name} has been suspended.` });
+    } catch (error) {
+      setRegistryMessage({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to suspend this workspace.' });
     } finally {
       setIsSuspending(false);
-      setSuspensionConfirm(null);
     }
   };
 
   const handleCreateChurch = async () => {
+    if (isCreating) return;
     setCreateError('');
     if (!newName.trim()) { setCreateError('Church name is required'); return; }
+    if (newEmail.trim() && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(newEmail.trim())) {
+      setCreateError('Enter a valid administrator email address.');
+      return;
+    }
+    setIsCreating(true);
     try {
-      await tenantsService.createChurchWithDefaults({
+      const created = await tenantsService.createChurchWithDefaults({
         name: newName,
         slug: newSlug || undefined,
         tier: newTier,
@@ -118,9 +146,18 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
       setNewName('');
       setNewSlug('');
       setNewEmail('');
-      fetchChurches();
-    } catch (err: any) {
-      setCreateError(err?.message || 'Failed to create church');
+      if (created.invitationEmailStatus === 'sent') {
+        setRegistryMessage({ tone: 'success', text: `Workspace created and an administrator invitation was emailed to ${newEmail.trim()}.` });
+      } else if (created.invitationEmailStatus === 'failed') {
+        setRegistryMessage({ tone: 'warning', text: `Workspace created, but the invitation email could not be sent. ${created.invitationEmailError || 'Resend the invitation from staff administration.'}` });
+      } else {
+        setRegistryMessage({ tone: 'success', text: 'Workspace created. Add an administrator invitation from staff administration when ready.' });
+      }
+      await fetchChurches();
+    } catch (error) {
+      setCreateError(error instanceof Error ? error.message : 'Failed to create church workspace.');
+    } finally {
+      setIsCreating(false);
     }
   };
 

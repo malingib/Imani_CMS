@@ -303,33 +303,29 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
         </div>
       )}
 
-      {/* Message Group Modal */}
+      {/* Group messaging hand-off: compose and send in the Outreach module. */}
       {messagingGroup && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-md shadow-sm p-6 space-y-8 animate-in zoom-in duration-200">
-            <div className="flex justify-between items-center">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 p-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="group-message-title" className="w-full max-w-md space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="p-3 bg-indigo-50 text-brand-primary rounded-2xl"><Send size={20}/></div>
-                <h3 className="text-2xl font-black text-slate-800 tracking-tight">Group SMS</h3>
+                <div className="rounded-lg bg-[#e8f0ee] p-3 text-[#173b3a]"><Send size={20}/></div>
+                <h3 id="group-message-title" className="text-lg font-semibold text-slate-900">Continue in Outreach</h3>
               </div>
-              <button onClick={() => setMessagingGroup(null)} className="text-slate-400 hover:text-rose-500 transition-all"><X size={24}/></button>
+              <button type="button" aria-label="Close group messaging" onClick={() => setMessagingGroup(null)} className="rounded-md p-2 text-slate-500 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173b3a]"><X size={20}/></button>
             </div>
-            
-            <div className="space-y-6">
-              <div className="p-5 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-between">
-                 <div className="flex items-center gap-3">
-                    <Users className="text-brand-primary" size={18}/>
-                    <span className="text-sm font-bold text-slate-700">Targeting {messagingGroup.name}</span>
-                 </div>
-                 <span className="text-[10px] font-black uppercase text-brand-primary">{getMemberCount(messagingGroup.name)} Recipients</span>
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm font-medium text-slate-800">Group: {messagingGroup.name}</span>
+                <span className="text-xs text-slate-600">{getMemberCount(messagingGroup.name)} recipients</span>
               </div>
-              <textarea className="w-full p-6 bg-slate-50 border border-slate-100 rounded-xl font-bold text-slate-700 outline-none resize-none focus:ring-2 focus:ring-brand-primary" rows={5} placeholder="Hello members, this is a reminder..."/>
-              <div className="flex gap-4">
-                 <button onClick={() => setMessagingGroup(null)} className="flex-1 py-4 font-black text-slate-500 hover:bg-slate-100 rounded-2xl transition-all">Discard</button>
-                  <button onClick={() => { setMessagingGroup(null); onOpenCommunications?.(); }} className="flex-1 py-4 bg-brand-primary text-white rounded-xl font-semibold hover:bg-slate-800 transition-colors flex items-center justify-center gap-3">
-                    <Send size={18}/> Send
-                 </button>
-              </div>
+            </div>
+            <p className="text-sm leading-6 text-slate-600">Open Outreach to compose the message and select this group as the recipient. The group selection is not carried over automatically, and nothing is sent from this screen.</p>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button type="button" onClick={() => setMessagingGroup(null)} className="min-h-11 rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="button" onClick={() => { setMessagingGroup(null); onOpenCommunications?.(); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#173b3a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#24514e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173b3a]">
+                <Send size={16}/> Open Outreach
+              </button>
             </div>
           </div>
         </div>

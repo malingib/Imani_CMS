@@ -15,6 +15,8 @@ export type ChurchRecord = {
   trial_end_date?: string;
   onboarding_step?: string;
   memberCount?: number;
+  invitationEmailStatus?: 'sent' | 'failed' | 'not_requested';
+  invitationEmailError?: string;
 };
 
 type CreateChurchInput = {

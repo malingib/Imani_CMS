@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { z } from 'zod';
 import { Search, Plus, RefreshCw, Users, UserCheck, UserX, X } from 'lucide-react';
 import { ErrorBoundary } from '../src/lib/shared/ErrorBoundary';
 import { BaseButton } from '../src/lib/shared/BaseButton';

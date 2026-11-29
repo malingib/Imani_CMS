@@ -31,7 +31,7 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
   const getIcon = (type: AppNotification['type']) => {
     switch (type) {
       case 'MPESA': return <Smartphone className="text-emerald-500" size={18} />;
-      case 'MEMBER': return <UserPlus className="text-indigo-500" size={18} />;
+      case 'MEMBER': return <UserPlus className="text-[#173b3a]" size={18} />;
       case 'EVENT': return <Calendar className="text-amber-500" size={18} />;
       default: return <Info className="text-blue-500" size={18} />;
     }
@@ -48,7 +48,8 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
         </div>
         <div className="flex items-center gap-2">
           {notifications.some(n => !n.read) && (
-            <button 
+            <button
+              type="button"
               onClick={onMarkAllAsRead}
               className="text-[10px] font-black uppercase tracking-widest text-[#173b3a] hover:text-[#102d2d] transition-colors"
             >

@@ -31,7 +31,7 @@ const items: Item[] = [
   { id: 'analytics', title: 'Analytics', icon: PieChart, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN] },
   { id: 'audit-logs', title: 'Audit trail', icon: ShieldCheck, roles: [UserRole.ADMIN, UserRole.SUPER_ADMIN] },
   { id: 'billing', title: 'Billing', icon: CreditCard, roles: [UserRole.ADMIN] },
-  { id: 'registration-requests', title: 'Registration requests', icon: FileText, roles: [UserRole.ADMIN, UserRole.SUPER_ADMIN] },
+  { id: 'registration-requests', title: 'Church onboarding requests', icon: FileText, roles: [UserRole.SUPER_ADMIN] },
   { id: 'settings', title: 'Church settings', icon: Settings, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.TREASURER, UserRole.SECRETARY] },
 ];
 

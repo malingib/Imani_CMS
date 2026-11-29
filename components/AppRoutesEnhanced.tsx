@@ -293,6 +293,7 @@ export function AppRoutesEnhanced() {
 
   return (
     <div className="imani-workspace flex h-screen bg-gray-50 dark:bg-gray-900">
+      <a className="imani-skip-link" href="#main-content">Skip to main content</a>
       {/* Enhanced Sidebar Navigation */}
       <Sidebar 
         activeItem={currentView.toLowerCase().replace(/_/g, '-')}
@@ -348,7 +349,7 @@ export function AppRoutesEnhanced() {
         )}
 
         {/* Page Content */}
-        <main className="nx-workspace-main flex-1 overflow-y-auto p-4 pt-20 sm:p-6 sm:pt-20 lg:p-8 lg:pt-20">
+        <main id="main-content" tabIndex={-1} className="nx-workspace-main flex-1 overflow-y-auto p-4 pt-20 sm:p-6 sm:pt-20 lg:p-8 lg:pt-20">
           {dataError && !errorDismissed && (
             <div role="alert" aria-live="assertive" className="mb-5 flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-900 sm:flex-row sm:items-start">
               <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" aria-hidden="true" />

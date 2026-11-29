@@ -300,7 +300,7 @@ export function PieChart(props: Omit<ChartProps, 'type'>) {
 export function AreaChart(props: Omit<ChartProps, 'type'>) {
   return <Chart type="area" {...props} />;
 }
-export function FinanceChart({ currency = 'USD', type = 'line', ...props }: Omit<ChartProps, 'type'> & { type?: ChartProps['type'] }) {
+export function FinanceChart({ currency = 'KES', type = 'line', ...props }: Omit<ChartProps, 'type'> & { type?: ChartProps['type'] }) {
   return <Chart type={type} currency={currency} {...props} />;
 }
 

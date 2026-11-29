@@ -152,7 +152,9 @@ export type AppView =
   | 'INVITATIONS'
   | 'PLATFORM_SETTINGS'
   | 'SELF_REGISTRATION'
-  | 'REGISTRATION_REQUESTS';
+  | 'REGISTRATION_REQUESTS'
+  | 'TEAMS'
+  | 'SUBSCRIPTIONS';
 
 export interface Toast {
   id: string;

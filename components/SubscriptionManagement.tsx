@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useDialogAccessibility } from '../src/lib/use-dialog-accessibility';
 import { 
   CreditCard, 
   AlertTriangle, 
@@ -120,6 +121,9 @@ const SubscriptionManagement = () => {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showSuspendModal, setShowSuspendModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const upgradeDialogRef = useDialogAccessibility(showUpgradeModal, () => setShowUpgradeModal(false));
+  const suspendDialogRef = useDialogAccessibility(showSuspendModal, () => setShowSuspendModal(false));
+  const paymentMethodDialogRef = useDialogAccessibility(showPaymentModal, () => setShowPaymentModal(false));
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'active' | 'suspended' | 'expiring'>('all');
   
@@ -798,7 +802,7 @@ function UpgradeSubscriptionModal({ subscription, onUpgrade, onCancel }: Upgrade
   
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 p-4">
-      <div role="dialog" aria-modal="true" aria-labelledby="upgrade-subscription-title" className="mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
+      <div ref={upgradeDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="upgrade-subscription-title" className="mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
         <div className="mt-3">
           <h3 id="upgrade-subscription-title" className="mb-4 text-lg font-semibold text-gray-900">Change Subscription Plan</h3>
           <p className="text-sm text-gray-600 mb-4">
@@ -887,7 +891,7 @@ function SuspendSubscriptionModal({ subscription, onSuspend, onCancel }: Suspend
   
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 p-4">
-      <div role="dialog" aria-modal="true" aria-labelledby="suspend-subscription-title" className="mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
+      <div ref={suspendDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="suspend-subscription-title" className="mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
         <div className="mt-3">
           <h3 id="suspend-subscription-title" className="mb-4 text-lg font-semibold text-gray-900">Suspend Subscription</h3>
           <p className="text-sm text-gray-600 mb-4">
@@ -994,7 +998,7 @@ function PaymentMethodModal({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 p-4">
-      <div role="dialog" aria-modal="true" aria-labelledby="add-payment-method-title" className="mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
+      <div ref={paymentMethodDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="add-payment-method-title" className="mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
         <h3 id="add-payment-method-title" className="mb-4 text-lg font-semibold text-gray-900">Add Payment Method</h3>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

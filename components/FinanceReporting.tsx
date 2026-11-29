@@ -1,6 +1,7 @@
 
 import React, { useState, useMemo } from 'react';
 import FinanceOverview from './FinanceOverview';
+import { useDialogAccessibility } from '../src/lib/use-dialog-accessibility';
 import { ClientPageHeader } from './shared/ClientPageHeader';
 import MpesaPaymentDialog from './MpesaPaymentDialog';
 import { 
@@ -58,6 +59,11 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
   const [showBudgetModal, setShowBudgetModal] = useState(false);
   const [showRecurringModal, setShowRecurringModal] = useState(false);
+  const transactionDetailDialogRef = useDialogAccessibility(Boolean(viewingTransaction), () => setViewingTransaction(null));
+  const transactionFormDialogRef = useDialogAccessibility(Boolean(showFormModal), () => setShowFormModal(null));
+  const budgetDialogRef = useDialogAccessibility(showBudgetModal, () => setShowBudgetModal(false));
+  const recurringDialogRef = useDialogAccessibility(showRecurringModal, () => setShowRecurringModal(false));
+  const deleteTransactionDialogRef = useDialogAccessibility(Boolean(showDeleteConfirm), () => setShowDeleteConfirm(null));
   const [budgetForm, setBudgetForm] = useState<Budget>({ id: '', category: '', amount: 0, spent: 0, month: new Date().toISOString().slice(0, 7) });
   const [recurringForm, setRecurringForm] = useState<RecurringExpense>({ id: '', category: '', amount: 0, frequency: 'Monthly', nextDate: new Date().toISOString().split('T')[0] });
 
@@ -402,7 +408,7 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
       {/* Transaction Detail Modal */}
       {viewingTransaction && (
         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[600] flex items-center justify-center p-4">
-           <div role="dialog" aria-modal="true" aria-labelledby="transaction-detail-title" className="bg-white rounded-xl w-full max-w-xl shadow-2xl overflow-hidden animate-in zoom-in duration-200 border border-white/20">
+           <div ref={transactionDetailDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="transaction-detail-title" className="bg-white rounded-xl w-full max-w-xl shadow-2xl overflow-hidden animate-in zoom-in duration-200 border border-white/20">
               <div className="p-8 sm:p-12 space-y-10 relative">
                  <button type="button" aria-label="Close transaction details" onClick={() => setViewingTransaction(null)} className="absolute top-8 right-8 p-3 hover:bg-slate-50 rounded-2xl transition-all text-slate-400"><X size={24}/></button>
                  
@@ -474,7 +480,7 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
       {/* Unified Transaction Form Modal (Modified for MANUAL source) */}
       {showFormModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-0 sm:p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="transaction-form-title" className="bg-white h-full sm:h-auto sm:rounded-[3.5rem] w-full sm:max-w-3xl shadow-2xl overflow-hidden animate-in zoom-in duration-200 flex flex-col">
+          <div ref={transactionFormDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="transaction-form-title" className="bg-white h-full sm:h-auto sm:rounded-[3.5rem] w-full sm:max-w-3xl shadow-2xl overflow-hidden animate-in zoom-in duration-200 flex flex-col">
              <form onSubmit={handleFormSubmit} className="flex flex-col h-full max-h-[95vh]">
                {saveError && <p role="alert" className="mx-6 mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{saveError}</p>}
                 <div className="p-8 sm:p-12 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center flex-shrink-0">
@@ -616,7 +622,7 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
       {/* Budget Modal */}
       {showBudgetModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="budget-dialog-title" className="bg-white rounded-xl w-full max-w-md shadow-2xl p-10 space-y-8 animate-in zoom-in-95 duration-200">
+          <div ref={budgetDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="budget-dialog-title" className="bg-white rounded-xl w-full max-w-md shadow-2xl p-10 space-y-8 animate-in zoom-in-95 duration-200">
             <h3 id="budget-dialog-title" className="text-2xl font-black text-slate-800 uppercase tracking-tight">Set Budget</h3>
             <div className="space-y-4">
               <div className="space-y-2">
@@ -652,7 +658,7 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
       {/* Recurring Expense Modal */}
       {showRecurringModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="recurring-dialog-title" className="bg-white rounded-[3rem] w-full max-w-md shadow-2xl p-10 space-y-8 animate-in zoom-in-95 duration-200">
+          <div ref={recurringDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="recurring-dialog-title" className="bg-white rounded-[3rem] w-full max-w-md shadow-2xl p-10 space-y-8 animate-in zoom-in-95 duration-200">
             <h3 id="recurring-dialog-title" className="text-2xl font-black text-slate-800 uppercase tracking-tight">Add Recurring Expense</h3>
             <div className="space-y-4">
               <div className="space-y-2">
@@ -693,7 +699,7 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[700] flex items-center justify-center p-4">
-           <div role="alertdialog" aria-modal="true" aria-labelledby="delete-transaction-title" aria-describedby="delete-transaction-description" className="bg-white rounded-[3rem] w-full max-w-md shadow-2xl p-12 space-y-10 animate-in zoom-in-95 duration-200 text-center border border-white/20">
+           <div ref={deleteTransactionDialogRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="delete-transaction-title" aria-describedby="delete-transaction-description" className="bg-white rounded-[3rem] w-full max-w-md shadow-2xl p-12 space-y-10 animate-in zoom-in-95 duration-200 text-center border border-white/20">
               <div className="w-24 h-24 bg-rose-50 rounded-[2.5rem] flex items-center justify-center mx-auto text-rose-500 shadow-inner">
                  <AlertCircle size={48}/>
               </div>

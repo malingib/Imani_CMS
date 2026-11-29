@@ -10,6 +10,7 @@ import {
 import { supabase } from '../src/lib/supabase';
 import { useChurch } from '../src/lib/church-context';
 import { createTenantsService, type ChurchRecord } from '../src/lib/tenants-service';
+import { useDialogAccessibility } from '../src/lib/use-dialog-accessibility';
 
 const tenantsService = createTenantsService(supabase);
 
@@ -39,6 +40,8 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
   const [tierFilter, setTierFilter] = useState('All');
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedChurch, setSelectedChurch] = useState<ChurchRecord | null>(null);
+  const tenantProfileDialogRef = useDialogAccessibility(Boolean(selectedChurch), () => setSelectedChurch(null));
+  const suspendTenantDialogRef = useDialogAccessibility(Boolean(suspensionConfirm), () => setSuspensionConfirm(null));
   const [suspensionConfirm, setSuspensionConfirm] = useState<ChurchRecord | null>(null);
   const [isSuspending, setIsSuspending] = useState(false);
   const [isReactivating, setIsReactivating] = useState<string | null>(null);
@@ -408,7 +411,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
       {/* Tenant Detail Side Panel */}
       {selectedChurch && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex justify-end">
-           <div role="dialog" aria-modal="true" aria-labelledby="tenant-profile-title" className="bg-white w-full max-w-2xl h-full shadow-sm animate-in slide-in-from-right duration-300 flex flex-col border-l border-white/20">
+           <div ref={tenantProfileDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tenant-profile-title" className="bg-white w-full max-w-2xl h-full shadow-sm animate-in slide-in-from-right duration-300 flex flex-col border-l border-white/20">
               <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                  <div className="flex items-center gap-4">
                     <div className="p-3 bg-brand-primary text-white rounded-xl shadow-sm"><Building2 size={24}/></div>
@@ -515,7 +518,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
       {/* Suspension Confirmation Dialog */}
       {suspensionConfirm && (
         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[700] flex items-center justify-center p-4">
-           <div role="alertdialog" aria-modal="true" aria-labelledby="suspend-tenant-title" className="bg-white rounded-xl w-full max-w-md shadow-sm p-6 space-y-10 animate-in zoom-in-95 duration-200 text-center border border-white/20">
+           <div ref={suspendTenantDialogRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="suspend-tenant-title" className="bg-white rounded-xl w-full max-w-md shadow-sm p-6 space-y-10 animate-in zoom-in-95 duration-200 text-center border border-white/20">
               <div className="w-24 h-24 bg-rose-50 rounded-xl flex items-center justify-center mx-auto text-rose-500 shadow-inner">
                  <ShieldX size={48}/>
               </div>

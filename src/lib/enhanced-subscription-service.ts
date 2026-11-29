@@ -93,7 +93,6 @@ export interface EnhancedSubscriptionService {
   
   // Renewal management
   getNextBillingDate(churchId: string): Promise<string | null>;
-  processRenewals(): Promise<void>;
   getUpcomingRenewals(): Promise<Array<{
     churchId: string;
     churchName: string;
@@ -104,12 +103,11 @@ export interface EnhancedSubscriptionService {
   
   // Analytics
   getSubscriptionAnalytics(churchId: string): Promise<{
-    totalRevenue: number;
+    activeMonthlyPlanFees: number;
     activeSubscriptions: number;
     suspendedSubscriptions: number;
     expiringSoon: number;
-    growthRate: number;
-    revenueByTier: {
+    monthlyFeesByTier: {
       basic: number;
       pro: number;
       enterprise: number;
@@ -555,63 +553,6 @@ export function createEnhancedSubscriptionService() {
       return nextDate.toISOString();
     },
     
-    async processRenewals() {
-      const now = new Date();
-      const upcomingRenewals = await this.getUpcomingRenewals();
-      
-      for (const renewal of upcomingRenewals) {
-        if (new Date(renewal.nextBillingDate) > now) continue;
-
-        const { data: subscription } = await supabase
-          .from('subscriptions')
-          .select('id, status, end_date')
-          .eq('church_id', renewal.churchId)
-          .eq('status', 'active')
-          .order('start_date', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (!subscription) continue;
-
-        const { data: church } = await supabase
-          .from('churches')
-          .select('billing_cycle_days')
-          .eq('id', renewal.churchId)
-          .maybeSingle();
-        const cycleDays = church?.billing_cycle_days || 30;
-        const nextEnd = new Date(now.getTime() + cycleDays * 24 * 60 * 60 * 1000);
-
-        const { error: updateError } = await supabase
-          .from('subscriptions')
-          .update({ end_date: nextEnd.toISOString(), status: 'active' })
-          .eq('id', subscription.id);
-        if (updateError) throw new Error(updateError.message);
-
-        await supabase.from('invoices').insert({
-          church_id: renewal.churchId,
-          subscription_id: subscription.id,
-          amount: renewal.amount,
-          status: 'paid',
-          due_date: now.toISOString().slice(0, 10),
-          paid_at: now.toISOString(),
-        });
-
-        await supabase.from('subscription_events').insert({
-          church_id: renewal.churchId,
-          subscription_id: subscription.id,
-          event_type: 'renewed',
-          old_status: subscription.status,
-          new_status: 'active',
-          reason: 'Automated renewal processed',
-          metadata: {
-            period_start: subscription.end_date,
-            period_end: nextEnd.toISOString(),
-            amount: renewal.amount,
-          },
-        });
-      }
-    },
-    
     async getUpcomingRenewals() {
       const { data: subscriptions } = await supabase
         .from('subscriptions')
@@ -621,13 +562,17 @@ export function createEnhancedSubscriptionService() {
           tier,
           start_date,
           end_date,
-          churches(name, billing_plan)
+          churches(name, billing_plan, monthly_fee)
         `)
         .eq('status', 'active')
         .order('end_date');
       
       return subscriptions
-        ?.filter(sub => sub.end_date && new Date(sub.end_date) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000))
+        ?.filter(sub => {
+          const endDate = sub.end_date ? new Date(sub.end_date).getTime() : Number.NaN;
+          const now = Date.now();
+          return Number.isFinite(endDate) && endDate >= now && endDate <= now + 30 * 24 * 60 * 60 * 1000;
+        })
         .map(sub => {
           const church = Array.isArray(sub.churches) ? sub.churches[0] : sub.churches;
           return {
@@ -635,7 +580,7 @@ export function createEnhancedSubscriptionService() {
             churchName: church?.name || 'Unknown Church',
             currentTier: sub.tier as SubscriptionTier,
             nextBillingDate: sub.end_date!,
-            amount: calculateTierAmount(sub.tier as SubscriptionTier),
+            amount: Number(church?.monthly_fee ?? 0),
           };
         }) || [];
     },
@@ -680,23 +625,25 @@ export function createEnhancedSubscriptionService() {
       if (error) throw new Error(error.message);
 
       const rows = subscriptions || [];
-      const revenueByTier = { basic: 0, pro: 0, enterprise: 0 };
+      const monthlyFeesByTier = { basic: 0, pro: 0, enterprise: 0 };
 
       for (const row of rows as any[]) {
         const church = Array.isArray(row.churches) ? row.churches[0] : row.churches;
         const fee = Number(church?.monthly_fee ?? 0);
-        if (row.status === 'active' && row.tier in revenueByTier) {
-          revenueByTier[row.tier as keyof typeof revenueByTier] += fee;
+        if (row.status === 'active' && row.tier in monthlyFeesByTier) {
+          monthlyFeesByTier[row.tier as keyof typeof monthlyFeesByTier] += fee;
         }
       }
 
       return {
-        totalRevenue: revenueByTier.basic + revenueByTier.pro + revenueByTier.enterprise,
+        activeMonthlyPlanFees: monthlyFeesByTier.basic + monthlyFeesByTier.pro + monthlyFeesByTier.enterprise,
         activeSubscriptions: rows.filter(row => row.status === 'active').length,
         suspendedSubscriptions: rows.filter(row => row.status === 'suspended').length,
-        expiringSoon: rows.filter(row => row.end_date && new Date(row.end_date).getTime() <= horizon).length,
-        growthRate: 0,
-        revenueByTier,
+        expiringSoon: rows.filter(row => {
+          const endDate = row.end_date ? new Date(row.end_date).getTime() : Number.NaN;
+          return Number.isFinite(endDate) && endDate >= now && endDate <= horizon;
+        }).length,
+        monthlyFeesByTier,
       };
     },
 

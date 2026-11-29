@@ -48,7 +48,8 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
         </div>
         <div className="flex items-center gap-2">
           {notifications.some(n => !n.read) && (
-            <button 
+            <button
+              type="button"
               onClick={onMarkAllAsRead}
               className="text-[10px] font-black uppercase tracking-widest text-[#173b3a] hover:text-[#102d2d] transition-colors"
             >

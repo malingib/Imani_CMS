@@ -35,6 +35,7 @@ export function mapSupabaseUserToAppUser(supabaseUser: SupabaseUserLike): User {
   return {
     id: supabaseUser.id,
     name,
+    email: supabaseUser.email || undefined,
     role,
     avatar: (meta.avatar_url as string) || `https://ui-avatars.com/api/?name=${encodeURIComponent(name || 'U')}&background=6366f1&color=fff`,
     churchId: appMeta.church_id as string || undefined,

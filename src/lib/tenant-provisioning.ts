@@ -1,4 +1,9 @@
-type SupabaseLikeClient = { from(table: string): any };
+type SupabaseLikeClient = {
+  from(table: string): any;
+  functions?: {
+    invoke(name: string, options: { body: Record<string, string> }): Promise<{ error: { message: string } | null }>;
+  };
+};
 
 export type ProvisionTenantInput = {
   name: string;
@@ -8,7 +13,10 @@ export type ProvisionTenantInput = {
   onboardingStep?: string;
 };
 
-export type ProvisionedChurchRow = Record<string, unknown>;
+export type ProvisionedChurchRow = Record<string, unknown> & {
+  invitationEmailStatus: 'sent' | 'failed' | 'not_requested';
+  invitationEmailError?: string;
+};
 
 export function createChurchSlug(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -46,26 +54,60 @@ export async function provisionTenantChurch(client: SupabaseLikeClient, input: P
   const church = data?.[0] as ProvisionedChurchRow | undefined;
   if (!church) throw new Error('Failed to create church');
 
+  let invitationEmailStatus: ProvisionedChurchRow['invitationEmailStatus'] = 'not_requested';
+  let invitationEmailError: string | undefined;
+
   try {
-    const { error: subscriptionError } = await client.from('subscriptions').insert([{ church_id: church.id, tier: input.tier, status: 'trialing', start_date: new Date().toISOString(), end_date: trialEnd }]);
+    const { error: subscriptionError } = await client.from('subscriptions').insert([{
+      church_id: church.id,
+      tier: input.tier,
+      status: 'trialing',
+      start_date: new Date().toISOString(),
+      end_date: trialEnd,
+    }]);
     if (subscriptionError) throw subscriptionError;
 
-    if (input.adminEmail?.trim()) {
-      const { error: invitationError } = await client.from('invitations').insert([{ 
-        church_id: church.id,
-        email: input.adminEmail.trim(),
-        role: 'ADMIN',
-        token: crypto.randomUUID(),
-        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-      }]);
+    const adminEmail = input.adminEmail?.trim().toLowerCase();
+    if (adminEmail) {
+      const { data: invitation, error: invitationError } = await client.from('invitations')
+        .insert([{
+          church_id: church.id,
+          email: adminEmail,
+          role: 'ADMIN',
+          token: crypto.randomUUID(),
+          expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        }])
+        .select('id')
+        .single();
       if (invitationError) throw invitationError;
+      if (!invitation?.id) throw new Error('The administrator invitation could not be created.');
+
+      try {
+        if (!client.functions?.invoke) {
+          throw new Error('Invitation email delivery is unavailable in this client.');
+        }
+        const { error: deliveryError } = await client.functions.invoke('send-invitation', {
+          body: { invitationId: invitation.id, churchId: String(church.id) },
+        });
+        if (deliveryError) throw deliveryError;
+        invitationEmailStatus = 'sent';
+      } catch (deliveryError) {
+        invitationEmailStatus = 'failed';
+        invitationEmailError = deliveryError instanceof Error
+          ? deliveryError.message
+          : 'The invitation was created, but email delivery could not be confirmed.';
+      }
     }
   } catch (error) {
     await client.from('churches').delete().eq('id', church.id);
     throw error;
   }
 
-  return church;
+  return {
+    ...church,
+    invitationEmailStatus,
+    ...(invitationEmailError ? { invitationEmailError } : {}),
+  };
 }
 
 export async function attachMemberCounts<T extends Record<string, unknown>>(client: SupabaseLikeClient, churches: T[]): Promise<(T & { memberCount: number })[]> {

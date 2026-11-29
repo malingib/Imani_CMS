@@ -48,11 +48,8 @@ export const rolePermissions: Record<UserRole, Permission[]> = {
     { resource: 'notifications', actions: ['read', 'write'] },
   ],
   STAFF: [
-    { resource: 'members', actions: ['read'] },
     { resource: 'events', actions: ['read'] },
     { resource: 'groups', actions: ['read'] },
-    { resource: 'communications', actions: ['read'] },
-    { resource: 'notifications', actions: ['read'] },
   ],
 };
 

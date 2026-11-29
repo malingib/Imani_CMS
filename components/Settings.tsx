@@ -195,27 +195,27 @@ const Settings: React.FC<SettingsProps> = ({ currentUserRole, churchId }) => {
                      <h3 className="text-lg sm:text-xl font-black text-slate-800 uppercase tracking-tight">Member Notifications</h3>
                   </div>
                   <div className="space-y-4">
-                     <div className="flex items-center justify-between p-5 bg-slate-50 rounded-2xl group cursor-pointer hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-slate-100" onClick={() => togglePref('memberJoinsEmail')}>
-                        <div className="flex items-center gap-3">
+                     <button type="button" aria-pressed={notificationPrefs.memberJoinsEmail} aria-label="New Member Email notifications" onClick={() => togglePref('memberJoinsEmail')} className="flex w-full items-center justify-between rounded-2xl border border-transparent bg-slate-50 p-5 text-left transition-all hover:border-slate-100 hover:bg-white hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173b3a]">
+                        <span className="flex items-center gap-3">
                            <Mail size={18} className="text-slate-400"/>
                            <span className="font-bold text-slate-700 text-xs sm:text-sm">New Member Email</span>
-                        </div>
-                        {notificationPrefs.memberJoinsEmail ? <ToggleRight className="text-brand-emerald" size={32}/> : <ToggleLeft className="text-slate-300" size={32}/>}
-                     </div>
-                     <div className="flex items-center justify-between p-5 bg-slate-50 rounded-2xl group cursor-pointer hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-slate-100" onClick={() => togglePref('memberJoinsSMS')}>
-                        <div className="flex items-center gap-3">
+                        </span>
+                        <span aria-hidden="true">{notificationPrefs.memberJoinsEmail ? <ToggleRight className="text-brand-emerald" size={32}/> : <ToggleLeft className="text-slate-300" size={32}/>}</span>
+                     </button>
+                     <button type="button" aria-pressed={notificationPrefs.memberJoinsSMS} aria-label="New Member SMS notifications" onClick={() => togglePref('memberJoinsSMS')} className="flex w-full items-center justify-between rounded-2xl border border-transparent bg-slate-50 p-5 text-left transition-all hover:border-slate-100 hover:bg-white hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173b3a]">
+                        <span className="flex items-center gap-3">
                            <MessageSquare size={18} className="text-slate-400"/>
                            <span className="font-bold text-slate-700 text-xs sm:text-sm">New Member SMS</span>
-                        </div>
-                        {notificationPrefs.memberJoinsSMS ? <ToggleRight className="text-brand-emerald" size={32}/> : <ToggleLeft className="text-slate-300" size={32}/>}
-                     </div>
-                     <div className="flex items-center justify-between p-5 bg-slate-50 rounded-2xl group cursor-pointer hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-slate-100" onClick={() => togglePref('mpesaConfirmationsSMS')}>
-                        <div className="flex items-center gap-3">
+                        </span>
+                        <span aria-hidden="true">{notificationPrefs.memberJoinsSMS ? <ToggleRight className="text-brand-emerald" size={32}/> : <ToggleLeft className="text-slate-300" size={32}/>}</span>
+                     </button>
+                     <button type="button" aria-pressed={notificationPrefs.mpesaConfirmationsSMS} aria-label="M-Pesa receipt SMS notifications" onClick={() => togglePref('mpesaConfirmationsSMS')} className="flex w-full items-center justify-between rounded-2xl border border-transparent bg-slate-50 p-5 text-left transition-all hover:border-slate-100 hover:bg-white hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173b3a]">
+                        <span className="flex items-center gap-3">
                            <SmartphoneNfc size={18} className="text-slate-400"/>
                            <span className="font-bold text-slate-700 text-xs sm:text-sm">M-Pesa receipt SMS</span>
-                        </div>
-                        {notificationPrefs.mpesaConfirmationsSMS ? <ToggleRight className="text-brand-emerald" size={32}/> : <ToggleLeft className="text-slate-300" size={32}/>}
-                     </div>
+                        </span>
+                        <span aria-hidden="true">{notificationPrefs.mpesaConfirmationsSMS ? <ToggleRight className="text-brand-emerald" size={32}/> : <ToggleLeft className="text-slate-300" size={32}/>}</span>
+                     </button>
                   </div>
                </div>
 
@@ -225,20 +225,20 @@ const Settings: React.FC<SettingsProps> = ({ currentUserRole, churchId }) => {
                      <h3 className="text-lg sm:text-xl font-black text-slate-800 uppercase tracking-tight">Event Notifications</h3>
                   </div>
                   <div className="space-y-4">
-                     <div className="flex items-center justify-between p-5 bg-slate-50 rounded-2xl group cursor-pointer hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-slate-100" onClick={() => togglePref('eventRemindersEmail')}>
-                        <div className="flex items-center gap-3">
+                     <button type="button" aria-pressed={notificationPrefs.eventRemindersEmail} aria-label="Event Reminder Email notifications" onClick={() => togglePref('eventRemindersEmail')} className="flex w-full items-center justify-between rounded-2xl border border-transparent bg-slate-50 p-5 text-left transition-all hover:border-slate-100 hover:bg-white hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173b3a]">
+                        <span className="flex items-center gap-3">
                            <Mail size={18} className="text-slate-400"/>
                            <span className="font-bold text-slate-700 text-xs sm:text-sm">Event Reminder Email</span>
-                        </div>
-                        {notificationPrefs.eventRemindersEmail ? <ToggleRight className="text-brand-emerald" size={32}/> : <ToggleLeft className="text-slate-300" size={32}/>}
-                     </div>
-                     <div className="flex items-center justify-between p-5 bg-slate-50 rounded-2xl group cursor-pointer hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-slate-100" onClick={() => togglePref('eventRemindersSMS')}>
-                        <div className="flex items-center gap-3">
+                        </span>
+                        <span aria-hidden="true">{notificationPrefs.eventRemindersEmail ? <ToggleRight className="text-brand-emerald" size={32}/> : <ToggleLeft className="text-slate-300" size={32}/>}</span>
+                     </button>
+                     <button type="button" aria-pressed={notificationPrefs.eventRemindersSMS} aria-label="Service Reminders SMS notifications" onClick={() => togglePref('eventRemindersSMS')} className="flex w-full items-center justify-between rounded-2xl border border-transparent bg-slate-50 p-5 text-left transition-all hover:border-slate-100 hover:bg-white hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173b3a]">
+                        <span className="flex items-center gap-3">
                            <Smartphone size={18} className="text-slate-400"/>
                            <span className="font-bold text-slate-700 text-xs sm:text-sm">Service Reminders SMS</span>
-                        </div>
-                        {notificationPrefs.eventRemindersSMS ? <ToggleRight className="text-brand-emerald" size={32}/> : <ToggleLeft className="text-slate-300" size={32}/>}
-                     </div>
+                        </span>
+                        <span aria-hidden="true">{notificationPrefs.eventRemindersSMS ? <ToggleRight className="text-brand-emerald" size={32}/> : <ToggleLeft className="text-slate-300" size={32}/>}</span>
+                     </button>
                   </div>
                </div>
             </div>

@@ -292,16 +292,16 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
       {/* View Event Detail Modal */}
       {viewingEvent && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-4xl shadow-sm overflow-hidden animate-in zoom-in-95 duration-200 border border-white/20 flex flex-col max-h-[90vh]">
+          <div role="dialog" aria-modal="true" aria-labelledby="event-detail-title" className="bg-white rounded-xl w-full max-w-4xl shadow-sm overflow-hidden animate-in zoom-in-95 duration-200 border border-white/20 flex flex-col max-h-[90vh]">
             <div className={`p-6 text-white relative overflow-hidden flex-shrink-0 ${EVENT_TYPE_CONFIG[viewingEvent.type].color}`}>
               <div className="relative z-10 flex justify-between items-start">
                 <div className="space-y-4">
                   <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-black uppercase tracking-widest">
                     {EVENT_TYPE_CONFIG[viewingEvent.type].label}
                   </div>
-                  <h3 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight">{viewingEvent.title}</h3>
+                  <h3 id="event-detail-title" className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight">{viewingEvent.title}</h3>
                 </div>
-                <button onClick={() => setViewingEvent(null)} className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all border border-white/10">
+                <button type="button" aria-label="Close event details" onClick={() => setViewingEvent(null)} className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all border border-white/10">
                   <X size={24} />
                 </button>
               </div>
@@ -399,7 +399,7 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
       {/* Add Event Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-3xl shadow-sm overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in duration-200">
+          <div role="dialog" aria-modal="true" aria-labelledby="add-event-title" className="bg-white rounded-xl w-full max-w-3xl shadow-sm overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in duration-200">
             <form onSubmit={handleSubmit} className="flex flex-col h-full">
               {eventError && <p role="alert" className="mx-6 mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{eventError}</p>}
               <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
@@ -407,9 +407,9 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                   <div className="p-3 bg-brand-primary text-white rounded-2xl shadow-sm">
                     <Calendar size={24}/>
                   </div>
-                  <h3 className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Schedule New Event</h3>
+                  <h3 id="add-event-title" className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Schedule New Event</h3>
                 </div>
-                <button type="button" onClick={() => setShowAddModal(false)} className="p-2 text-slate-400 hover:bg-slate-100 rounded-full transition-colors"><X size={24}/></button>
+                <button type="button" aria-label="Close event form" onClick={() => setShowAddModal(false)} className="p-2 text-slate-400 hover:bg-slate-100 rounded-full transition-colors"><X size={24}/></button>
               </div>
 
               <div className="flex-1 overflow-y-auto p-5 lg:p-6 space-y-8 no-scrollbar">
@@ -440,8 +440,9 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Event Title</label>
-                      <input 
+                      <label htmlFor="new-event-title" className="text-[10px] font-black uppercase text-slate-400 ml-2">Event Title</label>
+                      <input
+                        id="new-event-title"
                         required
                         className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none"
                         placeholder="e.g. Sunday Morning Worship"
@@ -451,10 +452,11 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Location / Venue</label>
+                      <label htmlFor="new-event-location" className="text-[10px] font-black uppercase text-slate-400 ml-2">Location / Venue</label>
                       <div className="relative">
                         <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18}/>
-                        <input 
+                        <input
+                          id="new-event-location"
                           required
                           className="w-full pl-12 pr-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none"
                           placeholder="e.g. Main Sanctuary"
@@ -466,20 +468,20 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Date</label>
-                        <input type="date" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold" value={newEvent.date} onChange={e => setNewEvent({...newEvent, date: e.target.value})} />
+                        <label htmlFor="new-event-date" className="text-[10px] font-black uppercase text-slate-400 ml-2">Date</label>
+                        <input id="new-event-date" type="date" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold" value={newEvent.date} onChange={e => setNewEvent({...newEvent, date: e.target.value})} />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Time</label>
-                        <input type="time" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold" value={newEvent.time} onChange={e => setNewEvent({...newEvent, time: e.target.value})} />
+                        <label htmlFor="new-event-time" className="text-[10px] font-black uppercase text-slate-400 ml-2">Time</label>
+                        <input id="new-event-time" type="time" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold" value={newEvent.time} onChange={e => setNewEvent({...newEvent, time: e.target.value})} />
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-6">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Recurrence Pattern</label>
-                      <select 
+                      <label htmlFor="new-event-recurrence" className="text-[10px] font-black uppercase text-slate-400 ml-2">Recurrence Pattern</label>
+                      <select id="new-event-recurrence" 
                         className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold focus:ring-2 focus:ring-brand-primary"
                         value={newEvent.recurrence}
                         onChange={e => setNewEvent({...newEvent, recurrence: e.target.value as any})}
@@ -498,7 +500,8 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                       <div className="space-y-2">
                         <div className="relative">
                           <User className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" size={16}/>
-                          <input 
+                          <input
+                            aria-label="Event coordinator"
                             className="w-full pl-10 pr-4 py-3 bg-white border border-slate-100 rounded-xl font-bold text-xs"
                             placeholder="Event Coordinator"
                             value={newEvent.coordinator}
@@ -510,7 +513,8 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                       <div className="space-y-2">
                         <div className="relative">
                           <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" size={16}/>
-                          <input 
+                          <input
+                            aria-label="Event contact person"
                             className="w-full pl-10 pr-4 py-3 bg-white border border-slate-100 rounded-xl font-bold text-xs"
                             placeholder="Contact Person (Ph/Email)"
                             value={newEvent.contactPerson}
@@ -520,8 +524,9 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase text-slate-400 ml-1">RSVP Deadline (Optional)</label>
-                        <input 
+                        <label htmlFor="new-event-rsvp" className="text-[9px] font-black uppercase text-slate-400 ml-1">RSVP Deadline (Optional)</label>
+                        <input
+                          id="new-event-rsvp"
                           type="date"
                           className="w-full p-3 bg-white border border-slate-100 rounded-xl font-bold text-xs"
                           value={newEvent.rsvpDeadline}
@@ -531,8 +536,8 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Short Description</label>
-                      <textarea 
+                      <label htmlFor="new-event-description" className="text-[10px] font-black uppercase text-slate-400 ml-2">Short Description</label>
+                      <textarea id="new-event-description" 
                         rows={3}
                         className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none resize-none"
                         placeholder="Purpose of the event..."
@@ -558,24 +563,25 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
       {/* Attendance / Roll Call Modal */}
       {showAttendanceModal && activeEventForRollCall && (
         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-xl z-[500] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in-95 duration-300 flex flex-col max-h-[90vh] border border-white/20">
+          <div role="dialog" aria-modal="true" aria-labelledby="roll-call-title" className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in-95 duration-300 flex flex-col max-h-[90vh] border border-white/20">
             {eventError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{eventError}</p>}
             <div className="flex justify-between items-center">
                <div className="flex items-center gap-5">
                  <div className="p-4 bg-brand-gold text-brand-primary rounded-[1.5rem] shadow-sm shadow-brand-gold/20"><ClipboardList size={32}/></div>
                  <div>
-                   <h3 className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Mark Roll Call</h3>
+                   <h3 id="roll-call-title" className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Mark Roll Call</h3>
                    <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px] mt-1">{activeEventForRollCall.title} • {activeEventForRollCall.date}</p>
                  </div>
                </div>
-               <button onClick={() => setShowAttendanceModal(null)} className="p-3 hover:bg-slate-50 rounded-2xl transition-all text-slate-400 border border-slate-100"><X size={24}/></button>
+               <button type="button" aria-label="Close attendance roll call" onClick={() => setShowAttendanceModal(null)} className="p-3 hover:bg-slate-50 rounded-2xl transition-all text-slate-400 border border-slate-100"><X size={24}/></button>
             </div>
 
             <div className="relative group">
                <SearchIcon className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-brand-indigo transition-colors" size={22}/>
                <input 
                 type="text" 
-                placeholder="Search congregant by name or fellowship..." 
+                aria-label="Search congregants for attendance"
+                 placeholder="Search congregant by name or fellowship..." 
                 className="w-full pl-14 pr-8 py-5 bg-slate-50 border-2 border-slate-100 rounded-[1.8rem] font-bold text-slate-700 focus:ring-4 focus:ring-brand-primary/10 focus:border-brand-primary outline-none transition-all shadow-inner"
                 value={attendanceSearch}
                 onChange={e => setAttendanceSearch(e.target.value)}
@@ -639,38 +645,38 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
       {/* Edit Event Modal */}
       {editingEvent && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-3xl shadow-sm overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in duration-200">
+          <div role="dialog" aria-modal="true" aria-labelledby="edit-event-title" className="bg-white rounded-xl w-full max-w-3xl shadow-sm overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in duration-200">
             <form onSubmit={handleEditSubmit} className="flex flex-col h-full">
               {eventError && <p role="alert" className="mx-6 mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{eventError}</p>}
               <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-brand-indigo text-white rounded-2xl shadow-sm"><Edit2 size={24}/></div>
-                  <h3 className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Edit Event</h3>
+                  <h3 id="edit-event-title" className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Edit Event</h3>
                 </div>
-                <button type="button" onClick={() => setEditingEvent(null)} className="p-2 text-slate-400 hover:bg-slate-100 rounded-full transition-colors"><X size={24}/></button>
+                <button type="button" aria-label="Close edit event form" onClick={() => setEditingEvent(null)} className="p-2 text-slate-400 hover:bg-slate-100 rounded-full transition-colors"><X size={24}/></button>
               </div>
               <div className="flex-1 overflow-y-auto p-5 lg:p-6 space-y-8 no-scrollbar">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   <div className="space-y-6">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Event Title</label>
-                      <input required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none"
+                      <label htmlFor="edit-event-title-field" className="text-[10px] font-black uppercase text-slate-400 ml-2">Event Title</label>
+                      <input id="edit-event-title-field" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none"
                         value={newEvent.title} onChange={e => setNewEvent({...newEvent, title: e.target.value})} />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Location</label>
-                      <input required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none"
+                      <label htmlFor="edit-event-location" className="text-[10px] font-black uppercase text-slate-400 ml-2">Location</label>
+                      <input id="edit-event-location" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none"
                         value={newEvent.location} onChange={e => setNewEvent({...newEvent, location: e.target.value})} />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Date</label>
-                        <input type="date" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold"
+                        <label htmlFor="edit-event-date" className="text-[10px] font-black uppercase text-slate-400 ml-2">Date</label>
+                        <input id="edit-event-date" type="date" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold"
                           value={newEvent.date} onChange={e => setNewEvent({...newEvent, date: e.target.value})} />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Time</label>
-                        <input type="time" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold"
+                        <label htmlFor="edit-event-time" className="text-[10px] font-black uppercase text-slate-400 ml-2">Time</label>
+                        <input id="edit-event-time" type="time" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold"
                           value={newEvent.time} onChange={e => setNewEvent({...newEvent, time: e.target.value})} />
                       </div>
                     </div>

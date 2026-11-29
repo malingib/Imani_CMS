@@ -98,6 +98,12 @@ interface SubscriptionAnalytics {
   };
 }
 
+const maskAccountNumber = (value?: string) => {
+  if (!value) return '';
+  const compact = value.replace(/\s+/g, '');
+  return compact.length <= 4 ? '••••' : `•••• ${compact.slice(-4)}`;
+};
+
 const SubscriptionManagement = () => {
   const { currentUser } = useApp();
   const { activeChurchId, churches } = useChurch();
@@ -244,7 +250,7 @@ const SubscriptionManagement = () => {
       await fetchSubscriptions();
       setShowUpgradeModal(false);
     } catch (err) {
-      console.error('Error upgrading subscription:', err);
+      setError(err instanceof Error ? err.message : 'Could not change the subscription plan.');
     }
   };
   
@@ -254,16 +260,23 @@ const SubscriptionManagement = () => {
       await fetchSubscriptions();
       setShowSuspendModal(false);
     } catch (err) {
-      console.error('Error suspending subscription:', err);
+      setError(err instanceof Error ? err.message : 'Could not suspend the subscription.');
     }
   };
   
   const handleResumeSubscription = async (subscriptionId: string) => {
+    const subscription = subscriptions.find(s => s.id === subscriptionId);
+    if (!subscription) {
+      setError('The selected subscription could not be found. Refresh the list and try again.');
+      return;
+    }
+    const confirmed = window.confirm('Reactivate this church subscription? If it was suspended for payment failure, a verified paid invoice is required.');
+    if (!confirmed) return;
     try {
-      await subscriptionService.resumeSubscription(subscriptions.find(s => s.id === subscriptionId)!.church_id);
+      await subscriptionService.resumeSubscription(subscription.church_id);
       await fetchSubscriptions();
     } catch (err) {
-      console.error('Error resuming subscription:', err);
+      setError(err instanceof Error ? err.message : 'Could not reactivate the subscription.');
     }
   };
   
@@ -666,7 +679,7 @@ const SubscriptionManagement = () => {
                         <div>
                           <span className="text-sm font-medium">{method.type}</span>
                           {method.accountNumber && (
-                            <p className="text-xs text-gray-500">{method.accountNumber}</p>
+                            <p className="text-xs text-gray-500" aria-label="Masked payment account">{maskAccountNumber(method.accountNumber)}</p>
                           )}
                         </div>
                       </div>
@@ -784,10 +797,10 @@ function UpgradeSubscriptionModal({ subscription, onUpgrade, onCancel }: Upgrade
   const proratedAmount = newPrice - currentPrice;
   
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="upgrade-subscription-title" className="mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
         <div className="mt-3">
-          <h3 className="text-lg font-medium text-gray-900 mb-4">Upgrade Subscription</h3>
+          <h3 id="upgrade-subscription-title" className="mb-4 text-lg font-semibold text-gray-900">Change Subscription Plan</h3>
           <p className="text-sm text-gray-600 mb-4">
             Upgrading {subscription.church_name} from {subscription.tier} to {newTier}
           </p>
@@ -873,10 +886,10 @@ function SuspendSubscriptionModal({ subscription, onSuspend, onCancel }: Suspend
   };
   
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="suspend-subscription-title" className="mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
         <div className="mt-3">
-          <h3 className="text-lg font-medium text-gray-900 mb-4">Suspend Subscription</h3>
+          <h3 id="suspend-subscription-title" className="mb-4 text-lg font-semibold text-gray-900">Suspend Subscription</h3>
           <p className="text-sm text-gray-600 mb-4">
             Suspending {subscription.church_name} subscription
           </p>
@@ -915,7 +928,7 @@ function SuspendSubscriptionModal({ subscription, onSuspend, onCancel }: Suspend
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
               <p className="text-xs text-gray-500 mt-1">
-                Church will have access until grace period ends
+                Church access is suspended immediately. The grace period is recorded for follow-up and does not keep the workspace active.
               </p>
             </div>
             
@@ -980,9 +993,9 @@ function PaymentMethodModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Add Payment Method</h3>
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="add-payment-method-title" className="mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
+        <h3 id="add-payment-method-title" className="mb-4 text-lg font-semibold text-gray-900">Add Payment Method</h3>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="payment-type" className="block text-sm font-medium text-gray-700 mb-1">Type</label>

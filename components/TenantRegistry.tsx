@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import {
   Building2, Search, Plus, Network,
   ExternalLink, ShieldX, CheckCircle2, AlertTriangle,
@@ -77,9 +77,11 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
     const dialog = addDialogRef.current;
     if (!dialog) return;
     const previousFocus = addOpenerRef.current;
-    const getFocusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(
+    const getFocusable = (): HTMLElement[] => Array.from(dialog.querySelectorAll(
       'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
-    )).filter(element => !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true');
+    )).filter((element): element is HTMLElement =>
+      element instanceof HTMLElement && !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true'
+    );
     getFocusable()[0]?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {

@@ -21,7 +21,7 @@ function fakeClient() {
     const self = {
       insert(rows: FakeRow[]) {
         if (failOnTable.has(table)) return Promise.reject(new Error(`DB down on ${table}`));
-        const inserted = rows.map((r) => ({ ...r, id: crypto.randomUUID() }));
+        const inserted = rows.map((r) => ({ ...r, id: typeof r.id === 'string' ? r.id : crypto.randomUUID() }));
         inserted.forEach((r) => (tables[table] = tables[table] || []).push(r));
         return {
           select() {

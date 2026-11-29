@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Home, Users, CalendarDays, Receipt, MessageSquare, Layers,
-  BarChart3, PieChart, Settings, ShieldCheck, CreditCard, FileText, X, LogOut,
+  BarChart3, PieChart, Settings, ShieldCheck, CreditCard, FileText, X, LogOut, Users2,
 } from 'lucide-react';
 import { UserRole } from '../../types';
 import { ImaniLogoIcon } from '../ImaniLogoIcon';
@@ -18,7 +18,7 @@ export interface EnhancedSidebarProps {
 }
 
 type Item = { id: string; title: string; icon: React.ElementType; roles: UserRole[] };
-const all = [UserRole.ADMIN, UserRole.PASTOR, UserRole.TREASURER, UserRole.SECRETARY, UserRole.STAFF, UserRole.MEMBER, UserRole.SUPER_ADMIN];
+const all = [UserRole.ADMIN, UserRole.PASTOR, UserRole.TREASURER, UserRole.SECRETARY, UserRole.STAFF, UserRole.SUPER_ADMIN];
 const items: Item[] = [
   { id: 'dashboard', title: 'Dashboard', icon: Home, roles: all },
   { id: 'members', title: 'Congregation', icon: Users, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SECRETARY, UserRole.SUPER_ADMIN] },
@@ -26,6 +26,8 @@ const items: Item[] = [
   { id: 'events', title: 'Calendar', icon: CalendarDays, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SECRETARY, UserRole.STAFF, UserRole.SUPER_ADMIN] },
   { id: 'communication', title: 'Outreach', icon: MessageSquare, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SECRETARY, UserRole.SUPER_ADMIN] },
   { id: 'groups', title: 'Departments', icon: Layers, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.STAFF, UserRole.SUPER_ADMIN] },
+  { id: 'teams', title: 'Teams', icon: Users2, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN] },
+  { id: 'subscriptions', title: 'Subscriptions', icon: CreditCard, roles: [UserRole.ADMIN, UserRole.SUPER_ADMIN] },
   { id: 'reports', title: 'Reports', icon: BarChart3, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.TREASURER, UserRole.SUPER_ADMIN] },
   { id: 'analytics', title: 'Analytics', icon: PieChart, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN] },
   { id: 'audit-logs', title: 'Audit trail', icon: ShieldCheck, roles: [UserRole.ADMIN, UserRole.SUPER_ADMIN] },
@@ -73,9 +75,9 @@ export function EnhancedSidebar({
           <button type="button" onClick={onClose} aria-label="Close navigation" className="rounded-md p-2 text-slate-500 hover:bg-slate-100 lg:hidden"><X size={18}/></button>
         </div>
         <nav className="min-h-0 flex-1 overflow-y-auto px-3 pb-5" aria-label="Main navigation">
-          {renderItems('Workspace', visible.filter(item => ['dashboard','members','finance','events','communication','groups'].includes(item.id)))}
+          {renderItems('Workspace', visible.filter(item => ['dashboard','members','finance','events','communication','groups','teams'].includes(item.id)))}
           {renderItems('Insights', visible.filter(item => ['reports','analytics'].includes(item.id)))}
-          {renderItems('Administration', visible.filter(item => ['audit-logs','billing','registration-requests','settings'].includes(item.id)))}
+          {renderItems('Administration', visible.filter(item => ['audit-logs','billing','registration-requests','subscriptions','settings'].includes(item.id)))}
         </nav>
         <div className="shrink-0 border-t border-[#dfe9e5] p-3">
           {onLogout && <button type="button" onClick={onLogout} className="flex min-h-10 w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700"><LogOut size={17}/><span>Sign out</span></button>}

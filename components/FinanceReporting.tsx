@@ -552,7 +552,7 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
                           onChange={e => setFormData({...formData, paymentMethod: e.target.value as any})}
                         >
                           <option value="Cash">Physical Cash</option>
-                          <option value="M-Pesa">Manual M-Pesa (Code Check)</option>
+                          <option value="M-Pesa">Manual M-Pesa (receipt checked)</option>
                           <option value="Bank Transfer">Bank Transfer</option>
                           <option value="Cheque">Cheque</option>
                         </select>

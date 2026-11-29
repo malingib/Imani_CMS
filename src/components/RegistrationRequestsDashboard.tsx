@@ -356,7 +356,7 @@ export function RegistrationRequestsDashboard({
                           </BaseButton>
                           {isDialogOpen && selectedRequest?.id === request.id && (
                             <BaseDialog>
-                              <BaseDialogContent className="max-w-2xl">
+                              <BaseDialogContent className="max-w-2xl" onClose={() => setIsDialogOpen(false)}>
                               <BaseDialogHeader>
                                 <BaseDialogTitle>Review Registration Request</BaseDialogTitle>
                                 <BaseDialogDescription>

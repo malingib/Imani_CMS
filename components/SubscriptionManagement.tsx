@@ -101,8 +101,7 @@ interface SubscriptionAnalytics {
 const maskAccountNumber = (value?: string) => {
   if (!value) return '';
   const compact = value.replace(/\s+/g, '');
-  const visibleSuffix = compact.slice(-4);
-  return `•••• ${visibleSuffix}`;
+  return compact.length <= 4 ? '••••' : `•••• ${compact.slice(-4)}`;
 };
 
 const SubscriptionManagement = () => {

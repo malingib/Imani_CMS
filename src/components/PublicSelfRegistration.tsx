@@ -29,12 +29,7 @@ export function PublicSelfRegistration() {
             </BaseCardDescription>
           </BaseCardHeader>
           <BaseCardContent>
-            <SelfRegistrationForm
-              onSuccess={() => {
-                // Redirect to a thank you page or login
-                window.location.href = '/login';
-              }}
-            />
+            <SelfRegistrationForm />
           </BaseCardContent>
         </BaseCard>
 

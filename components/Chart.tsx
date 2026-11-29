@@ -18,7 +18,7 @@ import {
 } from 'recharts';
 import { Download } from 'lucide-react';
 
-const PALETTE = ['#5955d1', '#0c243c', '#16a34a', '#dc2626', '#f59e0b', '#2563eb', '#db2777'];
+const PALETTE = ['#173b3a', '#b58a45', '#527d77', '#83a69f', '#16806d', '#8d682f', '#d2e1dd'];
 
 export interface ChartData {
   labels: string[];
@@ -108,7 +108,7 @@ export function Chart({
   }
 
   const rows = toTable(data);
-  const axisTick = { fontSize: 12, fill: '#696981' };
+  const axisTick = { fontSize: 12, fill: '#58726d' };
 
   const renderCartesian = (ChartComponent: typeof ReLineChart, renderSeries: () => React.ReactNode) => (
     <ChartComponent data={rows} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
@@ -122,13 +122,13 @@ export function Chart({
         tickFormatter={(v: number) => yAxisFormatter ? yAxisFormatter(v) : formatValue(v, currency)}
       />
       <Tooltip
-        cursor={{ stroke: '#c9c9d6', strokeDasharray: '3 3' }}
+        cursor={{ stroke: '#b0c9c3', strokeDasharray: '3 3' }}
         contentStyle={{
           borderRadius: 8,
-          border: '1px solid #eeeef3',
+          border: '1px solid #dfe9e5',
           boxShadow: '0 10px 24px rgba(2, 2, 76, 0.08)',
           fontSize: 12,
-          color: '#0c243c',
+          color: '#173b3a',
         }}
         formatter={(v: number) => formatValue(Number(v), currency)}
       />

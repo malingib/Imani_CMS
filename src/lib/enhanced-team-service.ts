@@ -370,7 +370,7 @@ export function createEnhancedTeamService() {
       };
       
       // Team leadership is not a church-wide role. Keep permissions tied to the
-      // authenticated user's assigned application role; any future team-scoped
+      // authenticated user's assigned application role; future team-scoped
       // capabilities must be checked against the specific team on the server.
       if (!Object.prototype.hasOwnProperty.call(basePermissions, userRole)) {
         throw new Error('Unsupported application role');

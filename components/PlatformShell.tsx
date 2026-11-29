@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Activity, Building2, Globe, LogOut, Network, RefreshCw, ShieldCheck, PlugZap, Settings } from 'lucide-react';
+import { Activity, Building2, Globe, LogOut, Network, RefreshCw, ShieldCheck, PlugZap, Settings, FileText } from 'lucide-react';
 import PlatformDashboardEnhanced from './PlatformDashboardEnhanced';
 import TenantRegistry from './TenantRegistry';
 import PlatformControls from './PlatformControls';
 import PlatformSettings from './PlatformSettings';
 import IntegrationSettingsPanel from './IntegrationSettingsPanel';
+import { RegistrationRequestsPage } from './RegistrationRequestsPage';
 import { ImaniLogoIcon } from './ImaniLogoIcon';
 
 type Props = {
@@ -27,10 +28,12 @@ const PlatformShell: React.FC<Props> = ({ onOpenClient, onSelectClient, onLogout
   const isActivity = location.pathname.startsWith('/platform/activity');
   const isIntegrations = location.pathname.startsWith('/platform/integrations');
   const isSettings = location.pathname.startsWith('/platform/settings');
+  const isRegistrationRequests = location.pathname.startsWith('/admin/registration-requests');
   const isControls = isBilling || isRestrictions || isSuspensions || isUpdates || isActivity;
   const items = [
-    { label: 'Overview', path: '/platform', icon: Activity, active: !isTenants && !isControls && !isIntegrations && !isSettings },
+    { label: 'Overview', path: '/platform', icon: Activity, active: !isTenants && !isControls && !isIntegrations && !isSettings && !isRegistrationRequests },
     { label: 'Client Workspaces', path: '/tenants', icon: Globe, active: isTenants },
+    { label: 'Church onboarding requests', path: '/admin/registration-requests', icon: FileText, active: isRegistrationRequests },
     { label: 'Billing & Plans', path: '/platform/billing', icon: Building2, active: isBilling },
     { label: 'Restrictions', path: '/platform/restrictions', icon: ShieldCheck, active: isRestrictions },
     { label: 'Suspensions', path: '/platform/suspensions', icon: Network, active: isSuspensions },
@@ -68,6 +71,8 @@ const PlatformShell: React.FC<Props> = ({ onOpenClient, onSelectClient, onLogout
         <div className="mx-auto max-w-[1500px] p-5 sm:p-5 lg:p-6">
           {isTenants
             ? <TenantRegistry onImpersonate={onSelectClient} />
+            : isRegistrationRequests
+              ? <RegistrationRequestsPage />
             : isIntegrations
               ? <IntegrationSettingsPanel scope="platform" role="SUPER_ADMIN" />
             : isSettings

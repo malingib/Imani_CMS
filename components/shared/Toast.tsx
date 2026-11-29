@@ -41,6 +41,8 @@ const ToastCard: React.FC<{ toast: ToastType; onDismiss?: (id: string) => void }
 
   return (
     <div
+      role={toast.type === 'error' ? 'alert' : 'status'}
+      aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
       className={`pointer-events-auto w-full max-w-md px-5 py-4 rounded-2xl border flex items-start gap-3 transition-all duration-300 ${
         styles[toast.type] || styles.info
       } ${visible && !exiting ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}
@@ -48,7 +50,7 @@ const ToastCard: React.FC<{ toast: ToastType; onDismiss?: (id: string) => void }
       <Icon size={18} className="shrink-0 mt-0.5" />
       <p className="flex-1 text-sm font-bold leading-snug">{toast.message}</p>
       {onDismiss && (
-        <button onClick={handleDismiss} className="shrink-0 p-0.5 rounded-lg opacity-60 hover:opacity-100 transition-opacity">
+        <button type="button" aria-label="Dismiss notification" onClick={handleDismiss} className="shrink-0 min-h-8 min-w-8 rounded-lg p-1 opacity-60 hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-opacity">
           <X size={14} />
         </button>
       )}
@@ -60,7 +62,7 @@ const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onDismiss }) =>
   if (!toasts.length) return null;
 
   return (
-    <div className="fixed inset-0 flex items-start justify-center pt-20 pointer-events-none z-[500]">
+    <div aria-live="polite" aria-relevant="additions text" className="fixed inset-0 flex items-start justify-center pt-20 pointer-events-none z-[500]">
       <div className="flex flex-col items-center gap-3 w-full max-w-md">
         {toasts.map(t => (
           <ToastCard key={t.id} toast={t} onDismiss={onDismiss} />

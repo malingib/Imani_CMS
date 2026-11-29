@@ -358,12 +358,12 @@ export function AppRoutesEnhanced() {
               } />
               <Route path={ROUTES.TENANTS.path} element={
                 <Suspense fallback={<div className="p-8"><StaticCardSkeleton /></div>}>
-                  <TenantRegistry onImpersonate={(id) => {}} />
+                  <TenantRegistry onImpersonate={(id) => { handleSelectChurch(id); navigate(ROUTES.DASHBOARD.path); }} />
                 </Suspense>
               } />
               <Route path={ROUTES.GROUPS.path} element={
                 <Suspense fallback={<div className="p-8"><StaticCardSkeleton /></div>}>
-                  <GroupsManagement members={members} groups={groups} onCreateGroup={handleAddGroup} onUpdateGroup={handleUpdateGroup} onDeleteGroup={handleDeleteGroup} onOpenCommunications={() => navigate(ROUTES.COMMUNICATION.path)} />
+                  <GroupsManagement members={members} groups={groups} readOnly={currentUser.role === UserRole.STAFF} onCreateGroup={currentUser.role === UserRole.STAFF ? undefined : handleAddGroup} onUpdateGroup={currentUser.role === UserRole.STAFF ? undefined : handleUpdateGroup} onDeleteGroup={currentUser.role === UserRole.STAFF ? undefined : handleDeleteGroup} onOpenCommunications={currentUser.role === UserRole.STAFF ? undefined : () => navigate(ROUTES.COMMUNICATION.path)} />
                 </Suspense>
               } />
               <Route path={ROUTES.COMMUNICATION.path} element={

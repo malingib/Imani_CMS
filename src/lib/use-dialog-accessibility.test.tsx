@@ -1,7 +1,8 @@
 /** @vitest-environment jsdom */
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+afterEach(() => cleanup());
 import { useDialogAccessibility } from './use-dialog-accessibility';
 
 function TestDialog({ onClose }: { onClose: () => void }) {

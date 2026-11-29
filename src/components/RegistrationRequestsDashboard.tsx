@@ -115,7 +115,7 @@ export function RegistrationRequestsDashboard({
   // Handle status change
   const handleStatusChange = async (requestId: string, status: RegistrationStatus, notes?: string) => {
     try {
-      await updateRegistrationStatus(requestId, status, notes);
+      await updateRegistrationStatus(requestId, status, notes, userId);
       
       // Log the action
       await logUserAction(

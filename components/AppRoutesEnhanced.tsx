@@ -66,7 +66,6 @@ export function AppRoutesEnhanced() {
     handleDeleteNotification,
     handleSelectChurch,
     refreshData,
-    members,
     allMembers,
     transactions,
     events,

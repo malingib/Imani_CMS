@@ -28,24 +28,23 @@ export interface RegistrationRecord {
   reviewed_by?: string;
 }
 
-export async function createRegistrationRequest(request: RegistrationRequest): Promise<RegistrationRecord> {
-  const { data, error } = await supabase
+export async function createRegistrationRequest(request: RegistrationRequest): Promise<void> {
+  const { error } = await supabase
     .from('registration_requests')
     .insert({
-      email: request.email,
-      first_name: request.firstName,
-      last_name: request.lastName,
-      phone: request.phone,
-      church_name: request.churchName,
-      requested_role: request.role,
-      message: request.message,
+      email: request.email.trim().toLowerCase(),
+      first_name: request.firstName.trim(),
+      last_name: request.lastName.trim(),
+      phone: request.phone?.trim() || null,
+      church_name: request.churchName?.trim() || null,
+      requested_role: request.role?.trim() || null,
+      message: request.message?.trim() || null,
       status: 'pending',
-    })
-    .select()
-    .single();
+      reviewed_at: null,
+      reviewed_by: null,
+    });
 
   if (error) throw new Error(error.message);
-  return data;
 }
 
 export async function logUserAction(

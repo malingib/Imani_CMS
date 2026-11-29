@@ -72,6 +72,32 @@ async function getCount(client: SupabaseLikeClient, table: string, churchId?: st
   return count ?? 0;
 }
 
+
+async function loadAllRows<T>(
+  client: SupabaseLikeClient,
+  table: string,
+  churchId: string,
+  mapRow: (row: unknown) => T,
+  signal?: AbortSignal,
+  orderColumn = "created_at"
+): Promise<T[]> {
+  const pageSize = 1000;
+  const rows: T[] = [];
+  for (let start = 0; ; start += pageSize) {
+    const page = await runQuery(
+      scopedQuery(client, table, churchId, "*", {
+        range: { start, end: start + pageSize - 1 },
+        order: { column: orderColumn, ascending: false },
+        signal,
+      }),
+      mapRow
+    );
+    rows.push(...page);
+    if (page.length < pageSize) break;
+  }
+  return rows;
+}
+
 function mergeEventAttendance(events: ChurchEvent[], attendanceRows: unknown[]) {
   const attendanceByEvent = new Map<string, string[]>();
   attendanceRows.forEach((row) => {
@@ -151,6 +177,44 @@ export function createChurchAppDataService(client: SupabaseLikeClient) {
       const { data, error } = await query.order("date", { ascending: true });
       if (error) throw new Error(error.message);
       return (data || []).map(mapTransaction);
+    },
+
+    async loadAllChurchAppData(churchId: string, signal?: AbortSignal): Promise<ChurchAppData> {
+      const [
+        members,
+        transactions,
+        events,
+        attendanceRows,
+        budgets,
+        recurringExpenses,
+        communications,
+        notifications,
+        auditLogs,
+        groups,
+      ] = await Promise.all([
+        this.loadAllMembers(churchId, signal),
+        this.loadAllTransactions(churchId, signal),
+        loadAllRows(client, "church_events", churchId, mapEvent, signal),
+        loadAllRows(client, "event_attendance", churchId, (row) => row, signal),
+        loadAllRows(client, "budgets", churchId, mapBudget, signal),
+        loadAllRows(client, "recurring_expenses", churchId, mapRecurringExpense, signal),
+        loadAllRows(client, "communications", churchId, mapCommunication, signal),
+        loadAllRows(client, "notifications", churchId, mapNotification, signal),
+        loadAllRows(client, "audit_logs", churchId, mapAuditLog, signal),
+        loadAllRows(client, "groups", churchId, mapGroup, signal),
+      ]);
+
+      return {
+        members,
+        transactions,
+        events: mergeEventAttendance(events, attendanceRows),
+        budgets,
+        recurringExpenses,
+        communications,
+        notifications,
+        auditLogs,
+        groups,
+      };
     },
 
     async loadChurchAppData(churchId?: string | null, page = 0, pageSize = 100, signal?: AbortSignal): Promise<PaginatedChurchAppData> {

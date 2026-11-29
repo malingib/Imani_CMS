@@ -227,19 +227,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     
     Promise.all([
-      appDataService.loadChurchAppData(churchId, 0, 100, controller.signal),
-      appDataService.loadAllMembers(churchId, controller.signal),
-      appDataService.loadAllTransactions(churchId, controller.signal),
+      appDataService.loadAllChurchAppData(churchId, controller.signal),
       appDataService.loadDashboardTransactions(churchId, dateKey(start), dateKey(end), controller.signal),
       appDataService.loadLifetimeTitheTransactions(churchId, controller.signal),
     ])
-      .then(([data, allMembers, transactions, dashboardTransactions, lifetimeTitheTransactions]) => {
+      .then(([data, dashboardTransactions, lifetimeTitheTransactions]) => {
         if (!controller.signal.aborted) {
           setState(prev => ({
             ...prev,
             ...data,
-            allMembers,
-            transactions,
+            allMembers: data.members,
+            transactions: data.transactions,
             dashboardTransactions,
             lifetimeTitheTransactions,
             loading: 'ready',
@@ -438,14 +436,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
         const end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         void Promise.all([
-          appDataService.loadChurchAppData(id),
-          appDataService.loadAllTransactions(id),
+          appDataService.loadAllChurchAppData(id),
           appDataService.loadDashboardTransactions(id, dateKey(start), dateKey(end)),
           appDataService.loadLifetimeTitheTransactions(id),
         ])
-          .then(([data, transactions, dashboardTransactions, lifetimeTitheTransactions]) => {
+          .then(([data, dashboardTransactions, lifetimeTitheTransactions]) => {
             setState(prev => prev.currentUser?.role === UserRole.SUPER_ADMIN && prev.viewingChurch
-              ? { ...prev, ...data, transactions, dashboardTransactions, lifetimeTitheTransactions, loading: 'ready', dataError: null }
+              ? { ...prev, ...data, allMembers: data.members, transactions: data.transactions, dashboardTransactions, lifetimeTitheTransactions, loading: 'ready', dataError: null }
               : prev);
           })
           .catch(error => {
@@ -489,13 +486,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const today = new Date();
       const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
       const end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-      const [data, transactions, dashboardTransactions, lifetimeTitheTransactions] = await Promise.all([
-        appDataService.loadChurchAppData(scopedChurchId),
-        appDataService.loadAllTransactions(scopedChurchId),
+      const [data, dashboardTransactions, lifetimeTitheTransactions] = await Promise.all([
+        appDataService.loadAllChurchAppData(scopedChurchId),
         appDataService.loadDashboardTransactions(scopedChurchId, dateKey(start), dateKey(end)),
         appDataService.loadLifetimeTitheTransactions(scopedChurchId),
       ]);
-      setState(prev => ({ ...prev, ...data, transactions, dashboardTransactions, lifetimeTitheTransactions, loading: 'ready', dataError: null }));
+      setState(prev => ({
+        ...prev,
+        ...data,
+        allMembers: data.members,
+        transactions: data.transactions,
+        dashboardTransactions,
+        lifetimeTitheTransactions,
+        loading: 'ready',
+        dataError: null,
+      }));
     },
   };
 

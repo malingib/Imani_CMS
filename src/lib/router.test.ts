@@ -17,6 +17,8 @@ describe("ROUTES", () => {
     expect(views).toContain("MEMBERS");
     expect(views).toContain("FINANCE");
     expect(views).toContain("PLATFORM_DASHBOARD");
+    expect(views).toContain("TEAMS");
+    expect(views).toContain("SUBSCRIPTIONS");
   });
 
   it("has unique paths", () => {
@@ -30,6 +32,8 @@ describe("pathToView", () => {
     expect(pathToView("/dashboard")).toBe("DASHBOARD");
     expect(pathToView("/members")).toBe("MEMBERS");
     expect(pathToView("/platform")).toBe("PLATFORM_DASHBOARD");
+    expect(pathToView("/teams")).toBe("TEAMS");
+    expect(pathToView("/subscriptions")).toBe("SUBSCRIPTIONS");
   });
 
   it("returns null for unknown path", () => {

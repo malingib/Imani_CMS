@@ -111,11 +111,20 @@ export function AppRoutesEnhanced() {
   useEffect(() => setErrorDismissed(false), [dataError]);
 
   // Keep direct URL navigation subject to the same role permissions as the sidebar.
+  // Legacy modules not represented in AppView have explicit deny-by-default policies.
+  const directRouteRoles: Record<string, UserRole[]> = {
+    '/teams': [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN],
+    // This legacy screen aggregates subscriptions across churches; keep it platform-owner only.
+    '/subscriptions': [UserRole.SUPER_ADMIN],
+  };
   useEffect(() => {
-    if (currentUser && !ROLE_VIEWS[currentUser.role]?.includes(currentView)) {
+    if (!currentUser) return;
+    const allowedByView = ROLE_VIEWS[currentUser.role]?.includes(currentView) ?? false;
+    const allowedByPath = directRouteRoles[location.pathname];
+    if (!allowedByView || (allowedByPath && !allowedByPath.includes(currentUser.role))) {
       navigate(ROUTES.DASHBOARD.path, { replace: true });
     }
-  }, [currentUser, currentView, navigate]);
+  }, [currentUser, currentView, location.pathname, navigate]);
 
   // Close notification panel when clicking outside
   useEffect(() => {

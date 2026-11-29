@@ -18,7 +18,7 @@ export interface EnhancedSidebarProps {
 }
 
 type Item = { id: string; title: string; icon: React.ElementType; roles: UserRole[] };
-const all = [UserRole.ADMIN, UserRole.PASTOR, UserRole.TREASURER, UserRole.SECRETARY, UserRole.STAFF, UserRole.MEMBER, UserRole.SUPER_ADMIN];
+const all = [UserRole.ADMIN, UserRole.PASTOR, UserRole.TREASURER, UserRole.SECRETARY, UserRole.STAFF, UserRole.SUPER_ADMIN];
 const items: Item[] = [
   { id: 'dashboard', title: 'Dashboard', icon: Home, roles: all },
   { id: 'members', title: 'Congregation', icon: Users, roles: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SECRETARY, UserRole.SUPER_ADMIN] },

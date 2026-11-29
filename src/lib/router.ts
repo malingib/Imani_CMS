@@ -17,6 +17,8 @@ export const ROUTES: Record<AppView, Route> = {
   MEMBERS: { view: 'MEMBERS', path: '/members', label: 'Members' },
   FINANCE: { view: 'FINANCE', path: '/finance', label: 'Finance' },
   GROUPS: { view: 'GROUPS', path: '/groups', label: 'Groups' },
+  TEAMS: { view: 'TEAMS', path: '/teams', label: 'Teams' },
+  SUBSCRIPTIONS: { view: 'SUBSCRIPTIONS', path: '/subscriptions', label: 'Subscriptions' },
   EVENTS: { view: 'EVENTS', path: '/events', label: 'Events' },
   COMMUNICATION: { view: 'COMMUNICATION', path: '/communication', label: 'Communication' },
   REPORTS: { view: 'REPORTS', path: '/reports', label: 'Reports' },

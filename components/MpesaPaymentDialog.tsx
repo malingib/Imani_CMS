@@ -1,4 +1,4 @@
-import React,{FormEvent,useEffect,useState} from 'react';
+import React,{FormEvent,useEffect,useRef,useState} from 'react';
 import {CheckCircle2,Clock3,Loader2,Smartphone,XCircle,RefreshCw,AlertTriangle} from 'lucide-react';
 import {getMpesaPaymentStatus,initiateMpesaPayment,reconcileMpesaPayment,type MpesaPaymentStatus,type MpesaPurpose} from '../src/lib/mpesa-service';
 import {useApp} from '../src/lib/AppProvider';
@@ -11,11 +11,14 @@ const MpesaPaymentDialog:React.FC<Props>=({churchId})=>{
  const [open,setOpen]=useState(false),[phone,setPhone]=useState(''),[payer,setPayer]=useState(''),[amount,setAmount]=useState('');
  const [purpose,setPurpose]=useState<MpesaPurpose>('Tithe'),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [paymentId,setPaymentId]=useState(''),[status,setStatus]=useState<MpesaPaymentStatus|null>(null),[message,setMessage]=useState(''),[refreshed,setRefreshed]=useState(false),[idempotencyKey,setIdempotencyKey]=useState('');
+ const dialogRef=useRef<HTMLElement|null>(null),openerRef=useRef<HTMLElement|null>(null);
  useEffect(()=>{if(!paymentId||!status||terminal(status))return;let alive=true,timer:number|undefined;
   const poll=async()=>{try{const next=await getMpesaPaymentStatus(paymentId);if(!alive)return;setStatus(next);setMessage(next.message||'');if(next.status==='succeeded'&&!refreshed){setRefreshed(true);await refreshData();}if(!terminal(next))timer=window.setTimeout(poll,5000);}catch(e){if(alive){setMessage(e instanceof Error?e.message:'Status check failed.');timer=window.setTimeout(poll,8000);}}};
   timer=window.setTimeout(poll,3000);return()=>{alive=false;if(timer)window.clearTimeout(timer);};
  },[paymentId,status?.status,refreshed,refreshData]);
  const reset=()=>{setOpen(false);setPaymentId('');setStatus(null);setMessage('');setError('');setPhone('');setPayer('');setAmount('');setRefreshed(false);setIdempotencyKey('');};
+ const trapDialogFocus=()=>{if(!open)return;const dialog=dialogRef.current;if(!dialog)return;const previousFocus=openerRef.current;const getFocusable=()=>Array.from(dialog.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(element=>!element.hasAttribute('hidden')&&element.getAttribute('aria-hidden')!=='true');getFocusable()[0]?.focus();const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();setOpen(false);return;}if(event.key!=='Tab')return;const items=getFocusable();if(!items.length){event.preventDefault();dialog.focus();return;}const first=items[0],last=items[items.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}};document.addEventListener('keydown',onKeyDown);return()=>{document.removeEventListener('keydown',onKeyDown);if(previousFocus?.isConnected)previousFocus.focus();};};
+ useEffect(()=>trapDialogFocus(),[open]);
  const submit=async(e:FormEvent)=>{e.preventDefault();setError('');const value=Number(amount),cleanPhone=normalizePhone(phone);
   if(!/^(\+?254|0)?[17]\d{8}$/.test(cleanPhone)){setError('Enter a valid Kenyan Safaricom mobile number.');return;}
   if(!Number.isSafeInteger(value)||value<1||value>250000){setError('Enter an amount between KES 1 and KES 250,000.');return;}
@@ -24,8 +27,8 @@ const MpesaPaymentDialog:React.FC<Props>=({churchId})=>{
   catch(err){setError(err instanceof Error?err.message:'M-Pesa payment could not be initiated.');}finally{setBusy(false);}
  };
  const reconcile=async()=>{if(!paymentId)return;setBusy(true);setError('');try{const result=await reconcileMpesaPayment(paymentId);setMessage(result.message);const next=await getMpesaPaymentStatus(paymentId);setStatus(next);}catch(e){setError(e instanceof Error?e.message:'Reconciliation request failed.');}finally{setBusy(false);}};
- return <><button type="button" onClick={()=>setOpen(true)} disabled={!churchId} className="inline-flex items-center justify-center gap-2 rounded-lg border border-teal-700 bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50"><Smartphone size={16}/> Request M-Pesa</button>
- {open&&<div className="fixed inset-0 z-[800] flex items-center justify-center bg-slate-950/50 p-4"><section role="dialog" aria-modal="true" aria-labelledby="mpesa-dialog-title" className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6">
+ return <><button type="button" onClick={event=>{openerRef.current=event.currentTarget;setOpen(true);}} disabled={!churchId} className="inline-flex items-center justify-center gap-2 rounded-lg border border-teal-700 bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50"><Smartphone size={16}/> Request M-Pesa</button>
+ {open&&<div className="fixed inset-0 z-[800] flex items-center justify-center bg-slate-950/50 p-4"><section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="mpesa-dialog-title" tabIndex={-1} className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6">
  <header className="flex items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-wide text-teal-700">Finance Hub · Safaricom Daraja</p><h3 id="mpesa-dialog-title" className="mt-1 text-xl font-semibold text-slate-950">Request M-Pesa payment</h3><p className="mt-1 text-sm text-slate-500">The STK prompt is sent through the church's configured Paybill or Till. Only verified payments enter the ledger.</p></div><button type="button" aria-label="Close" onClick={reset} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><XCircle size={19}/></button></header>
  {!paymentId?<form onSubmit={submit} className="mt-6 space-y-4">
  <label className="block space-y-1.5"><span className="text-sm font-medium text-slate-700">Payer name (optional)</span><input value={payer} onChange={e=>setPayer(e.target.value)} maxLength={120} className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm" placeholder="Name for the finance record"/></label>

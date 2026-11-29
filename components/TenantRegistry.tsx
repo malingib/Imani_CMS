@@ -497,7 +497,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
       {/* Add Parish Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
-           <div role="dialog" aria-modal="true" aria-labelledby="provision-parish-title" className="bg-white rounded-xl w-full max-w-2xl shadow-sm overflow-hidden animate-in zoom-in-95 duration-200 border border-white/20">
+           <div role="dialog" aria-modal="true" aria-labelledby="provision-parish-title" aria-describedby="create-tenant-description" className="bg-white rounded-xl w-full max-w-2xl shadow-sm overflow-hidden animate-in zoom-in-95 duration-200 border border-white/20">
               <div className="p-6 lg:p-14 space-y-10">
                  <div className="flex justify-between items-start">
                     <div className="flex items-center gap-5">
@@ -506,16 +506,16 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                        </div>
                        <div>
                           <h3 id="provision-parish-title" className="text-3xl font-black text-slate-800 uppercase tracking-tight">Create church workspace</h3>
-                          <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest mt-1">Set up the church workspace and optional administrator access</p>
+                          <p id="create-tenant-description" className="mt-1 text-sm text-slate-600">Set up the church workspace and optional administrator access</p>
                        </div>
                     </div>
-                    <button type="button" aria-label="Close parish form" onClick={() => setShowAddModal(false)} className="p-3 bg-slate-50 text-slate-400 hover:text-rose-500 rounded-3xl transition-all"><X size={24}/></button>
+                    <button type="button" aria-label="Close church workspace form" onClick={() => setShowAddModal(false)} className="p-3 bg-slate-50 text-slate-400 hover:text-rose-500 rounded-3xl transition-all"><X size={24}/></button>
                  </div>
 
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-2">
                        <label htmlFor="tenant-name" className="text-[10px] font-black uppercase text-slate-400 ml-2">Church name</label>
-                       <input className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary shadow-inner"
+                       <input id="tenant-name" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary shadow-inner"
                          placeholder="e.g. Nairobi Central"
                          value={newName}
                          onChange={(e) => { setNewName(e.target.value); setNewSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')); }}
@@ -524,12 +524,13 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                     <div className="space-y-2">
                        <label htmlFor="tenant-slug" className="text-[10px] font-black uppercase text-slate-400 ml-2">Workspace slug</label>
                        <div className="relative">
-                          <input id="tenant-slug" aria-describedby="tenant-slug-help" className="w-full p-4 px-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary shadow-inner"
+                          <input id="tenant-slug" aria-describedby="tenant-slug-help" id="tenant-slug" aria-describedby="tenant-slug-help" className="w-full p-4 px-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary shadow-inner"
                             placeholder="nairobi-central"
                             value={newSlug}
                             onChange={(e) => setNewSlug(e.target.value)}
                           />
                        </div>
+                        <p id="tenant-slug-help" className="text-xs text-slate-500">Lowercase letters, numbers, and single hyphens. This is an internal workspace identifier, not a provisioned DNS subdomain.</p>
                     </div>
                     <div className="space-y-2">
                        <label htmlFor="tenant-admin-email" className="text-[10px] font-black uppercase text-slate-400 ml-2">Initial administrator email (optional)</label>
@@ -541,9 +542,9 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                     </div>
                     <div className="space-y-2">
                        <label htmlFor="tenant-tier" className="text-[10px] font-black uppercase text-slate-400 ml-2">Plan</label>
-                       <select className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none"
+                       <select id="tenant-tier" className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none"
                          value={newTier}
-                         onChange={(e) => setNewTier(e.target.value)}
+                         onChange={(e) => setNewTier(e.target.value as 'basic' | 'pro' | 'enterprise')}
                        >
                           <option value="basic">Basic (Trial)</option>
                           <option value="pro">Pro (Monthly)</option>
@@ -558,7 +559,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                    </div>
                  )}
 
-                 <div className="p-6 bg-emerald-50 rounded-xl border border-dashed border-emerald-200 flex items-start gap-4">
+                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
                     <CheckCircle2 className="text-emerald-500 shrink-0 mt-1" size={20}/>
                     <p className="text-[11px] text-slate-600 font-medium leading-relaxed">A 14-day trial workspace will be created. If an administrator email is provided, Imani creates an invitation and attempts email delivery. Delivery failures are shown so the invitation can be resent.</p>
                  </div>

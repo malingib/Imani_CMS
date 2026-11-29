@@ -23,6 +23,10 @@ interface GroupsManagementProps {
 const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: propGroups, readOnly = false, onCreateGroup, onUpdateGroup, onDeleteGroup, onOpenCommunications }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
+  const createGroupDialogRef = useDialogAccessibility(showCreateModal, () => setShowCreateModal(false));
+  const groupMembersDialogRef = useDialogAccessibility(Boolean(viewingMembersGroup), () => setViewingMembersGroup(null));
+  const editGroupDialogRef = useDialogAccessibility(Boolean(editingGroup), () => setEditingGroup(null));
+  const messageGroupDialogRef = useDialogAccessibility(Boolean(messagingGroup), () => setMessagingGroup(null));
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [viewingMembersGroup, setViewingMembersGroup] = useState<Group | null>(null);
   const [messagingGroup, setMessagingGroup] = useState<Group | null>(null);
@@ -209,7 +213,7 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
       {/* Create Group Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="create-group-title" className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in duration-200">
+          <div ref={createGroupDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="create-group-title" className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in duration-200">
             <div className="flex justify-between items-center">
               <h3 id="create-group-title" className="text-2xl font-semibold text-slate-800 tracking-tight text-brand-primary uppercase">Create New Group</h3>
               <button type="button" aria-label="Close create group dialog" onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-rose-500 transition-all"><X size={24}/></button>
@@ -239,7 +243,7 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
       {/* View Members Modal */}
       {viewingMembersGroup && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="group-members-title" className="bg-white rounded-xl w-full max-w-4xl shadow-sm p-6 space-y-8 animate-in zoom-in duration-200 max-h-[90vh] flex flex-col">
+          <div ref={groupMembersDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="group-members-title" className="bg-white rounded-xl w-full max-w-4xl shadow-sm p-6 space-y-8 animate-in zoom-in duration-200 max-h-[90vh] flex flex-col">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-4">
                 <div className={`p-4 rounded-2xl bg-slate-50`}>{getCategoryIcon(viewingMembersGroup.name)}</div>
@@ -286,7 +290,7 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
       {/* Edit Group Modal */}
       {editingGroup && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="edit-group-title" className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in duration-200">
+          <div ref={editGroupDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="edit-group-title" className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in duration-200">
             <div className="flex justify-between items-center">
               <h3 id="edit-group-title" className="text-2xl font-semibold text-slate-800 tracking-tight text-brand-primary uppercase">Edit Group</h3>
               <button type="button" aria-label="Close edit group dialog" onClick={() => setEditingGroup(null)} className="text-slate-400 hover:text-rose-500 transition-all"><X size={24}/></button>
@@ -334,7 +338,7 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
       {/* Group messaging hand-off: compose and send in the Outreach module. */}
       {messagingGroup && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="group-message-title" className="w-full max-w-md space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+          <div ref={messageGroupDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="group-message-title" className="w-full max-w-md space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-[#e8f0ee] p-3 text-[#173b3a]"><Send size={20}/></div>

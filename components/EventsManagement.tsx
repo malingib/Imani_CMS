@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ChurchEvent, Member, RecurrenceType, ChurchEventType, User as UserType, UserRole } from '../types';
 import { ClientPageHeader } from './shared/ClientPageHeader';
+import { useDialogAccessibility } from '../src/lib/use-dialog-accessibility';
 
 interface EventsManagementProps {
   events: ChurchEvent[];
@@ -42,6 +43,11 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
   const [eventError, setEventError] = useState('');
   const [isSavingEvent, setIsSavingEvent] = useState(false);
   const [isSavingAttendance, setIsSavingAttendance] = useState(false);
+
+  const eventDetailDialogRef = useDialogAccessibility(Boolean(viewingEvent), () => setViewingEvent(null));
+  const addEventDialogRef = useDialogAccessibility(showAddModal, () => setShowAddModal(false));
+  const attendanceDialogRef = useDialogAccessibility(Boolean(showAttendanceModal), () => setShowAttendanceModal(null));
+  const editEventDialogRef = useDialogAccessibility(Boolean(editingEvent), () => setEditingEvent(null));
   
   const [newEvent, setNewEvent] = useState<Partial<ChurchEvent>>({
     type: 'WORSHIP',
@@ -292,7 +298,7 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
       {/* View Event Detail Modal */}
       {viewingEvent && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="event-detail-title" className="bg-white rounded-xl w-full max-w-4xl shadow-sm overflow-hidden animate-in zoom-in-95 duration-200 border border-white/20 flex flex-col max-h-[90vh]">
+          <div ref={eventDetailDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="event-detail-title" className="bg-white rounded-xl w-full max-w-4xl shadow-sm overflow-hidden animate-in zoom-in-95 duration-200 border border-white/20 flex flex-col max-h-[90vh]">
             <div className={`p-6 text-white relative overflow-hidden flex-shrink-0 ${EVENT_TYPE_CONFIG[viewingEvent.type].color}`}>
               <div className="relative z-10 flex justify-between items-start">
                 <div className="space-y-4">
@@ -399,7 +405,7 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
       {/* Add Event Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="add-event-title" className="bg-white rounded-xl w-full max-w-3xl shadow-sm overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in duration-200">
+          <div ref={addEventDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="add-event-title" className="bg-white rounded-xl w-full max-w-3xl shadow-sm overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in duration-200">
             <form onSubmit={handleSubmit} className="flex flex-col h-full">
               {eventError && <p role="alert" className="mx-6 mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{eventError}</p>}
               <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
@@ -563,7 +569,7 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
       {/* Attendance / Roll Call Modal */}
       {showAttendanceModal && activeEventForRollCall && (
         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-xl z-[500] flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="roll-call-title" className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in-95 duration-300 flex flex-col max-h-[90vh] border border-white/20">
+          <div ref={attendanceDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="roll-call-title" className="bg-white rounded-xl w-full max-w-2xl shadow-sm p-6 space-y-8 animate-in zoom-in-95 duration-300 flex flex-col max-h-[90vh] border border-white/20">
             {eventError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{eventError}</p>}
             <div className="flex justify-between items-center">
                <div className="flex items-center gap-5">
@@ -645,7 +651,7 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
       {/* Edit Event Modal */}
       {editingEvent && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="edit-event-title" className="bg-white rounded-xl w-full max-w-3xl shadow-sm overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in duration-200">
+          <div ref={editEventDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="edit-event-title" className="bg-white rounded-xl w-full max-w-3xl shadow-sm overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in duration-200">
             <form onSubmit={handleEditSubmit} className="flex flex-col h-full">
               {eventError && <p role="alert" className="mx-6 mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{eventError}</p>}
               <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">

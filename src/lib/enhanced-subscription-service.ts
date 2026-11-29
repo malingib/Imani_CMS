@@ -93,8 +93,7 @@ export interface EnhancedSubscriptionService {
   
   // Renewal management
   getNextBillingDate(churchId: string): Promise<string | null>;
-  processRenewals(): Promise<void>;
-  getUpcomingRenewals(): Promise<Array<{
+  getUpcomingRenewals(churchId?: string): Promise<Array<{
     churchId: string;
     churchName: string;
     currentTier: SubscriptionTier;
@@ -555,65 +554,8 @@ export function createEnhancedSubscriptionService() {
       return nextDate.toISOString();
     },
     
-    async processRenewals() {
-      const now = new Date();
-      const upcomingRenewals = await this.getUpcomingRenewals();
-      
-      for (const renewal of upcomingRenewals) {
-        if (new Date(renewal.nextBillingDate) > now) continue;
-
-        const { data: subscription } = await supabase
-          .from('subscriptions')
-          .select('id, status, end_date')
-          .eq('church_id', renewal.churchId)
-          .eq('status', 'active')
-          .order('start_date', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (!subscription) continue;
-
-        const { data: church } = await supabase
-          .from('churches')
-          .select('billing_cycle_days')
-          .eq('id', renewal.churchId)
-          .maybeSingle();
-        const cycleDays = church?.billing_cycle_days || 30;
-        const nextEnd = new Date(now.getTime() + cycleDays * 24 * 60 * 60 * 1000);
-
-        const { error: updateError } = await supabase
-          .from('subscriptions')
-          .update({ end_date: nextEnd.toISOString(), status: 'active' })
-          .eq('id', subscription.id);
-        if (updateError) throw new Error(updateError.message);
-
-        await supabase.from('invoices').insert({
-          church_id: renewal.churchId,
-          subscription_id: subscription.id,
-          amount: renewal.amount,
-          status: 'paid',
-          due_date: now.toISOString().slice(0, 10),
-          paid_at: now.toISOString(),
-        });
-
-        await supabase.from('subscription_events').insert({
-          church_id: renewal.churchId,
-          subscription_id: subscription.id,
-          event_type: 'renewed',
-          old_status: subscription.status,
-          new_status: 'active',
-          reason: 'Automated renewal processed',
-          metadata: {
-            period_start: subscription.end_date,
-            period_end: nextEnd.toISOString(),
-            amount: renewal.amount,
-          },
-        });
-      }
-    },
-    
-    async getUpcomingRenewals() {
-      const { data: subscriptions } = await supabase
+    async getUpcomingRenewals(churchId?: string) {
+      let query = supabase
         .from('subscriptions')
         .select(`
           id,
@@ -625,6 +567,9 @@ export function createEnhancedSubscriptionService() {
         `)
         .eq('status', 'active')
         .order('end_date');
+      if (churchId) query = query.eq('church_id', churchId);
+      const { data: subscriptions, error } = await query;
+      if (error) throw new Error(error.message);
       
       return subscriptions
         ?.filter(sub => sub.end_date && new Date(sub.end_date) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000))

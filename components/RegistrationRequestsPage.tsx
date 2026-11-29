@@ -34,7 +34,7 @@ export function RegistrationRequestsPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Registration Requests</h1>
+        <h1 className="text-3xl font-bold text-gray-900">Church onboarding requests</h1>
         <p className="text-gray-600 mt-2">
           Review church onboarding requests submitted to Imani CMS
         </p>

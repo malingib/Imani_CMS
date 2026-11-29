@@ -208,7 +208,7 @@ export function DataTable<T>({
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => { setSearchQuery(e.target.value); pagination?.onPageChange(1); }}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
                 className="nx-search w-full rounded-md border border-[var(--nx-border)] bg-[var(--nx-subtle)] py-2 pl-9 pr-3 text-sm text-[var(--nx-ink)] outline-none transition-colors focus:border-[var(--nx-accent)]"
@@ -243,14 +243,18 @@ export function DataTable<T>({
                       column.sortable ? 'cursor-pointer select-none hover:text-[var(--nx-accent)]' : ''
                     }`}
                     style={{ width: column.width }}
-                    onClick={() => column.sortable && handleSort(column.key)}
                     aria-sort={
                       isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined
                     }
                   >
-                    <span className="inline-flex items-center gap-1.5">
-                      {column.title}
-                      {column.sortable && (
+                    {column.sortable ? (
+                      <button
+                        type="button"
+                        onClick={() => handleSort(column.key)}
+                        aria-label={`Sort by ${column.title}`}
+                        className="inline-flex items-center gap-1.5 rounded-sm text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nx-accent)]"
+                      >
+                        {column.title}
                         <span
                           className={`inline-flex flex-col ${
                             isActive ? 'text-[var(--nx-accent)]' : 'opacity-40'
@@ -260,8 +264,8 @@ export function DataTable<T>({
                           <ChevronUp className="-mb-1 h-3 w-3" />
                           <ChevronDown className="-mt-1 h-3 w-3" />
                         </span>
-                      )}
-                    </span>
+                      </button>
+                    ) : column.title}
                   </th>
                 );
               })}

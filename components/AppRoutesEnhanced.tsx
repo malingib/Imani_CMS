@@ -62,6 +62,7 @@ export function AppRoutesEnhanced() {
     loading,
     dataError,
     notifications,
+    toasts,
     handleMarkNotificationRead,
     handleMarkAllNotificationsRead,
     handleDeleteNotification,
@@ -447,7 +448,7 @@ export function AppRoutesEnhanced() {
         </main>
       </div>
 
-      <ToastContainer toasts={[]} />
+      <ToastContainer toasts={toasts} />
     </div>
   );
 }

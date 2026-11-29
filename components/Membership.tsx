@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Search, Plus, RefreshCw, Users, UserCheck, UserX, X } from 'lucide-react';
 import { z } from 'zod';
 import { ErrorBoundary } from '../src/lib/shared/ErrorBoundary';
@@ -43,13 +43,17 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
   const [statusFilter, setStatusFilter] = useState('All');
   const [showForm, setShowForm] = useState(false);
 
+  const memberRequestId = useRef(0);
+
   const loadMembers = useCallback(async () => {
+    const requestId = ++memberRequestId.current;
     if (!churchId) {
       setMemberRows([]);
       setDirectoryLoading(false);
       setDirectoryError('No church workspace is selected.');
       return;
     }
+    setMemberRows([]);
     setDirectoryLoading(true);
     setDirectoryError(null);
     try {
@@ -62,15 +66,20 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
         rows.push(...(data || []));
         if (!data || data.length < 1000) break;
       }
-      setMemberRows(rows);
+      if (requestId === memberRequestId.current) setMemberRows(rows);
     } catch (error) {
-      setDirectoryError(error instanceof Error ? error.message : 'Unable to load the congregation.');
+      if (requestId === memberRequestId.current) {
+        setDirectoryError(error instanceof Error ? error.message : 'Unable to load the congregation.');
+      }
     } finally {
-      setDirectoryLoading(false);
+      if (requestId === memberRequestId.current) setDirectoryLoading(false);
     }
   }, [churchId]);
 
-  useEffect(() => { void loadMembers(); }, [loadMembers]);
+  useEffect(() => {
+    void loadMembers();
+    return () => { memberRequestId.current += 1; };
+  }, [loadMembers]);
 
   const filteredMembers = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();

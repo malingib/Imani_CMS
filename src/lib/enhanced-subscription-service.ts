@@ -554,6 +554,8 @@ export function createEnhancedSubscriptionService() {
     },
     
     async getUpcomingRenewals(churchId?: string) {
+      const now = Date.now();
+      const horizon = now + 30 * 24 * 60 * 60 * 1000;
       let query = supabase
         .from('subscriptions')
         .select(`
@@ -571,7 +573,10 @@ export function createEnhancedSubscriptionService() {
       if (error) throw new Error(error.message);
       
       return subscriptions
-        ?.filter(sub => sub.end_date && new Date(sub.end_date) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000))
+        ?.filter(sub => {
+          const endDate = sub.end_date ? new Date(sub.end_date).getTime() : Number.NaN;
+          return Number.isFinite(endDate) && endDate >= now && endDate <= horizon;
+        })
         .map(sub => {
           const church = Array.isArray(sub.churches) ? sub.churches[0] : sub.churches;
           return {
@@ -638,7 +643,10 @@ export function createEnhancedSubscriptionService() {
         activeMonthlyPlanFees: monthlyFeesByTier.basic + monthlyFeesByTier.pro + monthlyFeesByTier.enterprise,
         activeSubscriptions: rows.filter(row => row.status === 'active').length,
         suspendedSubscriptions: rows.filter(row => row.status === 'suspended').length,
-        expiringSoon: rows.filter(row => row.end_date && new Date(row.end_date).getTime() <= horizon).length,
+        expiringSoon: rows.filter(row => {
+          const endDate = row.end_date ? new Date(row.end_date).getTime() : Number.NaN;
+          return Number.isFinite(endDate) && endDate >= now && endDate <= horizon;
+        }).length,
         monthlyFeesByTier,
       };
     },

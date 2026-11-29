@@ -24,22 +24,49 @@ CREATE INDEX IF NOT EXISTS idx_registration_requests_email ON registration_reque
 ALTER TABLE registration_requests ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies
--- Allow anyone to view their own requests (if we implement user-specific views)
--- Allow admins to view all requests
-CREATE POLICY "View all registration requests" ON registration_requests
-  FOR SELECT USING (true);
+-- Public visitors may submit a pending church onboarding request only.
+-- Only a platform owner may review, read, update, or delete requests.
+DROP POLICY IF EXISTS "View all registration requests" ON registration_requests;
+DROP POLICY IF EXISTS "Insert registration request" ON registration_requests;
+DROP POLICY IF EXISTS "Update registration request" ON registration_requests;
+DROP POLICY IF EXISTS "Delete registration request" ON registration_requests;
+DROP POLICY IF EXISTS registration_requests_public_insert ON registration_requests;
+DROP POLICY IF EXISTS registration_requests_platform_select ON registration_requests;
+DROP POLICY IF EXISTS registration_requests_platform_update ON registration_requests;
+DROP POLICY IF EXISTS registration_requests_platform_delete ON registration_requests;
 
--- Allow anyone to insert new requests (for self-registration)
-CREATE POLICY "Insert registration request" ON registration_requests
-  FOR INSERT WITH CHECK (true);
+CREATE POLICY registration_requests_public_insert ON registration_requests
+  FOR INSERT TO anon, authenticated
+  WITH CHECK (
+    status = 'pending'
+    AND reviewed_at IS NULL
+    AND reviewed_by IS NULL
+    AND admin_notes IS NULL
+    AND length(btrim(email)) BETWEEN 5 AND 254
+    AND length(btrim(first_name)) BETWEEN 1 AND 100
+    AND length(btrim(last_name)) BETWEEN 1 AND 100
+    AND length(btrim(COALESCE(church_name, ''))) BETWEEN 2 AND 200
+    AND length(btrim(COALESCE(requested_role, ''))) BETWEEN 2 AND 80
+    AND (phone IS NULL OR length(btrim(phone)) <= 32)
+    AND (message IS NULL OR length(message) <= 2000)
+  );
 
--- Allow admins to update requests
-CREATE POLICY "Update registration request" ON registration_requests
-  FOR UPDATE USING (true);
+CREATE POLICY registration_requests_platform_select ON registration_requests
+  FOR SELECT TO authenticated
+  USING (public.app_role() = 'SUPER_ADMIN');
 
--- Allow admins to delete requests
-CREATE POLICY "Delete registration request" ON registration_requests
-  FOR DELETE USING (true);
+CREATE POLICY registration_requests_platform_update ON registration_requests
+  FOR UPDATE TO authenticated
+  USING (public.app_role() = 'SUPER_ADMIN')
+  WITH CHECK (public.app_role() = 'SUPER_ADMIN');
+
+CREATE POLICY registration_requests_platform_delete ON registration_requests
+  FOR DELETE TO authenticated
+  USING (public.app_role() = 'SUPER_ADMIN');
+
+REVOKE ALL ON TABLE registration_requests FROM PUBLIC, anon, authenticated;
+GRANT INSERT ON TABLE registration_requests TO anon, authenticated;
+GRANT SELECT, UPDATE, DELETE ON TABLE registration_requests TO authenticated;
 
 -- Create function to auto-delete old rejected requests (older than 30 days)
 CREATE OR REPLACE FUNCTION cleanup_old_registration_requests()

@@ -10,22 +10,22 @@ import {
 
 export function PublicSelfRegistration() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#f6f8f7] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
-            Join Imani CMS
+          <h1 className="text-3xl font-semibold text-[#173b3a]">
+            Register your church
           </h1>
           <p className="text-gray-600 mt-2">
-            Register your church to get started with our comprehensive management system
+            Request a church workspace. The platform team reviews each request before any administrator account is created.
           </p>
         </div>
 
         <BaseCard>
           <BaseCardHeader>
-            <BaseCardTitle>Church Registration</BaseCardTitle>
+            <BaseCardTitle>Church onboarding request</BaseCardTitle>
             <BaseCardDescription>
-              Fill out the form below to request access to Imani CMS for your church
+              Share your church and administrator details. This form does not register church members or create an account.
             </BaseCardDescription>
           </BaseCardHeader>
           <BaseCardContent>
@@ -39,7 +39,7 @@ export function PublicSelfRegistration() {
         </BaseCard>
 
         <div className="mt-6 text-center text-sm text-gray-500">
-          <p>Already have an account? <a href="/login" className="text-blue-600 hover:underline">Sign in</a></p>
+          <p>Already have an administrative account? <a href="/login" className="text-[#173b3a] hover:underline">Sign in</a></p>
         </div>
       </div>
     </div>

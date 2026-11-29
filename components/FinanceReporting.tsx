@@ -402,16 +402,16 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
       {/* Transaction Detail Modal */}
       {viewingTransaction && (
         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[600] flex items-center justify-center p-4">
-           <div className="bg-white rounded-xl w-full max-w-xl shadow-2xl overflow-hidden animate-in zoom-in duration-200 border border-white/20">
+           <div role="dialog" aria-modal="true" aria-labelledby="transaction-detail-title" className="bg-white rounded-xl w-full max-w-xl shadow-2xl overflow-hidden animate-in zoom-in duration-200 border border-white/20">
               <div className="p-8 sm:p-12 space-y-10 relative">
-                 <button onClick={() => setViewingTransaction(null)} className="absolute top-8 right-8 p-3 hover:bg-slate-50 rounded-2xl transition-all text-slate-400"><X size={24}/></button>
+                 <button type="button" aria-label="Close transaction details" onClick={() => setViewingTransaction(null)} className="absolute top-8 right-8 p-3 hover:bg-slate-50 rounded-2xl transition-all text-slate-400"><X size={24}/></button>
                  
                  <div className="flex flex-col items-center text-center space-y-4">
                     <div className={`p-5 rounded-[2rem] shadow-xl ${viewingTransaction.category === 'Income' ? 'bg-brand-emerald text-white' : 'bg-brand-gold text-white'}`}>
                        {viewingTransaction.source === 'INTEGRATED' ? <Smartphone size={40}/> : <Receipt size={40}/>}
                     </div>
                     <div>
-                       <h3 className="text-3xl font-black text-slate-800 uppercase tracking-tight">Transaction Detail</h3>
+                       <h3 id="transaction-detail-title" className="text-3xl font-black text-slate-800 uppercase tracking-tight">Transaction Detail</h3>
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Transaction Details</p>
                     </div>
                  </div>
@@ -474,7 +474,7 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
       {/* Unified Transaction Form Modal (Modified for MANUAL source) */}
       {showFormModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-0 sm:p-4">
-          <div className="bg-white h-full sm:h-auto sm:rounded-[3.5rem] w-full sm:max-w-3xl shadow-2xl overflow-hidden animate-in zoom-in duration-200 flex flex-col">
+          <div role="dialog" aria-modal="true" aria-labelledby="transaction-form-title" className="bg-white h-full sm:h-auto sm:rounded-[3.5rem] w-full sm:max-w-3xl shadow-2xl overflow-hidden animate-in zoom-in duration-200 flex flex-col">
              <form onSubmit={handleFormSubmit} className="flex flex-col h-full max-h-[95vh]">
                {saveError && <p role="alert" className="mx-6 mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{saveError}</p>}
                 <div className="p-8 sm:p-12 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center flex-shrink-0">
@@ -483,7 +483,7 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
                        {formData.category === 'Income' ? <TrendingUp size={28}/> : <TrendingDown size={28}/>}
                     </div>
                     <div>
-                      <h3 className="text-2xl sm:text-3xl font-black text-slate-800 uppercase tracking-tight">
+                      <h3 id="transaction-form-title" className="text-2xl sm:text-3xl font-black text-slate-800 uppercase tracking-tight">
                         {typeof showFormModal !== 'string' ? 'Modify Record' : `Manual ${formData.category}`}
                       </h3>
                        <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest mt-1">Manual Entry</p>
@@ -609,8 +609,8 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
       {/* Budget Modal */}
       {showBudgetModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-md shadow-2xl p-10 space-y-8 animate-in zoom-in-95 duration-200">
-            <h3 className="text-2xl font-black text-slate-800 uppercase tracking-tight">Set Budget</h3>
+          <div role="dialog" aria-modal="true" aria-labelledby="budget-dialog-title" className="bg-white rounded-xl w-full max-w-md shadow-2xl p-10 space-y-8 animate-in zoom-in-95 duration-200">
+            <h3 id="budget-dialog-title" className="text-2xl font-black text-slate-800 uppercase tracking-tight">Set Budget</h3>
             <div className="space-y-4">
               <div className="space-y-2">
                 <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Category</label>
@@ -645,8 +645,8 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
       {/* Recurring Expense Modal */}
       {showRecurringModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
-          <div className="bg-white rounded-[3rem] w-full max-w-md shadow-2xl p-10 space-y-8 animate-in zoom-in-95 duration-200">
-            <h3 className="text-2xl font-black text-slate-800 uppercase tracking-tight">Add Recurring Expense</h3>
+          <div role="dialog" aria-modal="true" aria-labelledby="recurring-dialog-title" className="bg-white rounded-[3rem] w-full max-w-md shadow-2xl p-10 space-y-8 animate-in zoom-in-95 duration-200">
+            <h3 id="recurring-dialog-title" className="text-2xl font-black text-slate-800 uppercase tracking-tight">Add Recurring Expense</h3>
             <div className="space-y-4">
               <div className="space-y-2">
                 <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Category</label>
@@ -686,13 +686,13 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[700] flex items-center justify-center p-4">
-           <div className="bg-white rounded-[3rem] w-full max-w-md shadow-2xl p-12 space-y-10 animate-in zoom-in-95 duration-200 text-center border border-white/20">
+           <div role="alertdialog" aria-modal="true" aria-labelledby="delete-transaction-title" aria-describedby="delete-transaction-description" className="bg-white rounded-[3rem] w-full max-w-md shadow-2xl p-12 space-y-10 animate-in zoom-in-95 duration-200 text-center border border-white/20">
               <div className="w-24 h-24 bg-rose-50 rounded-[2.5rem] flex items-center justify-center mx-auto text-rose-500 shadow-inner">
                  <AlertCircle size={48}/>
               </div>
               <div className="space-y-4">
-                 <h3 className="text-3xl font-black text-slate-800 uppercase tracking-tight leading-tight">Remove Record?</h3>
-                 <p className="text-slate-500 font-medium text-base leading-relaxed px-4">This action will permanently delete this transaction from the church ledger. This cannot be undone.</p>
+                 <h3 id="delete-transaction-title" className="text-3xl font-black text-slate-800 uppercase tracking-tight leading-tight">Remove Record?</h3>
+                 <p id="delete-transaction-description" className="text-slate-500 font-medium text-base leading-relaxed px-4">This action will permanently delete this transaction from the church ledger. This cannot be undone.</p>
               </div>
               <div className="flex flex-col gap-4">
                  <button 

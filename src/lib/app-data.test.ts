@@ -4,7 +4,9 @@ import { createChurchAppDataService } from "./app-data";
 type QueryResult = { data: unknown[] | null; count: number | null; error: { message: string } | null };
 
 function createQuery(data: unknown[], table: string, calls: string[]) {
-  let isHeadQuery = false;\n  let rangeStart = 0;\n  let rangeEnd = data.length - 1;
+  let isHeadQuery = false;
+  let rangeStart = 0;
+  let rangeEnd = data.length - 1;
   const query = {
     select(columns = "*", opts?: { count?: string; head?: boolean }) {
       if (opts?.head) isHeadQuery = true;

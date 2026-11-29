@@ -63,7 +63,7 @@ const AuditLogs: React.FC<AuditLogsProps> = ({ logs }) => {
           <h2 className="text-2xl font-semibold text-brand-primary tracking-tight uppercase">Audit Log</h2>
           <p className="text-slate-500 mt-2 text-lg font-medium">Record of all system actions.</p>
         </div>
-        <button className="flex items-center gap-2 px-6 py-3 bg-white text-slate-700 border border-slate-200 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">
+        <button type="button" onClick={handleExport} className="flex items-center gap-2 px-6 py-3 bg-white text-slate-700 border border-slate-200 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">
           <Download size={16} /> Export
         </button>
       </header>

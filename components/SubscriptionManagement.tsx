@@ -87,12 +87,11 @@ interface UpcomingRenewal {
 }
 
 interface SubscriptionAnalytics {
-  totalRevenue: number;
+  activeMonthlyPlanFees: number;
   activeSubscriptions: number;
   suspendedSubscriptions: number;
   expiringSoon: number;
-  growthRate: number;
-  revenueByTier: {
+  monthlyFeesByTier: {
     basic: number;
     pro: number;
     enterprise: number;
@@ -232,7 +231,9 @@ const SubscriptionManagement = () => {
       return matchesSearch && sub.status === 'suspended';
     }
     if (filter === 'expiring') {
-      return matchesSearch && sub.end_date && new Date(sub.end_date) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+      const endDate = sub.end_date ? new Date(sub.end_date).getTime() : Number.NaN;
+      const now = Date.now();
+      return matchesSearch && Number.isFinite(endDate) && endDate >= now && endDate <= now + 30 * 24 * 60 * 60 * 1000;
     }
     return matchesSearch;
   });
@@ -266,16 +267,6 @@ const SubscriptionManagement = () => {
     }
   };
   
-  const handleProcessRenewals = async () => {
-    try {
-      await subscriptionService.processRenewals();
-      await fetchSubscriptions();
-      await fetchUpcomingRenewals();
-    } catch (err) {
-      console.error('Error processing renewals:', err);
-    }
-  };
-
   const handleAddPaymentMethod = async (method: Omit<PaymentMethod, 'id' | 'lastUsedAt'>) => {
     const churchId = activeChurchId ||
       subscriptions.find(s => s.id === selectedSubscription)?.church_id ||
@@ -449,11 +440,12 @@ const SubscriptionManagement = () => {
         </div>
         <div className="flex space-x-3">
           <button
-            onClick={handleProcessRenewals}
+            type="button"
+            onClick={() => { void Promise.all([fetchSubscriptions(), fetchUpcomingRenewals()]); }}
             className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
           >
             <RefreshCw className="h-4 w-4 mr-2" />
-            Process Renewals
+            Refresh
           </button>
           <button
             onClick={() => setShowPaymentModal(true)}
@@ -469,28 +461,24 @@ const SubscriptionManagement = () => {
       {analytics && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <StatsCard
-            title="Total Revenue"
-            value={`KES ${analytics.totalRevenue.toLocaleString()}`}
+            title="Active Monthly Plan Fees"
+            value={`KES ${analytics.activeMonthlyPlanFees.toLocaleString()}`}
             icon={<DollarSign className="h-5 w-5" />}
-            trend={{ direction: 'up', value: '+15%', period: 'last month' }}
           />
           <StatsCard
             title="Active Subscriptions"
             value={analytics.activeSubscriptions}
             icon={<CheckCircle className="h-5 w-5" />}
-            trend={{ direction: 'up', value: '+8%', period: 'last month' }}
           />
           <StatsCard
             title="Suspended"
             value={analytics.suspendedSubscriptions}
             icon={<AlertTriangle className="h-5 w-5" />}
-            trend={{ direction: 'down', value: '-3%', period: 'last month' }}
           />
           <StatsCard
             title="Expiring Soon"
             value={analytics.expiringSoon}
             icon={<Clock className="h-5 w-5" />}
-            trend={{ direction: 'up', value: '+12%', period: 'last month' }}
           />
         </div>
       )}
@@ -500,18 +488,18 @@ const SubscriptionManagement = () => {
         <div className="bg-white rounded-xl shadow-sm p-6">
           <Chart
             type="bar"
-            title="Revenue by Tier"
+            title="Active Monthly Fees by Tier"
             currency="KES"
             data={{
               labels: ['Basic', 'Pro', 'Enterprise'],
               datasets: [{
-                label: 'Monthly revenue',
+                label: 'Active monthly plan fees',
                 data: [
-                  analytics.revenueByTier.basic,
-                  analytics.revenueByTier.pro,
-                  analytics.revenueByTier.enterprise,
+                  analytics.monthlyFeesByTier.basic,
+                  analytics.monthlyFeesByTier.pro,
+                  analytics.monthlyFeesByTier.enterprise,
                 ],
-                backgroundColor: ['#6B7280', '#3B82F6', '#8B5CF6'],
+                backgroundColor: ['#173b3a', '#b58a45', '#527d77'],
               }],
             }}
           />

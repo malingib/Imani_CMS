@@ -241,7 +241,9 @@ const SubscriptionManagement = () => {
       return matchesSearch && sub.status === 'suspended';
     }
     if (filter === 'expiring') {
-      return matchesSearch && sub.end_date && new Date(sub.end_date) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+      const endDate = sub.end_date ? new Date(sub.end_date).getTime() : Number.NaN;
+      const now = Date.now();
+      return matchesSearch && Number.isFinite(endDate) && endDate >= now && endDate <= now + 30 * 24 * 60 * 60 * 1000;
     }
     return matchesSearch;
   });

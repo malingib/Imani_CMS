@@ -495,8 +495,9 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
                 <div className="flex-1 overflow-y-auto p-8 sm:p-12 lg:p-16 space-y-10 no-scrollbar">
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Description / Payee</label>
-                        <input 
+                        <label htmlFor="transaction-payee" className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Description / Payee</label>
+                        <input
+                          id="transaction-payee"
                           required
                           className="w-full p-5 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none" 
                           placeholder={formData.category === 'Income' ? "e.g. David Ochieng" : "e.g. Nairobi Water"}
@@ -505,8 +506,9 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Amount (KES)</label>
-                        <input 
+                        <label htmlFor="transaction-amount" className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Amount (KES)</label>
+                        <input
+                          id="transaction-amount"
                           required
                           type="number"
                           className="w-full p-5 bg-slate-50 border border-slate-100 rounded-2xl font-black text-slate-800 focus:ring-2 focus:ring-brand-primary outline-none text-xl" 
@@ -516,8 +518,9 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Transaction Type</label>
-                        <select 
+                        <label htmlFor="transaction-type" className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Transaction Type</label>
+                        <select
+                          id="transaction-type"
                           className="w-full p-5 bg-slate-50 border border-slate-100 rounded-2xl font-bold focus:ring-2 focus:ring-brand-primary outline-none cursor-pointer"
                           value={formData.type}
                           onChange={e => setFormData({...formData, type: e.target.value as TransactionType})}
@@ -541,8 +544,9 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
                         </select>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Payment Method</label>
-                        <select 
+                        <label htmlFor="transaction-payment-method" className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Payment Method</label>
+                        <select
+                          id="transaction-payment-method"
                           className="w-full p-5 bg-slate-50 border border-slate-100 rounded-2xl font-bold focus:ring-2 focus:ring-brand-primary outline-none cursor-pointer"
                           value={formData.paymentMethod}
                           onChange={e => setFormData({...formData, paymentMethod: e.target.value as any})}
@@ -554,8 +558,9 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
                         </select>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Date</label>
-                        <input 
+                        <label htmlFor="transaction-date" className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Date</label>
+                        <input
+                          id="transaction-date"
                           type="date"
                           required
                           className="w-full p-5 bg-slate-50 border border-slate-100 rounded-2xl font-bold focus:ring-2 focus:ring-brand-primary outline-none"
@@ -564,8 +569,9 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Reference / Receipt #</label>
-                        <input 
+                        <label htmlFor="transaction-reference" className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Reference / Receipt #</label>
+                        <input
+                          id="transaction-reference"
                           className="w-full p-5 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 uppercase focus:ring-2 focus:ring-brand-primary outline-none" 
                           placeholder="Auto-generated if empty"
                           value={formData.reference}
@@ -573,8 +579,9 @@ const FinanceReporting: React.FC<FinanceReportingProps> = ({
                         />
                       </div>
                       <div className="md:col-span-2 space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Internal Memo / Notes</label>
-                        <textarea 
+                        <label htmlFor="transaction-notes" className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">Internal Memo / Notes</label>
+                        <textarea
+                          id="transaction-notes"
                           className="w-full p-5 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none resize-none" 
                           rows={3}
                           placeholder="Brief explanation for the audit..."

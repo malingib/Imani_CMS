@@ -14,7 +14,7 @@ interface GroupsManagementProps {
   members: Member[];
   groups: Group[];
   readOnly?: boolean;
-  onCreateGroup?: (group: Group) => void;
+  onCreateGroup?: (group: Group) => Promise<void> | void;
   onUpdateGroup?: (group: Group) => Promise<void>;
   onDeleteGroup?: (id: string) => Promise<void>;
   onOpenCommunications?: () => void;
@@ -22,6 +22,7 @@ interface GroupsManagementProps {
 
 const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: propGroups, readOnly = false, onCreateGroup, onUpdateGroup, onDeleteGroup, onOpenCommunications }) => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [actionError, setActionError] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [viewingMembersGroup, setViewingMembersGroup] = useState<Group | null>(null);
   const [messagingGroup, setMessagingGroup] = useState<Group | null>(null);
@@ -46,22 +47,46 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
     return members.filter(m => m.groups && m.groups.includes(groupName));
   };
 
-  const handleCreateGroup = () => {
+  const handleCreateGroup = async () => {
     if (!onCreateGroup) return;
+    if (!newGroupName.trim()) {
+      setActionError('Enter a group name before creating the group.');
+      return;
+    }
+    setActionError(null);
+    setIsSubmitting(true);
     const group: Group = {
       id: crypto.randomUUID(),
-      name: newGroupName || 'Untitled Group',
-      description: newGroupDesc || '',
+      name: newGroupName.trim(),
+      description: newGroupDesc.trim(),
       memberCount: 0,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    onCreateGroup(group);
-    setShowCreateModal(false);
-    setNewGroupName('');
-    setNewGroupDesc('');
-    setSuccessMessage(`"${group.name}" created successfully!`);
-    setTimeout(() => setSuccessMessage(null), 3000);
+    try {
+      await onCreateGroup(group);
+      setShowCreateModal(false);
+      setNewGroupName('');
+      setNewGroupDesc('');
+      setSuccessMessage(`"${group.name}" created successfully.`);
+      setTimeout(() => setSuccessMessage(null), 3000);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Unable to create this group.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeleteGroup = async (group: Group) => {
+    if (!onDeleteGroup || !window.confirm(`Delete "${group.name}"? This removes the group and its membership links; member records remain.`)) return;
+    setActionError(null);
+    try {
+      await onDeleteGroup(group.id);
+      setSuccessMessage(`"${group.name}" deleted.`);
+      setTimeout(() => setSuccessMessage(null), 3000);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Unable to delete this group.');
+    }
   };
 
   const getCategoryIcon = (name: string) => {
@@ -84,8 +109,9 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
 
   return (
     <div className="imani-page imani-page--groups space-y-8 animate-in fade-in duration-500">
+      {actionError && <div role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{actionError}</div>}
       {successMessage && (
-        <div className="fixed top-24 right-8 bg-brand-primary text-white px-6 py-4 rounded-2xl shadow-sm flex items-center gap-3 animate-in slide-in-from-right-8 z-[100]">
+        <div role="status" aria-live="polite" className="fixed top-24 right-8 bg-brand-primary text-white px-6 py-4 rounded-2xl shadow-sm flex items-center gap-3 animate-in slide-in-from-right-8 z-[100]">
           <CheckCircle2 size={24} />
           <span className="font-bold">{successMessage}</span>
         </div>
@@ -111,7 +137,7 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
           <input 
             type="text" 
-            placeholder="Search groups..." 
+            aria-label="Search groups" placeholder="Search groups..." 
             className="w-full pl-12 pr-6 py-3 bg-white border border-slate-200 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary"
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
@@ -139,7 +165,7 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
                       </button>
                     )}
                     {!readOnly && onDeleteGroup && (
-                      <button onClick={() => { onDeleteGroup(group.id); }} className="p-2 text-slate-300 hover:text-rose-500 transition-colors" title="Delete Group">
+                      <button onClick={() => void handleDeleteGroup(group)} className="p-2 text-slate-300 hover:text-rose-500 transition-colors" title="Delete Group" aria-label={`Delete ${group.name}`}>
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                       </button>
                     )}
@@ -289,12 +315,22 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
               <button onClick={() => setEditingGroup(null)} className="flex-1 py-4 font-black text-slate-500 hover:bg-slate-100 rounded-2xl transition-all">Cancel</button>
               <button onClick={async () => {
                 if (!onUpdateGroup || !editingGroup) return;
+                if (!editGroupName.trim()) {
+                  setActionError('Group name is required.');
+                  return;
+                }
+                setActionError(null);
                 setIsSubmitting(true);
-                await onUpdateGroup({ ...editingGroup, name: editGroupName, description: editGroupDesc });
-                setIsSubmitting(false);
-                setEditingGroup(null);
-                setSuccessMessage(`"${editGroupName}" updated!`);
-                setTimeout(() => setSuccessMessage(null), 3000);
+                try {
+                  await onUpdateGroup({ ...editingGroup, name: editGroupName.trim(), description: editGroupDesc.trim() });
+                  setEditingGroup(null);
+                  setSuccessMessage(`"${editGroupName.trim()}" updated.`);
+                  setTimeout(() => setSuccessMessage(null), 3000);
+                } catch (error) {
+                  setActionError(error instanceof Error ? error.message : 'Unable to update this group.');
+                } finally {
+                  setIsSubmitting(false);
+                }
               }} disabled={isSubmitting || !editGroupName} className="flex-1 py-4 bg-brand-primary text-white rounded-2xl font-black shadow-sm hover:bg-slate-800 transition-all disabled:opacity-50">
                 {isSubmitting ? 'Saving...' : 'Save Changes'}
               </button>

@@ -54,9 +54,6 @@ interface TeamMember {
 interface TeamAnalytics {
   totalTeams: number;
   totalMembers: number;
-  teamGrowth: number;
-  activeTeams: number;
-  inactiveTeams: number;
 }
 
 const TeamsManagement = () => {
@@ -73,7 +70,7 @@ const TeamsManagement = () => {
   const [showAddMemberModal, setShowAddMemberModal] = useState(false);
   const [analytics, setAnalytics] = useState<TeamAnalytics | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filter, setFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  const [filter, setFilter] = useState<'all' | 'recent' | 'older'>('all');
   
   useEffect(() => {
     if (!activeChurchId) return;
@@ -123,10 +120,10 @@ const TeamsManagement = () => {
     const matchesSearch = team.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          (team.description?.toLowerCase().includes(searchQuery.toLowerCase()));
     
-    if (filter === 'active') {
+    if (filter === 'recent') {
       return matchesSearch && team.createdAt > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     }
-    if (filter === 'inactive') {
+    if (filter === 'older') {
       return matchesSearch && team.createdAt <= new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     }
     return matchesSearch;
@@ -311,30 +308,16 @@ const TeamsManagement = () => {
       
       {/* Analytics */}
       {analytics && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatsCard
             title="Total Teams"
             value={analytics.totalTeams}
             icon={<Users className="h-5 w-5" />}
-            trend={{ direction: 'up', value: '+20%', period: 'last month' }}
           />
           <StatsCard
             title="Team Members"
             value={analytics.totalMembers}
             icon={<UserPlus className="h-5 w-5" />}
-            trend={{ direction: 'up', value: '+15%', period: 'last month' }}
-          />
-          <StatsCard
-            title="Active Teams"
-            value={analytics.activeTeams}
-            icon={<Activity className="h-5 w-5" />}
-            trend={{ direction: 'up', value: '+10%', period: 'last month' }}
-          />
-          <StatsCard
-            title="Team Growth"
-            value={`${analytics.teamGrowth}%`}
-            icon={<TrendingUp className="h-5 w-5" />}
-            trend={{ direction: 'up', value: '+5%', period: 'last month' }}
           />
         </div>
       )}
@@ -361,8 +344,8 @@ const TeamsManagement = () => {
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
               >
                 <option value="all">All Teams</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
+                <option value="recent">Created in last 30 days</option>
+                <option value="older">Created earlier</option>
               </select>
             </div>
           </div>

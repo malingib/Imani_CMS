@@ -105,7 +105,9 @@ export async function provisionTenantChurch(client: SupabaseLikeClient, input: P
         invitationEmailStatus = 'failed';
         invitationEmailError = deliveryError instanceof Error
           ? deliveryError.message
-          : 'The invitation was created, but email delivery could not be confirmed.';
+          : deliveryError && typeof deliveryError === 'object' && 'message' in deliveryError
+            ? String((deliveryError as { message?: unknown }).message || 'The invitation email could not be delivered.')
+            : 'The invitation was created, but email delivery could not be confirmed.';
       }
     }
   } catch (error) {

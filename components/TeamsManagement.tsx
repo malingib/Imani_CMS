@@ -25,6 +25,7 @@ import { supabase } from '../src/lib/supabase';
 import { StatsCard, EnhancedStatsCard } from './StatsCard';
 import { Chart } from './Chart';
 import { DataTable } from './DataTable';
+import { useDialogAccessibility } from '../src/lib/use-dialog-accessibility';
 
 interface Team {
   id: string;
@@ -68,6 +69,8 @@ const TeamsManagement = () => {
   const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
   const [showCreateTeamModal, setShowCreateTeamModal] = useState(false);
   const [showAddMemberModal, setShowAddMemberModal] = useState(false);
+  const createTeamDialogRef = useDialogAccessibility(showCreateTeamModal, () => setShowCreateTeamModal(false));
+  const addTeamMemberDialogRef = useDialogAccessibility(showAddMemberModal, () => setShowAddMemberModal(false));
   const [analytics, setAnalytics] = useState<TeamAnalytics | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'recent' | 'older'>('all');
@@ -389,9 +392,9 @@ const TeamsManagement = () => {
       {/* Create Team Modal */}
       {showCreateTeamModal && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-          <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+          <div ref={createTeamDialogRef} role="dialog" aria-modal="true" aria-labelledby="create-team-dialog-title" tabIndex={-1} className="relative mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
             <div className="mt-3">
-              <h3 className="text-lg font-medium text-gray-900 mb-4">Create New Team</h3>
+              <h3 id="create-team-dialog-title" className="text-lg font-medium text-gray-900 mb-4">Create New Team</h3>
               <CreateTeamForm
                 onSubmit={handleCreateTeam}
                 onCancel={() => setShowCreateTeamModal(false)}
@@ -404,9 +407,9 @@ const TeamsManagement = () => {
       {/* Add Member Modal */}
       {showAddMemberModal && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-          <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+          <div ref={addTeamMemberDialogRef} role="dialog" aria-modal="true" aria-labelledby="add-team-member-dialog-title" tabIndex={-1} className="relative mx-auto my-8 w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
             <div className="mt-3">
-              <h3 className="text-lg font-medium text-gray-900 mb-4">Add Team Member</h3>
+              <h3 id="add-team-member-dialog-title" className="text-lg font-medium text-gray-900 mb-4">Add Team Member</h3>
               <AddMemberForm
                 teamId={selectedTeam!}
                 churchId={activeChurchId!}

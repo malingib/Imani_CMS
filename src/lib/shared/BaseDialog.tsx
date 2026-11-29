@@ -25,11 +25,7 @@ export interface BaseDialogTriggerProps extends HTMLAttributes<HTMLButtonElement
 
 export function BaseDialogTrigger({ className = '', asChild = false, children, ...props }: BaseDialogTriggerProps) {
   return (
-    <button
-      type="button"
-      className={className}
-      {...props}
-    >
+    <button type="button" className={className} {...props}>
       {children}
     </button>
   );
@@ -41,10 +37,15 @@ export interface BaseDialogContentProps extends HTMLAttributes<HTMLDivElement> {
   onClose: () => void;
 }
 
-export function BaseDialogContent({ className = '', children, onClose, ...props }: BaseDialogContentProps) {
+export function BaseDialogContent({
+  className = '',
+  children,
+  onClose,
+  'aria-labelledby': ariaLabelledBy,
+  ...props
+}: BaseDialogContentProps) {
   const dialogRef = useDialogAccessibility(true, onClose);
   const generatedTitleId = useId();
-  const labelledBy = props['aria-labelledby'] ?? generatedTitleId;
 
   return (
     <DialogTitleIdContext.Provider value={generatedTitleId}>
@@ -52,7 +53,7 @@ export function BaseDialogContent({ className = '', children, onClose, ...props 
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={labelledBy}
+        aria-labelledby={ariaLabelledBy ?? generatedTitleId}
         tabIndex={-1}
         className={`relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl ${className}`}
         {...props}
@@ -68,12 +69,7 @@ export interface BaseDialogHeaderProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function BaseDialogHeader({ className = '', ...props }: BaseDialogHeaderProps) {
-  return (
-    <div
-      className={`flex flex-col space-y-1.5 p-6 ${className}`}
-      {...props}
-    />
-  );
+  return <div className={`flex flex-col space-y-1.5 p-6 ${className}`} {...props} />;
 }
 
 export interface BaseDialogTitleProps extends HTMLAttributes<HTMLHeadingElement> {
@@ -82,13 +78,7 @@ export interface BaseDialogTitleProps extends HTMLAttributes<HTMLHeadingElement>
 
 export function BaseDialogTitle({ className = '', id, ...props }: BaseDialogTitleProps) {
   const generatedTitleId = useContext(DialogTitleIdContext);
-  return (
-    <h2
-      id={id ?? generatedTitleId ?? undefined}
-      className={`text-lg font-semibold leading-none tracking-tight ${className}`}
-      {...props}
-    />
-  );
+  return <h2 id={id ?? generatedTitleId ?? undefined} className={`text-lg font-semibold leading-none tracking-tight ${className}`} {...props} />;
 }
 
 export interface BaseDialogDescriptionProps extends HTMLAttributes<HTMLParagraphElement> {
@@ -96,10 +86,5 @@ export interface BaseDialogDescriptionProps extends HTMLAttributes<HTMLParagraph
 }
 
 export function BaseDialogDescription({ className = '', ...props }: BaseDialogDescriptionProps) {
-  return (
-    <p
-      className={`text-sm text-gray-500 ${className}`}
-      {...props}
-    />
-  );
+  return <p className={`text-sm text-gray-500 ${className}`} {...props} />;
 }

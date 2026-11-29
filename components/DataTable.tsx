@@ -21,6 +21,8 @@ interface DataTableProps<T> {
   }>;
   /** Card heading shown left of the search field (NexLink table header). */
   title?: string;
+  /** Currency used when formatting amount/price columns. */
+  currency?: string;
   onSort?: (column: keyof T | string, direction: 'asc' | 'desc') => void;
   onFilter?: (filters: Record<string, any>) => void;
   onSelect?: (selected: T[]) => void;
@@ -42,6 +44,7 @@ export function DataTable<T>({
   data,
   columns,
   title,
+  currency = 'KES',
   onSort,
   onSelect,
   selectedItems = [],
@@ -133,8 +136,9 @@ export function DataTable<T>({
     }
 
     // Format currency
-    if (typeof value === 'number' && column.key.toString().includes('amount') || column.key.toString().includes('price')) {
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+    const columnKey = String(column.key).toLowerCase();
+    if (typeof value === 'number' && (columnKey.includes('amount') || columnKey.includes('price'))) {
+      return new Intl.NumberFormat('en-KE', { style: 'currency', currency }).format(value);
     }
 
     return value;

@@ -132,6 +132,11 @@ const SubscriptionManagement = () => {
   }, [selectedSubscription]);
   
   const fetchSubscriptions = async () => {
+    if (!activeChurchId) {
+      setSubscriptions([]);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       
@@ -141,6 +146,7 @@ const SubscriptionManagement = () => {
           *,
           churches(name, tier, status, monthly_fee, billing_status, suspended_at, suspension_reason, grace_period_days, trial_ends_at, auto_renew, billing_email)
         `)
+        .eq('church_id', activeChurchId)
         .order('start_date', { ascending: false });
       
       if (error) throw new Error(error.message);
@@ -214,8 +220,12 @@ const SubscriptionManagement = () => {
   };
   
   const fetchUpcomingRenewals = async () => {
+    if (!activeChurchId) {
+      setUpcomingRenewals([]);
+      return;
+    }
     try {
-      const renewalsData = await subscriptionService.getUpcomingRenewals();
+      const renewalsData = await subscriptionService.getUpcomingRenewals(activeChurchId);
       setUpcomingRenewals(renewalsData);
     } catch (err) {
       console.error('Error fetching renewals:', err);
@@ -266,16 +276,6 @@ const SubscriptionManagement = () => {
     }
   };
   
-  const handleProcessRenewals = async () => {
-    try {
-      await subscriptionService.processRenewals();
-      await fetchSubscriptions();
-      await fetchUpcomingRenewals();
-    } catch (err) {
-      console.error('Error processing renewals:', err);
-    }
-  };
-
   const handleAddPaymentMethod = async (method: Omit<PaymentMethod, 'id' | 'lastUsedAt'>) => {
     const churchId = activeChurchId ||
       subscriptions.find(s => s.id === selectedSubscription)?.church_id ||
@@ -449,11 +449,12 @@ const SubscriptionManagement = () => {
         </div>
         <div className="flex space-x-3">
           <button
-            onClick={handleProcessRenewals}
+            type="button"
+            onClick={() => { void Promise.all([fetchSubscriptions(), fetchAnalytics(), fetchUpcomingRenewals()]); }}
             className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
           >
             <RefreshCw className="h-4 w-4 mr-2" />
-            Process Renewals
+            Refresh
           </button>
           <button
             onClick={() => setShowPaymentModal(true)}

@@ -194,6 +194,18 @@ export function AppRoutesEnhanced() {
     );
   }
 
+  // Never render a previous tenant's data while the selected workspace is loading.
+  if (loading === 'data-loading') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6" role="status" aria-live="polite" aria-busy="true">
+        <div className="w-full max-w-md">
+          <StaticCardSkeleton />
+          <p className="sr-only">Loading church workspace data</p>
+        </div>
+      </div>
+    );
+  }
+
   // Platform administration has its own shell and navigation. Church modules are
   // rendered only after the superadmin explicitly opens the configured client workspace.
   if (currentUser?.role === UserRole.SUPER_ADMIN && activeChurch && activeChurch?.status === 'suspended') {
@@ -323,29 +335,6 @@ export function AppRoutesEnhanced() {
         {/* Notifications: clients can dismiss individual items or the whole panel */}
         {notifOpen && (
           <div ref={notifRef} className="fixed right-4 top-16 z-50 sm:right-8">
-            {dataError && !errorDismissed && (
-              <div className="mb-2 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 shadow-sm">
-                <ShieldAlert className="h-5 w-5 flex-shrink-0 text-rose-600" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-rose-900">Data sync error</p>
-                  <p className="mt-1 text-sm text-rose-700">{dataError}</p>
-                  <button
-                    onClick={() => void refreshData()}
-                    className="mt-2 text-sm font-semibold text-rose-700 hover:text-rose-900"
-                  >
-                    Retry sync
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Dismiss sync error"
-                  onClick={() => setErrorDismissed(true)}
-                  className="rounded-lg p-1 text-rose-400 hover:bg-rose-100 hover:text-rose-700"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            )}
             <NotificationsPanel
               notifications={notifications}
               onClose={() => setNotifOpen(false)}
@@ -358,6 +347,19 @@ export function AppRoutesEnhanced() {
 
         {/* Page Content */}
         <main className="nx-workspace-main flex-1 overflow-y-auto p-4 pt-20 sm:p-6 sm:pt-20 lg:p-8 lg:pt-20">
+          {dataError && !errorDismissed && (
+            <div role="alert" aria-live="assertive" className="mb-5 flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-900 sm:flex-row sm:items-start">
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">Workspace data could not be synchronized</p>
+                <p className="mt-1 break-words text-sm text-rose-800">{dataError}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <button type="button" onClick={() => void refreshData()} className="min-h-10 rounded-lg border border-rose-300 bg-white px-3 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-100">Retry</button>
+                <button type="button" aria-label="Dismiss data sync error" onClick={() => setErrorDismissed(true)} className="min-h-10 rounded-lg p-2 text-rose-700 hover:bg-rose-100"><X size={18} aria-hidden="true" /></button>
+              </div>
+            </div>
+          )}
           <ErrorBoundary>
             <Routes>
               {/* Public routes */}

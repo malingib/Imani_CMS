@@ -10,6 +10,7 @@ import { AppView } from '../../types';
 import { ROUTES } from './router';
 import { User, UserRole, Member, Transaction, ChurchEvent, Budget, RecurringExpense, CommunicationLog, Group, AppNotification, AuditLog, Toast } from '../../types';
 import { createToastRecord } from './view-routing';
+import { clearTenantScopedData } from './tenant-data-state';
 
 const appDataService = createChurchAppDataService(supabase);
 const persistence = createPersistenceService(supabase);
@@ -202,20 +203,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [authLoading, isAuthenticated, supabaseUser, activeChurchId, setActiveChurchId, fetchChurches]);
 
   useEffect(() => {
-    if (!isAuthenticated || isPlatformSession) {
-      setState(prev => ({ ...prev, loading: 'ready', dataError: null }));
+    const resetTenantData = (loading: LoadingState) => {
+      setState(prev => ({
+        ...clearTenantScopedData(prev),
+        loading,
+        dataError: null,
+      }));
+    };
+
+    // Clear the previous workspace's records immediately on logout, platform
+    // transitions, tenant changes, and user changes. Never leave old-tenant
+    // data visible while the next tenant's requests are resolving.
+    if (!isAuthenticated || isPlatformSession || !churchId) {
+      resetTenantData('ready');
       return;
     }
-    if (!churchId) {
-      setState(prev => ({ ...prev, loading: 'ready', dataError: null }));
-      return;
-    }
-    
-    // Only trigger loading if we're not already in data-loading state
-    if (state.loading !== 'data-loading') {
-      setState(prev => ({ ...prev, loading: 'data-loading', dataError: null }));
-    }
-    
+
+    resetTenantData('data-loading');
     const controller = new AbortController();
     const dateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     const today = new Date();
@@ -249,7 +253,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
       });
     return () => controller.abort();
-  }, [isAuthenticated, churchId, isPlatformSession]);
+  }, [isAuthenticated, churchId, isPlatformSession, supabaseUser?.id]);
 
   const handleLogin = useCallback((_u: User) => {
     addToast(`Logged in successfully as ${_u.name}`);

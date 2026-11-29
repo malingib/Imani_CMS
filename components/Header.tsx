@@ -22,7 +22,7 @@ export function Header({ user, unreadCount = 0, churchName, onNotificationClick,
   const displayName = user?.name || user?.user_metadata?.full_name || user?.email || 'User';
   const initials = displayName.split(/\s+/).filter(Boolean).slice(0,2).map(part => part[0]?.toUpperCase()).join('') || 'U';
   return (
-    <header className="imani-client-header fixed left-0 right-0 top-0 z-50 flex h-16 items-center justify-between border-b border-[#dfe9e5] bg-white/95 px-3 backdrop-blur sm:px-5 lg:left-64">
+    <header className="imani-client-header fixed left-0 right-0 top-0 z-50 flex h-16 items-center justify-between border-b border-[#dfe9e5] bg-white px-3 sm:px-5 lg:left-64">
       <div className="flex min-w-0 items-center gap-3">
         <button type="button" onClick={onMenuClick} aria-label="Open navigation" className="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden"><Menu size={20}/></button>
         <div className="min-w-0">

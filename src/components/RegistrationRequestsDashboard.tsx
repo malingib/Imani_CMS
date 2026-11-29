@@ -60,6 +60,8 @@ export function RegistrationRequestsDashboard({
   const [requests, setRequests] = useState<RegistrationRecord[]>([]);
   const [filteredRequests, setFilteredRequests] = useState<RegistrationRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<RegistrationStatus | 'all'>('all');
   const [selectedRequest, setSelectedRequest] = useState<RegistrationRecord | null>(null);
@@ -67,16 +69,18 @@ export function RegistrationRequestsDashboard({
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   // Load registration requests
-  const loadRequests = async () => {
+  const loadRequests = async (showLoading = true) => {
     try {
-      setLoading(true);
+      if (showLoading) setLoading(true);
       const data = await getRegistrationRequests();
       setRequests(data);
       setFilteredRequests(data);
+      setError(null);
     } catch (error) {
       console.error('Failed to load registration requests:', error);
+      setError(error instanceof Error ? error.message : 'Unable to load church onboarding requests.');
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   };
 
@@ -84,7 +88,7 @@ export function RegistrationRequestsDashboard({
     loadRequests();
     
     // Set up periodic refresh
-    const interval = setInterval(loadRequests, 30000); // Refresh every 30 seconds
+    const interval = setInterval(() => void loadRequests(false), 30000); // Refresh without replacing the current table
     return () => clearInterval(interval);
   }, []);
 
@@ -133,7 +137,8 @@ export function RegistrationRequestsDashboard({
       );
 
       // Refresh the list
-      await loadRequests();
+      setFeedback(`Request ${status} successfully.`);
+      await loadRequests(false);
       
       // Close dialog if it's open for this request
       if (selectedRequest?.id === requestId) {
@@ -142,6 +147,7 @@ export function RegistrationRequestsDashboard({
       }
     } catch (error) {
       console.error('Failed to update registration status:', error);
+      setError(error instanceof Error ? error.message : 'Unable to update this registration request.');
     }
   };
 
@@ -166,9 +172,11 @@ export function RegistrationRequestsDashboard({
       );
 
       // Refresh the list
-      await loadRequests();
+      setFeedback('Registration request deleted.');
+      await loadRequests(false);
     } catch (error) {
       console.error('Failed to delete registration request:', error);
+      setError(error instanceof Error ? error.message : 'Unable to delete this registration request.');
     }
   };
 
@@ -215,6 +223,17 @@ export function RegistrationRequestsDashboard({
           </BaseCardDescription>
         </BaseCardHeader>
         <BaseCardContent>
+          {error && (
+            <div role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+              {error}
+            </div>
+          )}
+          {feedback && (
+            <div role="status" aria-live="polite" className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+              <span>{feedback}</span>
+              <button type="button" onClick={() => setFeedback(null)} className="min-h-10 rounded-md px-3 font-semibold hover:bg-emerald-100">Dismiss</button>
+            </div>
+          )}
           {/* Filters */}
           <div className="flex flex-col sm:flex-row gap-4 mb-6">
             <div className="flex-1">

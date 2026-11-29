@@ -93,7 +93,7 @@ export interface EnhancedSubscriptionService {
   
   // Renewal management
   getNextBillingDate(churchId: string): Promise<string | null>;
-  getUpcomingRenewals(churchId?: string): Promise<Array<{
+  getUpcomingRenewals(): Promise<Array<{
     churchId: string;
     churchName: string;
     currentTier: SubscriptionTier;
@@ -553,10 +553,8 @@ export function createEnhancedSubscriptionService() {
       return nextDate.toISOString();
     },
     
-    async getUpcomingRenewals(churchId?: string) {
-      const now = Date.now();
-      const horizon = now + 30 * 24 * 60 * 60 * 1000;
-      let query = supabase
+    async getUpcomingRenewals() {
+      const { data: subscriptions } = await supabase
         .from('subscriptions')
         .select(`
           id,
@@ -568,14 +566,12 @@ export function createEnhancedSubscriptionService() {
         `)
         .eq('status', 'active')
         .order('end_date');
-      if (churchId) query = query.eq('church_id', churchId);
-      const { data: subscriptions, error } = await query;
-      if (error) throw new Error(error.message);
       
       return subscriptions
         ?.filter(sub => {
           const endDate = sub.end_date ? new Date(sub.end_date).getTime() : Number.NaN;
-          return Number.isFinite(endDate) && endDate >= now && endDate <= horizon;
+          const now = Date.now();
+          return Number.isFinite(endDate) && endDate >= now && endDate <= now + 30 * 24 * 60 * 60 * 1000;
         })
         .map(sub => {
           const church = Array.isArray(sub.churches) ? sub.churches[0] : sub.churches;

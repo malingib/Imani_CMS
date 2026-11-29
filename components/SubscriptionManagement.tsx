@@ -121,9 +121,6 @@ const SubscriptionManagement = () => {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showSuspendModal, setShowSuspendModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const upgradeDialogRef = useDialogAccessibility(showUpgradeModal, () => setShowUpgradeModal(false));
-  const suspendDialogRef = useDialogAccessibility(showSuspendModal, () => setShowSuspendModal(false));
-  const paymentMethodDialogRef = useDialogAccessibility(showPaymentModal, () => setShowPaymentModal(false));
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'active' | 'suspended' | 'expiring'>('all');
   
@@ -782,6 +779,7 @@ interface UpgradeModalProps {
 }
 
 function UpgradeSubscriptionModal({ subscription, onUpgrade, onCancel }: UpgradeModalProps) {
+  const upgradeDialogRef = useDialogAccessibility(true, onCancel);
   const [newTier, setNewTier] = useState<'basic' | 'pro' | 'enterprise'>(subscription.tier);
   const [notes, setNotes] = useState('');
   
@@ -881,6 +879,7 @@ interface SuspendModalProps {
 }
 
 function SuspendSubscriptionModal({ subscription, onSuspend, onCancel }: SuspendModalProps) {
+  const suspendDialogRef = useDialogAccessibility(true, onCancel);
   const [reason, setReason] = useState('');
   const [gracePeriodDays, setGracePeriodDays] = useState(7);
   
@@ -971,6 +970,7 @@ function PaymentMethodModal({
   onAdd: (method: Omit<PaymentMethod, 'id' | 'lastUsedAt'>) => Promise<void>;
   onCancel: () => void;
 }) {
+  const paymentMethodDialogRef = useDialogAccessibility(true, onCancel);
   const [type, setType] = useState<PaymentMethod['type']>('mpesa');
   const [provider, setProvider] = useState('');
   const [accountNumber, setAccountNumber] = useState('');

@@ -24,6 +24,8 @@ function createQuery(data: unknown[], table: string, calls: string[]) {
       return query;
     },
     range(start: number, end: number) {
+      rangeStart = start;
+      rangeEnd = end;
       calls.push(`${table}.range:${start}:${end}`);
       return query;
     },

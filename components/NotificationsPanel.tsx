@@ -31,7 +31,7 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
   const getIcon = (type: AppNotification['type']) => {
     switch (type) {
       case 'MPESA': return <Smartphone className="text-emerald-500" size={18} />;
-      case 'MEMBER': return <UserPlus className="text-indigo-500" size={18} />;
+      case 'MEMBER': return <UserPlus className="text-[#173b3a]" size={18} />;
       case 'EVENT': return <Calendar className="text-amber-500" size={18} />;
       default: return <Info className="text-blue-500" size={18} />;
     }
@@ -39,9 +39,9 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
 
   return (
     <div className="absolute right-0 top-12 w-80 lg:w-[400px] bg-white rounded-xl shadow-sm border border-slate-100 z-[100] animate-in slide-in-from-top-2 duration-200 overflow-hidden">
-      <div className="p-6 border-b border-slate-50 flex items-center justify-between bg-indigo-50/30">
+      <div className="p-6 border-b border-slate-50 flex items-center justify-between bg-[#e8f0ee]">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-indigo-100 text-indigo-600 rounded-xl">
+          <div className="p-2 bg-[#e8f0ee] text-[#173b3a] rounded-xl">
             <Bell size={18} />
           </div>
           <h3 className="font-black text-slate-800 tracking-tight">Notifications</h3>
@@ -50,7 +50,7 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
           {notifications.some(n => !n.read) && (
             <button 
               onClick={onMarkAllAsRead}
-              className="text-[10px] font-black uppercase tracking-widest text-indigo-600 hover:text-indigo-700 transition-colors"
+              className="text-[10px] font-black uppercase tracking-widest text-[#173b3a] hover:text-[#102d2d] transition-colors"
             >
               Mark all as read
             </button>
@@ -73,7 +73,7 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
           notifications.map((notification) => (
             <div 
               key={notification.id} 
-              className={`p-5 flex items-start gap-4 hover:bg-slate-50 transition-colors relative group ${!notification.read ? 'bg-indigo-50/10' : ''}`}
+              className={`p-5 flex items-start gap-4 hover:bg-slate-50 transition-colors relative group ${!notification.read ? 'bg-[#f5f8f7]' : ''}`}
               onClick={() => onMarkAsRead(notification.id)}
             >
               <div className={`mt-1 p-2.5 rounded-xl bg-white border border-slate-100 shadow-sm`}>
@@ -85,7 +85,7 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
                     {notification.title}
                   </h4>
                   {!notification.read && (
-                    <div className="w-2 h-2 bg-indigo-600 rounded-full flex-shrink-0 animate-pulse mt-1" />
+                    <div className="w-2 h-2 bg-[#173b3a] rounded-full flex-shrink-0 animate-pulse mt-1" />
                   )}
                 </div>
                 <p className="text-xs text-slate-500 font-medium leading-relaxed">

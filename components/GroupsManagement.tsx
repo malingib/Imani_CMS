@@ -320,7 +320,7 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
                 <span className="text-xs text-slate-600">{getMemberCount(messagingGroup.name)} recipients</span>
               </div>
             </div>
-            <p className="text-sm leading-6 text-slate-600">Compose and review the message in Outreach before sending. Nothing is sent from this screen.</p>
+            <p className="text-sm leading-6 text-slate-600">Open Outreach to compose the message and select this group as the recipient. The group selection is not carried over automatically, and nothing is sent from this screen.</p>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button type="button" onClick={() => setMessagingGroup(null)} className="min-h-11 rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
               <button type="button" onClick={() => { setMessagingGroup(null); onOpenCommunications?.(); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#173b3a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#24514e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173b3a]">

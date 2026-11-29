@@ -48,6 +48,7 @@ const AuditLogs = lazy(() => import('./AuditLogs'));
 const TeamsManagement = lazy(() => import('./TeamsManagement'));
 const SubscriptionManagement = lazy(() => import('./SubscriptionManagement'));
 const RegistrationRequestsPage = lazy(() => import('./RegistrationRequestsPage'));
+const PublicSelfRegistration = lazy(() => import('../src/components/PublicSelfRegistration'));
 
 // New components
 const RegistrationRequestsDashboard = lazy(() => import('../src/components/RegistrationRequestsDashboard'));
@@ -147,7 +148,7 @@ export function AppRoutesEnhanced() {
 
   // Public pages (marketing site, login, invite acceptance) paint immediately.
   // Only authenticated app routes wait for Supabase auth to resolve.
-  const publicPaths = ['/', '/landing', '/login', '/accept-invite'];
+  const publicPaths = ['/', '/landing', '/login', '/accept-invite', ROUTES.SELF_REGISTRATION.path];
   const isPublicPath = publicPaths.includes(location.pathname);
 
   if (loading === 'auth-loading' && !isPublicPath) {
@@ -165,6 +166,7 @@ export function AppRoutesEnhanced() {
             <Route path="/landing" element={<LandingPage onGetStarted={() => navigate('/login')} />} />
             <Route path="/login" element={<Login onLogin={() => navigate('/dashboard', { replace: true })} onNavigateLegal={() => {}} />} />
             <Route path="/accept-invite" element={<AcceptInvite />} />
+            <Route path={ROUTES.SELF_REGISTRATION.path} element={<PublicSelfRegistration />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </ErrorBoundary>

@@ -288,20 +288,39 @@ export function createEnhancedSubscriptionService() {
           },
         });
       
-      // Create payment failure record if needed
-      await supabase
-        .from('payment_failures')
-        .insert({
-          church_id: churchId,
-          subscription_id: subscription.id,
-          amount: 0, // Will be calculated based on billing
-          failure_reason: 'Subscription suspended',
-          failure_details: { reason, grace_period_ends: gracePeriodEnds.toISOString() },
-          next_retry_at: gracePeriodEnds,
-        });
     },
     
     async resumeSubscription(churchId: string) {
+      const { data: church, error: churchLookupError } = await supabase
+        .from('churches')
+        .select('suspension_reason, suspended_at')
+        .eq('id', churchId)
+        .maybeSingle();
+
+      if (churchLookupError) throw new Error(churchLookupError.message);
+      if (!church) throw new Error('Church account not found');
+
+      if (church.suspension_reason === 'payment_failure') {
+        const { data: paidInvoice, error: invoiceError } = await supabase
+          .from('invoices')
+          .select('id, status, paid_at')
+          .eq('church_id', churchId)
+          .eq('status', 'paid')
+          .not('paid_at', 'is', null)
+          .order('paid_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (invoiceError) throw new Error(invoiceError.message);
+        const paidAfterSuspension = Boolean(
+          paidInvoice?.paid_at &&
+          (!church.suspended_at || new Date(paidInvoice.paid_at).getTime() >= new Date(church.suspended_at).getTime())
+        );
+        if (!paidAfterSuspension) {
+          throw new Error('A verified paid invoice is required before reactivating a subscription suspended for payment failure.');
+        }
+      }
+
       const { data: subscription } = await supabase
         .from('subscriptions')
         .select('*')

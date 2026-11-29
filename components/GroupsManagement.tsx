@@ -148,8 +148,6 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {filteredGroups.map(group => {
           const groupMemberCount = readOnly ? (group.memberCount || 0) : getMemberCount(group.name);
-          const target = Math.max(group.memberCount || 10, 10);
-          const progress = Math.min((groupMemberCount / target) * 100, 100);
 
           return (
             <div key={group.id} className="bg-white rounded-xl border border-slate-100 shadow-sm hover:shadow-sm transition-all duration-300 flex flex-col group">
@@ -185,12 +183,6 @@ const GroupsManagement: React.FC<GroupsManagementProps> = ({ members, groups: pr
                    <div className="flex justify-between items-end">
                       <p className="text-[10px] font-black uppercase text-slate-400">Members</p>
                       <p className="text-xs font-black text-slate-800">{groupMemberCount}</p>
-                   </div>
-                   <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                      <div 
-                        className="h-full bg-brand-primary rounded-full transition-all duration-1000" 
-                        style={{ width: `${progress}%` }} 
-                      />
                    </div>
                 </div>
               </div>

@@ -440,8 +440,9 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Event Title</label>
-                      <input 
+                      <label htmlFor="new-event-title" className="text-[10px] font-black uppercase text-slate-400 ml-2">Event Title</label>
+                      <input
+                        id="new-event-title"
                         required
                         className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none"
                         placeholder="e.g. Sunday Morning Worship"
@@ -451,10 +452,11 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Location / Venue</label>
+                      <label htmlFor="new-event-location" className="text-[10px] font-black uppercase text-slate-400 ml-2">Location / Venue</label>
                       <div className="relative">
                         <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18}/>
-                        <input 
+                        <input
+                          id="new-event-location"
                           required
                           className="w-full pl-12 pr-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none"
                           placeholder="e.g. Main Sanctuary"
@@ -466,20 +468,20 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Date</label>
-                        <input type="date" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold" value={newEvent.date} onChange={e => setNewEvent({...newEvent, date: e.target.value})} />
+                        <label htmlFor="new-event-date" className="text-[10px] font-black uppercase text-slate-400 ml-2">Date</label>
+                        <input id="new-event-date" type="date" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold" value={newEvent.date} onChange={e => setNewEvent({...newEvent, date: e.target.value})} />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Time</label>
-                        <input type="time" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold" value={newEvent.time} onChange={e => setNewEvent({...newEvent, time: e.target.value})} />
+                        <label htmlFor="new-event-time" className="text-[10px] font-black uppercase text-slate-400 ml-2">Time</label>
+                        <input id="new-event-time" type="time" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold" value={newEvent.time} onChange={e => setNewEvent({...newEvent, time: e.target.value})} />
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-6">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Recurrence Pattern</label>
-                      <select 
+                      <label htmlFor="new-event-recurrence" className="text-[10px] font-black uppercase text-slate-400 ml-2">Recurrence Pattern</label>
+                      <select id="new-event-recurrence" 
                         className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold focus:ring-2 focus:ring-brand-primary"
                         value={newEvent.recurrence}
                         onChange={e => setNewEvent({...newEvent, recurrence: e.target.value as any})}
@@ -498,7 +500,8 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                       <div className="space-y-2">
                         <div className="relative">
                           <User className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" size={16}/>
-                          <input 
+                          <input
+                            aria-label="Event coordinator"
                             className="w-full pl-10 pr-4 py-3 bg-white border border-slate-100 rounded-xl font-bold text-xs"
                             placeholder="Event Coordinator"
                             value={newEvent.coordinator}
@@ -510,7 +513,8 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                       <div className="space-y-2">
                         <div className="relative">
                           <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" size={16}/>
-                          <input 
+                          <input
+                            aria-label="Event contact person"
                             className="w-full pl-10 pr-4 py-3 bg-white border border-slate-100 rounded-xl font-bold text-xs"
                             placeholder="Contact Person (Ph/Email)"
                             value={newEvent.contactPerson}
@@ -520,8 +524,9 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase text-slate-400 ml-1">RSVP Deadline (Optional)</label>
-                        <input 
+                        <label htmlFor="new-event-rsvp" className="text-[9px] font-black uppercase text-slate-400 ml-1">RSVP Deadline (Optional)</label>
+                        <input
+                          id="new-event-rsvp"
                           type="date"
                           className="w-full p-3 bg-white border border-slate-100 rounded-xl font-bold text-xs"
                           value={newEvent.rsvpDeadline}
@@ -531,8 +536,8 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Short Description</label>
-                      <textarea 
+                      <label htmlFor="new-event-description" className="text-[10px] font-black uppercase text-slate-400 ml-2">Short Description</label>
+                      <textarea id="new-event-description" 
                         rows={3}
                         className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none resize-none"
                         placeholder="Purpose of the event..."
@@ -575,7 +580,8 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                <SearchIcon className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-brand-indigo transition-colors" size={22}/>
                <input 
                 type="text" 
-                placeholder="Search congregant by name or fellowship..." 
+                aria-label="Search congregants for attendance"
+                 placeholder="Search congregant by name or fellowship..." 
                 className="w-full pl-14 pr-8 py-5 bg-slate-50 border-2 border-slate-100 rounded-[1.8rem] font-bold text-slate-700 focus:ring-4 focus:ring-brand-primary/10 focus:border-brand-primary outline-none transition-all shadow-inner"
                 value={attendanceSearch}
                 onChange={e => setAttendanceSearch(e.target.value)}
@@ -653,24 +659,24 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   <div className="space-y-6">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Event Title</label>
-                      <input required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none"
+                      <label htmlFor="edit-event-title-field" className="text-[10px] font-black uppercase text-slate-400 ml-2">Event Title</label>
+                      <input id="edit-event-title-field" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none"
                         value={newEvent.title} onChange={e => setNewEvent({...newEvent, title: e.target.value})} />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Location</label>
-                      <input required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none"
+                      <label htmlFor="edit-event-location" className="text-[10px] font-black uppercase text-slate-400 ml-2">Location</label>
+                      <input id="edit-event-location" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-brand-primary outline-none"
                         value={newEvent.location} onChange={e => setNewEvent({...newEvent, location: e.target.value})} />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Date</label>
-                        <input type="date" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold"
+                        <label htmlFor="edit-event-date" className="text-[10px] font-black uppercase text-slate-400 ml-2">Date</label>
+                        <input id="edit-event-date" type="date" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold"
                           value={newEvent.date} onChange={e => setNewEvent({...newEvent, date: e.target.value})} />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Time</label>
-                        <input type="time" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold"
+                        <label htmlFor="edit-event-time" className="text-[10px] font-black uppercase text-slate-400 ml-2">Time</label>
+                        <input id="edit-event-time" type="time" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold"
                           value={newEvent.time} onChange={e => setNewEvent({...newEvent, time: e.target.value})} />
                       </div>
                     </div>

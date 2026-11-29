@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import { useApp } from '../src/lib/AppProvider';
+import { UserRole } from '../types';
 import { RegistrationRequestsDashboard } from './RegistrationRequestsDashboard';
 
 const LoadingSpinner = () => (
@@ -22,12 +23,20 @@ export function RegistrationRequestsPage() {
     );
   }
 
+  if (currentUser.role !== UserRole.SUPER_ADMIN) {
+    return (
+      <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-900" role="alert">
+        Platform owner access is required to review church onboarding requests.
+      </div>
+    );
+  }
+
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900">Registration Requests</h1>
         <p className="text-gray-600 mt-2">
-          Manage and review user registration requests for your church
+          Review church onboarding requests submitted to Imani CMS
         </p>
       </div>
       

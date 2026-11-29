@@ -15,16 +15,16 @@ import ErrorBoundary from './shared/ErrorBoundary';
 
 const ADMIN_VIEWS: AppView[] = [
   'DASHBOARD', 'MEMBERS', 'FINANCE', 'GROUPS', 'EVENTS', 'COMMUNICATION',
-  'REPORTS', 'ANALYTICS', 'AUDIT_LOGS', 'BILLING', 'SETTINGS', 'REGISTRATION_REQUESTS',
+  'REPORTS', 'ANALYTICS', 'AUDIT_LOGS', 'BILLING', 'SETTINGS', 'REGISTRATION_REQUESTS', 'TEAMS', 'SUBSCRIPTIONS',
 ];
 const ROLE_VIEWS: Record<UserRole, AppView[]> = {
   SUPER_ADMIN: [...ADMIN_VIEWS, 'PLATFORM_DASHBOARD', 'TENANTS'],
   ADMIN: ADMIN_VIEWS,
-  PASTOR: ['DASHBOARD', 'MEMBERS', 'EVENTS', 'COMMUNICATION', 'GROUPS', 'REPORTS', 'ANALYTICS', 'SETTINGS'],
+  PASTOR: ['DASHBOARD', 'MEMBERS', 'EVENTS', 'COMMUNICATION', 'GROUPS', 'TEAMS', 'REPORTS', 'ANALYTICS', 'SETTINGS'],
   TREASURER: ['DASHBOARD', 'FINANCE', 'REPORTS', 'SETTINGS'],
   SECRETARY: ['DASHBOARD', 'MEMBERS', 'EVENTS', 'COMMUNICATION', 'SETTINGS'],
-  STAFF: ['DASHBOARD', 'MEMBERS', 'EVENTS', 'COMMUNICATION'],
-  MEMBER: ['DASHBOARD', 'SELF_REGISTRATION'],
+  STAFF: ['DASHBOARD', 'EVENTS', 'GROUPS'],
+  MEMBER: [],
 };
 
 const Login = lazy(() => import('./Login'));
@@ -114,7 +114,7 @@ export function AppRoutesEnhanced() {
 
   // Keep direct URL navigation subject to the same role permissions as the sidebar.
   useEffect(() => {
-    if (currentUser && !ROLE_VIEWS[currentUser.role]?.includes(currentView)) {
+    if (currentUser && currentUser.role !== UserRole.MEMBER && !ROLE_VIEWS[currentUser.role]?.includes(currentView)) {
       navigate(ROUTES.DASHBOARD.path, { replace: true });
     }
   }, [currentUser, currentView, navigate]);
@@ -154,6 +154,19 @@ export function AppRoutesEnhanced() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </ErrorBoundary>
+      </div>
+    );
+  }
+
+  // MEMBER accounts have no administrative workspace. Do not mount any church modules for them.
+  if (currentUser.role === UserRole.MEMBER) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+          <h1 className="text-lg font-semibold text-slate-900">Administrative access required</h1>
+          <p className="mt-2 text-sm text-slate-600">This account does not have access to the Imani administrative workspace. Contact your church administrator if you need staff access.</p>
+          <button type="button" onClick={handleLogout} className="mt-5 min-h-11 rounded-md bg-[#173b3a] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#24514e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173b3a]">Sign out</button>
+        </div>
       </div>
     );
   }
@@ -228,6 +241,8 @@ export function AppRoutesEnhanced() {
       billing: ROUTES.BILLING.path,
       'audit-logs': ROUTES.AUDIT_LOGS.path,
       'registration-requests': ROUTES.REGISTRATION_REQUESTS.path,
+      teams: ROUTES.TEAMS.path,
+      subscriptions: ROUTES.SUBSCRIPTIONS.path,
       churches: ROUTES.TENANTS.path,
       platform: ROUTES.PLATFORM_DASHBOARD.path,
 

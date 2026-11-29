@@ -45,6 +45,7 @@ import {
   RegistrationStatus,
 } from '../src/lib/self-registration-service';
 import { logUserAction } from '../src/lib/audit-service';
+import { supabase } from '../src/lib/supabase';
 
 interface RegistrationRequestsDashboardProps {
   userId: string;
@@ -65,16 +66,29 @@ export function RegistrationRequestsDashboard({
   const [selectedRequest, setSelectedRequest] = useState<RegistrationRecord | null>(null);
   const [adminNotes, setAdminNotes] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [actorEmail, setActorEmail] = useState(userEmail);
+
+  useEffect(() => {
+    if (userEmail) return;
+    let active = true;
+    void supabase.auth.getUser().then(({ data }) => {
+      if (active) setActorEmail(data.user?.email || '');
+    });
+    return () => { active = false; };
+  }, [userEmail]);
 
   // Load registration requests
   const loadRequests = async () => {
     try {
       setLoading(true);
+      setErrorMessage(null);
       const data = await getRegistrationRequests();
       setRequests(data);
       setFilteredRequests(data);
     } catch (error) {
-      console.error('Failed to load registration requests:', error);
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to load church onboarding requests.');
     } finally {
       setLoading(false);
     }
@@ -115,13 +129,15 @@ export function RegistrationRequestsDashboard({
   // Handle status change
   const handleStatusChange = async (requestId: string, status: RegistrationStatus, notes?: string) => {
     try {
+      setErrorMessage(null);
+      setSuccessMessage(null);
       await updateRegistrationStatus(requestId, status, notes, userId);
       
       // Log the action
       await logUserAction(
         userId,
         userName,
-        userEmail,
+        actorEmail,
         'registration_request_update',
         'registration',
         'registration_request',
@@ -134,6 +150,7 @@ export function RegistrationRequestsDashboard({
 
       // Refresh the list
       await loadRequests();
+      setSuccessMessage(`Church onboarding request ${status} successfully.`);
       
       // Close dialog if it's open for this request
       if (selectedRequest?.id === requestId) {
@@ -141,7 +158,7 @@ export function RegistrationRequestsDashboard({
         setSelectedRequest(null);
       }
     } catch (error) {
-      console.error('Failed to update registration status:', error);
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to update the onboarding request.');
     }
   };
 
@@ -152,13 +169,15 @@ export function RegistrationRequestsDashboard({
     }
 
     try {
+      setErrorMessage(null);
+      setSuccessMessage(null);
       await deleteRegistrationRequest(requestId);
       
       // Log the action
       await logUserAction(
         userId,
         userName,
-        userEmail,
+        actorEmail,
         'registration_request_delete',
         'registration',
         'registration_request',
@@ -167,8 +186,9 @@ export function RegistrationRequestsDashboard({
 
       // Refresh the list
       await loadRequests();
+      setSuccessMessage('Church onboarding request deleted.');
     } catch (error) {
-      console.error('Failed to delete registration request:', error);
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to delete the onboarding request.');
     }
   };
 
@@ -207,11 +227,13 @@ export function RegistrationRequestsDashboard({
 
   return (
     <div className="space-y-6">
+      {errorMessage && <div role="alert" aria-live="assertive" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{errorMessage}</div>}
+      {successMessage && <div role="status" aria-live="polite" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{successMessage}</div>}
       <BaseCard>
         <BaseCardHeader>
-          <BaseCardTitle>Registration Requests</BaseCardTitle>
+          <BaseCardTitle>Church onboarding requests</BaseCardTitle>
           <BaseCardDescription>
-            Manage pending registration requests from users
+            Review requests from church administrators seeking an Imani CMS workspace.
           </BaseCardDescription>
         </BaseCardHeader>
         <BaseCardContent>
@@ -287,7 +309,7 @@ export function RegistrationRequestsDashboard({
                   {filteredRequests.length === 0 ? (
                     <BaseTableRow>
                       <BaseTableCell colSpan={7} className="text-center py-8 text-gray-500">
-                        No registration requests found
+                        No church onboarding requests found
                       </BaseTableCell>
                     </BaseTableRow>
                   ) : (

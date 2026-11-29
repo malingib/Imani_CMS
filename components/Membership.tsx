@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Search, Plus, RefreshCw, Users, UserCheck, UserX, X } from 'lucide-react';
-import { z } from 'zod';
 import { ErrorBoundary } from '../src/lib/shared/ErrorBoundary';
 import { BaseButton } from '../src/lib/shared/BaseButton';
 import { FormInput, useForm } from '../src/lib/shared/FormInput';
@@ -41,6 +40,8 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
   const [directoryError, setDirectoryError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 25;
   const [showForm, setShowForm] = useState(false);
 
   const memberRequestId = useRef(0);
@@ -92,6 +93,17 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
       return matchesQuery && (statusFilter === 'All' || String(member.status || '') === statusFilter);
     });
   }, [memberRows, searchTerm, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredMembers.length / pageSize));
+  const paginatedMembers = useMemo(
+    () => filteredMembers.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [filteredMembers, currentPage, pageSize]
+  );
+
+  useEffect(() => { setCurrentPage(1); }, [searchTerm, statusFilter, churchId]);
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
 
   const memberCounts = useMemo(() => ({
     total: memberRows.length,
@@ -200,7 +212,7 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
           <div className="flex flex-col gap-3 border-b border-[#dfe9e5] p-4 sm:flex-row sm:items-center sm:justify-between">
             <div><h3 className="font-semibold text-[#173b3a]">Member directory</h3><p className="mt-1 text-xs text-[#58726d]">{filteredMembers.length} matching records</p></div>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <label className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#78908a]"/><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search name, phone or email" className="w-full rounded-lg border border-[#dfe9e5] py-2.5 pl-9 pr-3 text-sm sm:w-64"/></label>
+              <label className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#78908a]"/><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} aria-label="Search member directory" placeholder="Search name, phone or email" className="w-full rounded-lg border border-[#dfe9e5] py-2.5 pl-9 pr-3 text-sm sm:w-64"/></label>
               <select aria-label="Filter by member status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="rounded-lg border border-[#dfe9e5] bg-white px-3 py-2.5 text-sm"><option>All</option><option>Active</option><option>Inactive</option><option>Visitor</option><option>Youth</option><option>Deceased</option><option>Archived</option></select>
               <button type="button" onClick={() => void loadMembers()} disabled={directoryLoading} aria-label="Refresh member directory" className="rounded-lg border border-[#dfe9e5] px-3 py-2 text-[#173b3a] disabled:opacity-50"><RefreshCw size={16} className={directoryLoading ? 'animate-spin' : ''}/></button>
             </div>
@@ -208,8 +220,8 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
           {directoryError && <p role="alert" className="m-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{directoryError}</p>}
           {directoryLoading ? <div className="space-y-3 p-6" aria-busy="true">{[1,2,3,4].map((n) => <div key={n} className="h-9 animate-pulse rounded bg-[#f1f5f3]"/>)}</div> : filteredMembers.length ? (
             <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="bg-[#f7faf9] text-xs uppercase tracking-wide text-[#58726d]"><tr><th className="px-5 py-3">Member</th><th className="px-5 py-3">Contact</th><th className="px-5 py-3">Location</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Joined</th></tr></thead>
-              <tbody className="divide-y divide-[#edf2ef]">{filteredMembers.map((member) => <tr key={member.id} className="hover:bg-[#fbfdfc]">
+              <thead className="bg-[#f7faf9] text-xs uppercase tracking-wide text-[#58726d]"><tr><th scope="col" className="px-5 py-3">Member</th><th scope="col" className="px-5 py-3">Contact</th><th scope="col" className="px-5 py-3">Location</th><th scope="col" className="px-5 py-3">Status</th><th scope="col" className="px-5 py-3">Joined</th></tr></thead>
+              <tbody className="divide-y divide-[#edf2ef]"> {paginatedMembers.map((member) => <tr key={member.id} className="hover:bg-[#fbfdfc]">
                 <td className="px-5 py-3"><p className="font-medium text-[#173b3a]">{[member.first_name,member.last_name].filter(Boolean).join(' ') || 'Unnamed member'}</p><p className="mt-0.5 text-xs text-[#78908a]">{member.membership_type || 'Membership type not set'}</p></td>
                 <td className="px-5 py-3"><p>{member.phone || '—'}</p><p className="mt-0.5 text-xs text-[#78908a]">{member.email || '—'}</p></td>
                 <td className="px-5 py-3 text-[#58726d]">{member.location || '—'}</td>
@@ -218,6 +230,19 @@ export function Membership({ churchId }: { churchId?: string } = {}) {
               </tr>)}</tbody>
             </table></div>
           ) : <div className="px-6 py-12 text-center"><Users size={28} className="mx-auto text-[#9aada7]"/><p className="mt-3 text-sm font-semibold text-[#173b3a]">{memberRows.length ? 'No matching members' : 'No members registered yet'}</p><p className="mt-1 text-sm text-[#58726d]">Try a different search or add your first member.</p></div>}
+          {filteredMembers.length > 0 && (
+            <div className="flex flex-col gap-3 border-t border-[#dfe9e5] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-[#58726d]" role="status">
+                Showing {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, filteredMembers.length)} of {filteredMembers.length} members
+              </p>
+              <div className="flex items-center gap-2">
+                <button type="button" aria-label="Previous member page" disabled={currentPage <= 1} onClick={() => setCurrentPage(page => Math.max(1, page - 1))} className="min-h-10 rounded-lg border border-[#dfe9e5] px-3 text-sm font-medium text-[#173b3a] disabled:cursor-not-allowed disabled:opacity-40">Previous</button>
+                <span className="min-w-20 text-center text-sm tabular-nums text-[#58726d]">Page {currentPage} of {totalPages}</span>
+                <button type="button" aria-label="Next member page" disabled={currentPage >= totalPages} onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))} className="min-h-10 rounded-lg border border-[#dfe9e5] px-3 text-sm font-medium text-[#173b3a] disabled:cursor-not-allowed disabled:opacity-40">Next</button>
+              </div>
+            </div>
+          )}
+        }
         </section>
         <h1 className="sr-only">Add New Member</h1>
         

@@ -208,6 +208,12 @@ export function AppRoutesEnhanced() {
     );
   }
 
+  // Block restricted legacy routes before their page components can mount or fetch data.
+  const restrictedRoles = directRouteRoles[location.pathname];
+  if (restrictedRoles && !restrictedRoles.includes(currentUser.role)) {
+    return <Navigate to={ROUTES.DASHBOARD.path} replace />;
+  }
+
   // Main application with enhanced navigation
   const canAccess = (view: AppView, role: UserRole, context: any) => {
     return ROLE_VIEWS[role]?.includes(view) || false;

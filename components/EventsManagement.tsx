@@ -301,7 +301,7 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                   </div>
                   <h3 id="event-detail-title" className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight">{viewingEvent.title}</h3>
                 </div>
-                <button onClick={() => setViewingEvent(null)} className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all border border-white/10">
+                <button type="button" aria-label="Close event details" onClick={() => setViewingEvent(null)} className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all border border-white/10">
                   <X size={24} />
                 </button>
               </div>
@@ -409,7 +409,7 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                   </div>
                   <h3 id="add-event-title" className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Schedule New Event</h3>
                 </div>
-                <button type="button" onClick={() => setShowAddModal(false)} className="p-2 text-slate-400 hover:bg-slate-100 rounded-full transition-colors"><X size={24}/></button>
+                <button type="button" aria-label="Close event form" onClick={() => setShowAddModal(false)} className="p-2 text-slate-400 hover:bg-slate-100 rounded-full transition-colors"><X size={24}/></button>
               </div>
 
               <div className="flex-1 overflow-y-auto p-5 lg:p-6 space-y-8 no-scrollbar">
@@ -568,7 +568,7 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                    <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px] mt-1">{activeEventForRollCall.title} • {activeEventForRollCall.date}</p>
                  </div>
                </div>
-               <button onClick={() => setShowAttendanceModal(null)} className="p-3 hover:bg-slate-50 rounded-2xl transition-all text-slate-400 border border-slate-100"><X size={24}/></button>
+               <button type="button" aria-label="Close attendance roll call" onClick={() => setShowAttendanceModal(null)} className="p-3 hover:bg-slate-50 rounded-2xl transition-all text-slate-400 border border-slate-100"><X size={24}/></button>
             </div>
 
             <div className="relative group">
@@ -647,7 +647,7 @@ const EventsManagement: React.FC<EventsManagementProps> = ({ events, members, cu
                   <div className="p-3 bg-brand-indigo text-white rounded-2xl shadow-sm"><Edit2 size={24}/></div>
                   <h3 id="edit-event-title" className="text-2xl font-semibold text-slate-800 uppercase tracking-tight">Edit Event</h3>
                 </div>
-                <button type="button" onClick={() => setEditingEvent(null)} className="p-2 text-slate-400 hover:bg-slate-100 rounded-full transition-colors"><X size={24}/></button>
+                <button type="button" aria-label="Close edit event form" onClick={() => setEditingEvent(null)} className="p-2 text-slate-400 hover:bg-slate-100 rounded-full transition-colors"><X size={24}/></button>
               </div>
               <div className="flex-1 overflow-y-auto p-5 lg:p-6 space-y-8 no-scrollbar">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

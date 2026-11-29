@@ -318,16 +318,16 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
       {/* Tenant Detail Side Panel */}
       {selectedChurch && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex justify-end">
-           <div className="bg-white w-full max-w-2xl h-full shadow-sm animate-in slide-in-from-right duration-300 flex flex-col border-l border-white/20">
+           <div role="dialog" aria-modal="true" aria-labelledby="tenant-profile-title" className="bg-white w-full max-w-2xl h-full shadow-sm animate-in slide-in-from-right duration-300 flex flex-col border-l border-white/20">
               <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                  <div className="flex items-center gap-4">
                     <div className="p-3 bg-brand-primary text-white rounded-xl shadow-sm"><Building2 size={24}/></div>
                     <div>
-                       <h3 className="text-2xl font-black text-slate-800 uppercase tracking-tight">{selectedChurch.name}</h3>
+                       <h3 id="tenant-profile-title" className="text-2xl font-black text-slate-800 uppercase tracking-tight">{selectedChurch.name}</h3>
                        <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-1">Tenant Profile</p>
                     </div>
                  </div>
-                 <button onClick={() => setSelectedChurch(null)} className="p-3 bg-white border border-slate-200 text-slate-400 rounded-xl hover:text-rose-500 transition-all shadow-sm"><X size={20}/></button>
+                 <button type="button" aria-label="Close tenant profile" onClick={() => setSelectedChurch(null)} className="p-3 bg-white border border-slate-200 text-slate-400 rounded-xl hover:text-rose-500 transition-all shadow-sm"><X size={20}/></button>
               </div>
 
               <div className="flex-1 overflow-y-auto p-6 space-y-12 no-scrollbar">
@@ -423,12 +423,12 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
       {/* Suspension Confirmation Dialog */}
       {suspensionConfirm && (
         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[700] flex items-center justify-center p-4">
-           <div className="bg-white rounded-xl w-full max-w-md shadow-sm p-6 space-y-10 animate-in zoom-in-95 duration-200 text-center border border-white/20">
+           <div role="alertdialog" aria-modal="true" aria-labelledby="suspend-tenant-title" className="bg-white rounded-xl w-full max-w-md shadow-sm p-6 space-y-10 animate-in zoom-in-95 duration-200 text-center border border-white/20">
               <div className="w-24 h-24 bg-rose-50 rounded-xl flex items-center justify-center mx-auto text-rose-500 shadow-inner">
                  <ShieldX size={48}/>
               </div>
               <div className="space-y-4">
-                 <h3 className="text-3xl font-black text-slate-800 uppercase tracking-tight leading-tight">Suspend Tenant</h3>
+                 <h3 id="suspend-tenant-title" className="text-3xl font-black text-slate-800 uppercase tracking-tight leading-tight">Suspend Tenant</h3>
                  <p className="text-slate-500 font-medium text-base leading-relaxed">
                    You are about to suspend <span className="text-slate-900 font-black">{suspensionConfirm.name}</span>. Their sub-domain will redirect to the platform portal.
                  </p>
@@ -451,7 +451,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
       {/* Add Parish Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
-           <div className="bg-white rounded-xl w-full max-w-2xl shadow-sm overflow-hidden animate-in zoom-in-95 duration-200 border border-white/20">
+           <div role="dialog" aria-modal="true" aria-labelledby="provision-parish-title" className="bg-white rounded-xl w-full max-w-2xl shadow-sm overflow-hidden animate-in zoom-in-95 duration-200 border border-white/20">
               <div className="p-6 lg:p-14 space-y-10">
                  <div className="flex justify-between items-start">
                     <div className="flex items-center gap-5">
@@ -459,11 +459,11 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                           <Plus size={32}/>
                        </div>
                        <div>
-                          <h3 className="text-3xl font-black text-slate-800 uppercase tracking-tight">Provision Parish</h3>
+                          <h3 id="provision-parish-title" className="text-3xl font-black text-slate-800 uppercase tracking-tight">Provision Parish</h3>
                           <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest mt-1">Tenant Sub-Domain Deployment</p>
                        </div>
                     </div>
-                    <button onClick={() => setShowAddModal(false)} className="p-3 bg-slate-50 text-slate-400 hover:text-rose-500 rounded-3xl transition-all"><X size={24}/></button>
+                    <button type="button" aria-label="Close parish form" onClick={() => setShowAddModal(false)} className="p-3 bg-slate-50 text-slate-400 hover:text-rose-500 rounded-3xl transition-all"><X size={24}/></button>
                  </div>
 
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

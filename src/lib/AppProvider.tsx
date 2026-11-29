@@ -270,25 +270,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     handleAddMember: async (m) => {
       const saved = await persistence.createMember(m, requireChurchId());
-      setState(prev => ({ ...prev, members: [saved, ...prev.members] }));
+      setState(prev => ({ ...prev, members: [saved, ...prev.members], allMembers: [saved, ...prev.allMembers] }));
       addToast('Member added');
       createAudit('Added member', 'MEMBERS');
     },
     handleAddMembersBulk: async (items) => {
       const saved = await persistence.createMembers(items, requireChurchId());
-      setState(prev => ({ ...prev, members: [...saved, ...prev.members] }));
+      setState(prev => ({ ...prev, members: [...saved, ...prev.members], allMembers: [...saved, ...prev.allMembers] }));
       addToast(`Imported ${saved.length} members`);
       createAudit(`Bulk imported ${saved.length} members`, 'MEMBERS');
     },
     handleUpdateMember: async (m) => {
       const saved = await persistence.updateMember(m, requireChurchId());
-      setState(prev => ({ ...prev, members: prev.members.map(x => x.id === saved.id ? saved : x) }));
+      setState(prev => ({ ...prev, members: prev.members.map(x => x.id === saved.id ? saved : x), allMembers: prev.allMembers.map(x => x.id === saved.id ? saved : x) }));
       addToast('Member updated');
       createAudit(`Updated member ${m.firstName} ${m.lastName}`, 'MEMBERS');
     },
     handleDeleteMember: async (id) => {
       await persistence.deleteMember(id, requireChurchId());
-      setState(prev => ({ ...prev, members: prev.members.filter(m => m.id !== id) }));
+      setState(prev => ({ ...prev, members: prev.members.filter(m => m.id !== id), allMembers: prev.allMembers.filter(m => m.id !== id) }));
       addToast('Member removed');
       createAudit('Deleted member', 'MEMBERS');
     },

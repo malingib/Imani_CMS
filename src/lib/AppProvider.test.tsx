@@ -241,10 +241,11 @@ describe("AppProvider", () => {
     });
 
     function AddMemberTest() {
-      const { handleAddMember, members, toasts } = useApp();
+      const { handleAddMember, members, allMembers, toasts } = useApp();
       return (
         <div>
           <span data-testid="members">{members.length}</span>
+          <span data-testid="all-members">{allMembers.length}</span>
           <span data-testid="toasts">{toasts.length}</span>
           <button onClick={() => handleAddMember({
             id: "", firstName: "Jane", lastName: "Doe", phone: "+254700000000",
@@ -267,6 +268,7 @@ describe("AppProvider", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("members").textContent).toBe("1");
+      expect(screen.getByTestId("all-members").textContent).toBe("1");
     });
     expect(mockPersistence.createMember).toHaveBeenCalledOnce();
   });

@@ -71,44 +71,40 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
           </div>
         ) : (
           notifications.map((notification) => (
-            <div 
-              key={notification.id} 
-              className={`p-5 flex items-start gap-4 hover:bg-slate-50 transition-colors relative group ${!notification.read ? 'bg-[#f5f8f7]' : ''}`}
-              onClick={() => onMarkAsRead(notification.id)}
+            <div
+              key={notification.id}
+              className={`p-4 flex items-start gap-3 transition-colors relative group ${!notification.read ? 'bg-[#f5f8f7]' : ''}`}
             >
-              <div className={`mt-1 p-2.5 rounded-xl bg-white border border-slate-100 shadow-sm`}>
-                {getIcon(notification.type)}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex justify-between items-start mb-1">
-                  <h4 className={`text-sm font-black text-slate-800 leading-tight ${!notification.read ? 'pr-3' : ''}`}>
-                    {notification.title}
-                  </h4>
-                  {!notification.read && (
-                    <div className="w-2 h-2 bg-[#173b3a] rounded-full flex-shrink-0 animate-pulse mt-1" />
-                  )}
-                </div>
-                <p className="text-xs text-slate-500 font-medium leading-relaxed">
-                  {notification.message}
-                </p>
-                <div className="flex items-center gap-3 mt-2">
-                  <span className="text-[10px] font-black uppercase text-slate-300 flex items-center gap-1 tracking-tighter">
+              <button
+                type="button"
+                onClick={() => onMarkAsRead(notification.id)}
+                aria-label={`Mark notification as read: ${notification.title}`}
+                className="flex min-w-0 flex-1 items-start gap-3 rounded-md text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173b3a]"
+              >
+                <span className="mt-1 rounded-lg border border-slate-100 bg-white p-2.5">
+                  {getIcon(notification.type)}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="mb-1 flex items-start justify-between gap-2">
+                    <span className="text-sm font-semibold leading-tight text-slate-800">{notification.title}</span>
+                    {!notification.read && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#173b3a]" aria-label="Unread" />}
+                  </span>
+                  <span className="block text-xs font-medium leading-relaxed text-slate-500">{notification.message}</span>
+                  <span className="mt-2 flex items-center gap-1 text-[10px] font-medium text-slate-400">
                     <Clock size={10} /> {notification.time}
                   </span>
-                </div>
-              </div>
-              <button 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete(notification.id);
-                }}
-                className="opacity-0 group-hover:opacity-100 p-2 text-slate-300 hover:text-rose-500 transition-all rounded-lg"
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label={`Delete notification: ${notification.title}`}
+                onClick={() => onDelete(notification.id)}
+                className="shrink-0 rounded-md p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
               >
                 <Trash2 size={14} />
               </button>
             </div>
-          ))
-        )}
+          ))        )}
       </div>
 
 

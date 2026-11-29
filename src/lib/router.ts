@@ -33,6 +33,8 @@ export const ROUTES: Record<AppView, Route> = {
   PLATFORM_SETTINGS: { view: 'PLATFORM_SETTINGS', path: '/platform-settings', label: 'Platform Settings' },
   SELF_REGISTRATION: { view: 'SELF_REGISTRATION', path: '/register', label: 'Register' },
   REGISTRATION_REQUESTS: { view: 'REGISTRATION_REQUESTS', path: '/admin/registration-requests', label: 'Registration Requests' },
+  TEAMS: { view: 'TEAMS', path: '/teams', label: 'Teams' },
+  SUBSCRIPTIONS: { view: 'SUBSCRIPTIONS', path: '/subscriptions', label: 'Subscriptions' },
 };
 
 /**

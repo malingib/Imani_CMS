@@ -69,6 +69,48 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
 
   useEffect(() => { void fetchChurches(); }, [activeChurchId]);
 
+  const addDialogRef = useRef<HTMLDivElement>(null);
+  const addOpenerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!showAddModal) return;
+    const dialog = addDialogRef.current;
+    if (!dialog) return;
+    const previousFocus = addOpenerRef.current;
+    const getFocusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(
+      'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+    )).filter(element => !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true');
+    getFocusable()[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setShowAddModal(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = getFocusable();
+      if (!items.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [showAddModal]);
+
   const filteredChurches = useMemo(() => {
     return churches.filter(c => {
       const matchesSearch = c.name.toLowerCase().includes(searchTerm.toLowerCase()) || c.slug.includes(searchTerm);
@@ -196,7 +238,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
 
         <div className="flex gap-3">
           <button
-            onClick={() => setShowAddModal(true)}
+            onClick={event => { addOpenerRef.current = event.currentTarget; setShowAddModal(true); }}
             className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-brand-primary px-3.5 text-sm font-semibold text-white hover:bg-brand-indigo"
           >
             <Plus size={18} /> Create church workspace
@@ -497,15 +539,15 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
       {/* Add Parish Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
-           <div role="dialog" aria-modal="true" aria-labelledby="provision-parish-title" aria-describedby="create-tenant-description" className="bg-white rounded-xl w-full max-w-2xl shadow-sm overflow-hidden animate-in zoom-in-95 duration-200 border border-white/20">
-              <div className="p-6 lg:p-14 space-y-10">
+           <div ref={addDialogRef} role="dialog" aria-modal="true" aria-labelledby="provision-parish-title" aria-describedby="create-tenant-description" tabIndex={-1} className="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-sm animate-in zoom-in-95 duration-200 border border-slate-200">
+              <div className="p-5 sm:p-6 lg:p-8 space-y-6">
                  <div className="flex justify-between items-start">
                     <div className="flex items-center gap-5">
                        <div className="p-4 bg-brand-primary text-white rounded-[1.5rem] shadow-sm">
                           <Plus size={32}/>
                        </div>
                        <div>
-                          <h3 id="provision-parish-title" className="text-3xl font-black text-slate-800 uppercase tracking-tight">Create church workspace</h3>
+                          <h3 id="provision-parish-title" className="text-xl font-semibold tracking-tight text-slate-900">Create church workspace</h3>
                           <p id="create-tenant-description" className="mt-1 text-sm text-slate-600">Set up the church workspace and optional administrator access</p>
                        </div>
                     </div>
@@ -514,7 +556,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
 
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-2">
-                       <label htmlFor="tenant-name" className="text-[10px] font-black uppercase text-slate-400 ml-2">Church name</label>
+                       <label htmlFor="tenant-name" className="text-sm font-medium text-slate-700">Church name</label>
                        <input id="tenant-name" required className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary shadow-inner"
                          placeholder="e.g. Nairobi Central"
                          value={newName}
@@ -524,7 +566,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                     <div className="space-y-2">
                        <label htmlFor="tenant-slug" className="text-[10px] font-black uppercase text-slate-400 ml-2">Workspace slug</label>
                        <div className="relative">
-                          <input id="tenant-slug" aria-describedby="tenant-slug-help" id="tenant-slug" aria-describedby="tenant-slug-help" className="w-full p-4 px-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary shadow-inner"
+                          <input id="tenant-slug" aria-describedby="tenant-slug-help" className="w-full p-4 px-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary shadow-inner"
                             placeholder="nairobi-central"
                             value={newSlug}
                             onChange={(e) => setNewSlug(e.target.value)}
@@ -554,7 +596,7 @@ const TenantRegistry: React.FC<TenantRegistryProps> = ({ onImpersonate }) => {
                  </div>
 
                  {createError && (
-                   <div className="p-4 bg-rose-50 border border-rose-100 rounded-2xl flex items-center gap-2 text-rose-600 text-xs font-bold">
+                   <div role="alert" className="p-4 bg-rose-50 border border-rose-100 rounded-lg flex items-center gap-2 text-rose-700 text-sm">
                      <AlertTriangle size={14} /> {createError}
                    </div>
                  )}

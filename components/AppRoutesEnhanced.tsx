@@ -15,10 +15,10 @@ import ErrorBoundary from './shared/ErrorBoundary';
 
 const ADMIN_VIEWS: AppView[] = [
   'DASHBOARD', 'MEMBERS', 'FINANCE', 'GROUPS', 'EVENTS', 'COMMUNICATION',
-  'REPORTS', 'ANALYTICS', 'AUDIT_LOGS', 'BILLING', 'SETTINGS', 'REGISTRATION_REQUESTS', 'TEAMS', 'SUBSCRIPTIONS',
+  'REPORTS', 'ANALYTICS', 'AUDIT_LOGS', 'BILLING', 'SETTINGS', 'REGISTRATION_REQUESTS', 'TEAMS',
 ];
 const ROLE_VIEWS: Record<UserRole, AppView[]> = {
-  SUPER_ADMIN: [...ADMIN_VIEWS, 'PLATFORM_DASHBOARD', 'TENANTS'],
+  SUPER_ADMIN: [...ADMIN_VIEWS, 'PLATFORM_DASHBOARD', 'TENANTS', 'SUBSCRIPTIONS'],
   ADMIN: ADMIN_VIEWS,
   PASTOR: ['DASHBOARD', 'MEMBERS', 'EVENTS', 'COMMUNICATION', 'GROUPS', 'TEAMS', 'REPORTS', 'ANALYTICS', 'SETTINGS'],
   TREASURER: ['DASHBOARD', 'FINANCE', 'REPORTS', 'SETTINGS'],
@@ -111,22 +111,38 @@ export function AppRoutesEnhanced() {
   // Re-show a sync error notice whenever a new error appears.
   useEffect(() => setErrorDismissed(false), [dataError]);
 
+  // Direct-route policies for legacy modules that are not represented in AppView.
+  const directRouteRoles: Record<string, UserRole[]> = {
+    [ROUTES.TEAMS.path]: [UserRole.ADMIN, UserRole.PASTOR, UserRole.SUPER_ADMIN],
+    // This legacy screen aggregates subscriptions across churches; keep it platform-owner only.
+    [ROUTES.SUBSCRIPTIONS.path]: [UserRole.SUPER_ADMIN],
+  };
+
   // Keep direct URL navigation subject to the same role permissions as the sidebar.
   useEffect(() => {
-    if (currentUser && currentUser.role !== UserRole.MEMBER && !ROLE_VIEWS[currentUser.role]?.includes(currentView)) {
+    if (!currentUser) return;
+    const allowedByView = ROLE_VIEWS[currentUser.role]?.includes(currentView) ?? false;
+    const allowedByPath = directRouteRoles[location.pathname];
+    if (!allowedByView || (allowedByPath && !allowedByPath.includes(currentUser.role))) {
       navigate(ROUTES.DASHBOARD.path, { replace: true });
     }
-  }, [currentUser, currentView, navigate]);
+  }, [currentUser, currentView, location.pathname, navigate]);
 
   // Close notification panel when clicking outside
   useEffect(() => {
     if (!notifOpen) return;
-    const handler = (e: MouseEvent) => { 
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) 
-        setNotifOpen(false); 
+    const handler = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) setNotifOpen(false);
+    };
+    const keyHandler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNotifOpen(false);
     };
     document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener('keydown', keyHandler);
+    return () => {
+      document.removeEventListener('mousedown', handler);
+      document.removeEventListener('keydown', keyHandler);
+    };
   }, [notifOpen]);
 
   // Public pages (marketing site, login, invite acceptance) paint immediately.
@@ -156,7 +172,16 @@ export function AppRoutesEnhanced() {
     );
   }
 
-  // MEMBER accounts have no administrative workspace. Do not mount any church modules for them.
+  // Reject unauthorized routes before protected page components can mount or issue data requests.
+  if (currentUser.role !== UserRole.MEMBER) {
+    const allowedByView = ROLE_VIEWS[currentUser.role]?.includes(currentView) ?? false;
+    const allowedByPath = directRouteRoles[location.pathname];
+    if (!allowedByView || (allowedByPath && !allowedByPath.includes(currentUser.role))) {
+      return <Navigate to={ROUTES.DASHBOARD.path} replace />;
+    }
+  }
+
+  // MEMBER accounts have no administrative workspace. Do not mount church modules for them.
   if (currentUser.role === UserRole.MEMBER) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
@@ -167,11 +192,6 @@ export function AppRoutesEnhanced() {
         </div>
       </div>
     );
-  }
-
-  // Deny unauthorized views before their route components can mount or issue data requests.
-  if (!ROLE_VIEWS[currentUser.role]?.includes(currentView)) {
-    return <Navigate to={ROUTES.DASHBOARD.path} replace />;
   }
 
   // Platform administration has its own shell and navigation. Church modules are
@@ -218,6 +238,12 @@ export function AppRoutesEnhanced() {
     );
   }
 
+  // Block restricted legacy routes before their page components can mount or fetch data.
+  const restrictedRoles = directRouteRoles[location.pathname];
+  if (restrictedRoles && !restrictedRoles.includes(currentUser.role)) {
+    return <Navigate to={ROUTES.DASHBOARD.path} replace />;
+  }
+
   // Main application with enhanced navigation
   const canAccess = (view: AppView, role: UserRole, context: any) => {
     return ROLE_VIEWS[role]?.includes(view) || false;
@@ -244,8 +270,6 @@ export function AppRoutesEnhanced() {
       billing: ROUTES.BILLING.path,
       'audit-logs': ROUTES.AUDIT_LOGS.path,
       'registration-requests': ROUTES.REGISTRATION_REQUESTS.path,
-      teams: ROUTES.TEAMS.path,
-      subscriptions: ROUTES.SUBSCRIPTIONS.path,
       churches: ROUTES.TENANTS.path,
       platform: ROUTES.PLATFORM_DASHBOARD.path,
 
@@ -333,7 +357,7 @@ export function AppRoutesEnhanced() {
         )}
 
         {/* Page Content */}
-        <main className="nx-workspace-main flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main className="nx-workspace-main flex-1 overflow-y-auto p-4 pt-20 sm:p-6 sm:pt-20 lg:p-8 lg:pt-20">
           <ErrorBoundary>
             <Routes>
               {/* Public routes */}
@@ -422,12 +446,12 @@ export function AppRoutesEnhanced() {
               } />
               
               {/* New enhanced routes */}
-              <Route path="/teams" element={
+              <Route path={ROUTES.TEAMS.path} element={
                 <Suspense fallback={<div className="p-8"><StaticCardSkeleton /></div>}>
                   <TeamsManagement />
                 </Suspense>
               } />
-              <Route path="/subscriptions" element={
+              <Route path={ROUTES.SUBSCRIPTIONS.path} element={
                 <Suspense fallback={<div className="p-8"><StaticCardSkeleton /></div>}>
                   <SubscriptionManagement />
                 </Suspense>

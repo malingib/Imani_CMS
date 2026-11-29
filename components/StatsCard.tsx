@@ -29,7 +29,7 @@ const colorClasses = {
 };
 
 const bgColorClasses = {
-  primary: 'bg-[#eceafd]',
+  primary: 'bg-[#e8f0ee]',
   success: 'bg-[#e5f7ee]',
   warning: 'bg-[#fff4e0]',
   danger: 'bg-[#fdecec]'
@@ -103,7 +103,7 @@ export function StatsCard({
                 action.variant === 'primary'
                   ? 'bg-[var(--nx-accent)] text-white hover:bg-[var(--nx-accent-strong)]'
                   : action.variant === 'secondary'
-                  ? 'bg-[var(--nx-subtle)] text-[var(--nx-ink)] hover:bg-[#e9e9f4]'
+                  ? 'bg-[var(--nx-subtle)] text-[var(--nx-ink)] hover:bg-[#f5f8f7]'
                   : 'border border-[var(--nx-border)] bg-white text-[var(--nx-ink)] hover:bg-[var(--nx-subtle)]'
               }`}
             >

@@ -57,8 +57,8 @@ export function Header({ user, unreadCount = 0, churchName, onNotificationClick,
           <Bell size={19}/>
           {unreadCount > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#b58a45] px-1 text-[10px] font-semibold text-white">{unreadCount > 99 ? '99+' : unreadCount}</span>}
         </button>
-        <div className="relative">
-          <button type="button" onClick={() => setShowUserMenu(value => !value)} aria-expanded={showUserMenu} className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-slate-100">
+        <div ref={userMenuRef} className="relative">
+          <button ref={userMenuButtonRef} type="button" onClick={() => setShowUserMenu(value => !value)} aria-expanded={showUserMenu} aria-controls="user-menu-panel" className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-slate-100">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e8f0ee] text-xs font-semibold text-[#173b3a]">{initials}</span>
             <span className="hidden max-w-36 text-left sm:block"><span className="block truncate text-xs font-semibold text-slate-800">{displayName}</span><span className="block truncate text-[11px] text-slate-500">{user?.role || 'Team member'}</span></span>
             <ChevronDown size={14} className="hidden text-slate-400 sm:block"/>

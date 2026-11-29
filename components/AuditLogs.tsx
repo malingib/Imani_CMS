@@ -1,6 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
-import { ShieldCheck, Search, Filter, Calendar, Clock, User, Download, FileText, AlertTriangle, Info, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Search, Filter, Calendar, Clock, User, Download, FileText, AlertTriangle, Info, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AuditLog } from '../types';
 
 interface AuditLogsProps {
@@ -10,6 +10,8 @@ interface AuditLogsProps {
 const AuditLogs: React.FC<AuditLogsProps> = ({ logs }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [severityFilter, setSeverityFilter] = useState('ALL');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 50;
 
   const filteredLogs = useMemo(() => {
     return logs.filter(log => {
@@ -18,6 +20,11 @@ const AuditLogs: React.FC<AuditLogsProps> = ({ logs }) => {
       return matchesSearch && matchesSeverity;
     }).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   }, [logs, searchTerm, severityFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / pageSize));
+  const pageLogs = filteredLogs.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const firstVisible = filteredLogs.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const lastVisible = Math.min(currentPage * pageSize, filteredLogs.length);
 
   const handleExport = () => {
     const columns = ['Timestamp', 'User', 'Module', 'Action', 'Severity'];
@@ -74,10 +81,10 @@ const AuditLogs: React.FC<AuditLogsProps> = ({ logs }) => {
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
             <input 
               type="text" 
-              placeholder="Filter by action or user..." 
+              aria-label="Filter audit logs by action or user" placeholder="Filter by action or user..." 
               className="w-full pl-14 pr-8 py-4 bg-white border border-slate-200 rounded-2xl font-bold text-slate-700 outline-none focus:ring-2 focus:ring-brand-primary text-sm shadow-sm"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
             />
           </div>
           <div className="flex gap-3 w-full xl:w-auto">
@@ -95,10 +102,10 @@ const AuditLogs: React.FC<AuditLogsProps> = ({ logs }) => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
+          <table aria-label="Administrative audit events" className="w-full text-left">
             <thead className="bg-slate-50 text-[10px] font-black uppercase text-slate-400 tracking-widest border-b border-slate-100">
               <tr>
-                <th className="px-10 py-6">Timestamp</th>
+                <th className="px-4 py-4 sm:px-6 sm:py-5">Timestamp</th>
                 <th className="px-10 py-6">Identity</th>
                 <th className="px-10 py-6">Module</th>
                 <th className="px-10 py-6">Action Executed</th>
@@ -106,9 +113,9 @@ const AuditLogs: React.FC<AuditLogsProps> = ({ logs }) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
-              {filteredLogs.map((log) => (
+              {pageLogs.map((log) => (
                 <tr key={log.id} className="hover:bg-slate-50 transition-all">
-                  <td className="px-10 py-8">
+                  <td className="px-4 py-4 sm:px-6 sm:py-5">
                     <div className="flex items-center gap-3">
                       <Clock size={14} className="text-slate-300"/>
                       <div>
@@ -120,7 +127,7 @@ const AuditLogs: React.FC<AuditLogsProps> = ({ logs }) => {
                   <td className="px-10 py-8">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-lg bg-indigo-50 text-brand-indigo flex items-center justify-center font-black text-xs">
-                        {log.userName[0]}
+                        {log.userName?.[0] || '—'}
                       </div>
                       <span className="text-sm font-bold text-slate-700">{log.userName}</span>
                     </div>
@@ -151,6 +158,32 @@ const AuditLogs: React.FC<AuditLogsProps> = ({ logs }) => {
               )}
             </tbody>
           </table>
+        </div>
+        <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p role="status" aria-live="polite" className="text-sm text-slate-500">
+            Showing {firstVisible}–{lastVisible} of {filteredLogs.length} audit entries
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
+              disabled={currentPage <= 1}
+              aria-label="Previous audit log page"
+              className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronLeft size={16} /> Previous
+            </button>
+            <span className="min-w-20 text-center text-sm tabular-nums text-slate-600">Page {currentPage} of {totalPages}</span>
+            <button
+              type="button"
+              onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))}
+              disabled={currentPage >= totalPages}
+              aria-label="Next audit log page"
+              className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next <ChevronRight size={16} />
+            </button>
+          </div>
         </div>
       </div>
     </div>

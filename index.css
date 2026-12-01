@@ -1,6 +1,7 @@
 /* Hallmark · macrostructure: operational-index · tone: restrained pastoral · anchor hue: deep teal */
-/* Palette: deep teal anchors the brand; warm brass is a small accent; semantic green is reserved for success. */
+ /* Palette: deep teal anchors the brand; warm brass is a small accent; semantic green is reserved for success. */
 @import "tailwindcss";
+@import "@heroui/styles";
 
 :root {
   color-scheme: light;
@@ -14,6 +15,23 @@
   --imani-muted: #58726d;
   --imani-accent: #b58a45;
   --imani-chart-grid: #dde8e5;
+
+  /* Keep HeroUI's semantic surfaces aligned with Imani's established light theme. */
+  --background: #f4f7f6;
+  --foreground: #173b3a;
+  --surface: #ffffff;
+  --surface-foreground: #173b3a;
+  --surface-secondary: #f5f8f7;
+  --surface-secondary-foreground: #173b3a;
+  --border: #dfe9e5;
+  --border-hover: #b0c9c3;
+  --accent: #173b3a;
+  --accent-foreground: #ffffff;
+  --accent-hover: #102d2d;
+  --muted: #58726d;
+  --muted-foreground: #58726d;
+  --danger: #b42318;
+  --danger-foreground: #ffffff;
 
   /* NexLink finance-dashboard tokens (shared cards, charts, tables). */
   --nx-ink: #173b3a;
@@ -81,6 +99,3 @@ button, input, select, textarea {
 .animate-retry-pulse {
   animation: retry-pulse 1s ease-in-out infinite;
 }
-
-
-

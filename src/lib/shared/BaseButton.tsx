@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button as HeroButton } from '@heroui/react';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'ghost' | 'link';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -17,24 +18,24 @@ export interface BaseButtonProps {
   rightIcon?: React.ReactNode;
 }
 
-// Static class strings so Tailwind's scanner can see them.
-const baseClasses = 'font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
-
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500',
-  secondary: 'bg-gray-200 text-gray-800 hover:bg-gray-300 focus:ring-gray-500',
-  success: 'bg-green-600 text-white hover:bg-green-700 focus:ring-green-500',
-  warning: 'bg-amber-500 text-white hover:bg-amber-600 focus:ring-amber-500',
-  error: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
-  ghost: 'bg-transparent text-gray-700 hover:bg-gray-100 focus:ring-gray-500',
-  link: 'bg-transparent text-blue-600 hover:text-blue-700 hover:underline focus:ring-transparent',
+  primary: 'bg-[#173b3a] text-white hover:bg-[#102d2d]',
+  secondary: 'bg-[#e8f0ee] text-[#173b3a] hover:bg-[#d2e1dd]',
+  success: 'bg-[#16806d] text-white hover:bg-[#116957]',
+  warning: 'bg-[#b58a45] text-white hover:bg-[#8d682f]',
+  error: 'bg-[#b42318] text-white hover:bg-[#912018]',
+  ghost: 'bg-transparent text-[#173b3a] hover:bg-[#f5f8f7]',
+  link: 'bg-transparent text-[#173b3a] underline-offset-4 hover:bg-[#e8f0ee] hover:underline',
 };
 
-const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-sm',
-  md: 'px-4 py-2 text-base',
-  lg: 'px-6 py-3 text-lg',
-  xl: 'px-8 py-4 text-xl',
+const heroVariants: Record<ButtonVariant, 'primary' | 'secondary' | 'tertiary' | 'danger'> = {
+  primary: 'primary',
+  secondary: 'secondary',
+  success: 'secondary',
+  warning: 'secondary',
+  error: 'danger',
+  ghost: 'tertiary',
+  link: 'tertiary',
 };
 
 export function BaseButton({
@@ -51,27 +52,37 @@ export function BaseButton({
   rightIcon,
 }: BaseButtonProps) {
   return (
-    <button
-      className={[baseClasses, variantClasses[variant], sizeClasses[size], fullWidth ? 'w-full' : '', loading ? 'animate-pulse' : '', className].join(' ')}
-      disabled={disabled || loading}
-      onClick={onClick}
+    <HeroButton
+      className={[
+        'rounded-lg font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2',
+        variantClasses[variant],
+        size === 'xl' ? 'h-12 px-8 text-base' : '',
+        fullWidth ? 'w-full' : '',
+        className,
+      ].filter(Boolean).join(' ')}
+      variant={heroVariants[variant]}
+      size={size === 'xl' ? 'lg' : size}
+      isDisabled={disabled}
+      isPending={loading}
+      onPress={onClick}
       type={type}
+      aria-busy={loading || undefined}
     >
       {loading ? (
-        <div className="flex items-center justify-center">
-          <svg className="animate-spin -ml-1 mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <span className="inline-flex items-center justify-center gap-2">
+          <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
           </svg>
-          Loading...
-        </div>
+          <span>Loading...</span>
+        </span>
       ) : (
         <>
-          {leftIcon && <span className="mr-2">{leftIcon}</span>}
+          {leftIcon && <span className="inline-flex items-center">{leftIcon}</span>}
           {children}
-          {rightIcon && <span className="ml-2">{rightIcon}</span>}
+          {rightIcon && <span className="inline-flex items-center">{rightIcon}</span>}
         </>
       )}
-    </button>
+    </HeroButton>
   );
 }

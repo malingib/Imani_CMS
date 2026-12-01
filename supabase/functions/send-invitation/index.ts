@@ -81,7 +81,7 @@ Deno.serve(async (req: Request) => {
 
   let invitation: {
     id: string; church_id: string; email: string; role: string;
-    token: string; expires_at: string; accepted_at: string | null;
+    token: string; expires_at: string; accepted_at: string | null; claim_started_at?: string | null;
   } | null = null;
 
   if (action === "create") {
@@ -109,12 +109,18 @@ Deno.serve(async (req: Request) => {
     if (!/^[0-9a-f-]{36}$/i.test(invitationId)) return respond(400, { error: "A valid invitation is required." });
     const { data, error } = await admin
       .from("invitations")
-      .select("id,church_id,email,role,token,expires_at,accepted_at")
+      .select("id,church_id,email,role,token,expires_at,accepted_at,claim_started_at")
       .eq("id", invitationId)
       .eq("church_id", churchId)
       .maybeSingle();
     if (error || !data) return respond(404, { error: "Invitation not found." });
     invitation = data;
+
+    const claimIsActive = invitation.claim_started_at
+      && new Date(invitation.claim_started_at).getTime() > Date.now() - 10 * 60 * 1000;
+    if (claimIsActive && (action === "cancel" || action === "resend")) {
+      return respond(409, { error: "This invitation is currently being accepted. Wait a few minutes before changing it." });
+    }
 
     if (action === "cancel") {
       if (invitation.accepted_at) return respond(409, { error: "An accepted invitation cannot be cancelled." });

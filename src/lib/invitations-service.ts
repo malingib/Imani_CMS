@@ -1,4 +1,4 @@
-type SupabaseLikeClient = { from(table: string): any; functions: { invoke(name: string, options: { body: Record<string, unknown> }): Promise<any> } };
+type SupabaseLikeClient = { from(table: string): any; functions?: { invoke(name: string, options: { body: Record<string, unknown> }): Promise<any> } };
 
 export type InvitationRecord = {
   id: string;
@@ -17,6 +17,7 @@ async function invokeInvitationAction(
   client: SupabaseLikeClient,
   body: Record<string, unknown>,
 ): Promise<void> {
+  if (!client.functions) throw new Error("Invitation actions are unavailable in this client.");
   const { data, error } = await client.functions.invoke("send-invitation", { body });
   if (error) throw new Error(error.message || "Invitation request failed.");
   if (!data || data.success !== true) throw new Error(data?.error || "Invitation request failed.");

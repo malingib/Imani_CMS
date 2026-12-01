@@ -75,7 +75,7 @@ export type LoginFormData = z.infer<typeof LoginFormSchema>;
 export const SignupFormSchema = z.object({
   name: nameSchema,
   email: emailSchema,
-  password: z.string().min(8, 'Password must be at least 8 characters').regex(/[A-Z]/, 'Password must contain uppercase letter').regex(/[0-9]/, 'Password must contain number'),
+  password: z.string().min(12, 'Password must be at least 12 characters').max(128, 'Password must not exceed 128 characters').regex(/[a-z]/, 'Password must contain a lowercase letter').regex(/[A-Z]/, 'Password must contain an uppercase letter').regex(/[0-9]/, 'Password must contain a number').regex(/[^A-Za-z0-9]/, 'Password must contain a symbol'),
   confirmPassword: z.string(),
 }).refine(data => data.password === data.confirmPassword, {
   message: 'Passwords do not match',
@@ -93,7 +93,7 @@ export type PasswordResetData = z.infer<typeof PasswordResetSchema>;
 
 export const AcceptInviteFormSchema = z.object({
   name: nameSchema,
-  password: z.string().min(8, 'Password must be at least 8 characters').regex(/[A-Z]/, 'Password must contain uppercase letter').regex(/[0-9]/, 'Password must contain number'),
+  password: z.string().min(12, 'Password must be at least 12 characters').max(128, 'Password must not exceed 128 characters').regex(/[a-z]/, 'Password must contain a lowercase letter').regex(/[A-Z]/, 'Password must contain an uppercase letter').regex(/[0-9]/, 'Password must contain a number').regex(/[^A-Za-z0-9]/, 'Password must contain a symbol'),
   confirmPassword: z.string(),
 }).refine(data => data.password === data.confirmPassword, {
   message: 'Passwords do not match',

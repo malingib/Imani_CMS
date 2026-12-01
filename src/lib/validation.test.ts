@@ -138,26 +138,26 @@ describe("LoginFormSchema", () => {
 
 describe("SignupFormSchema", () => {
   it("accepts valid signup data", () => {
-    const data = { name: "New User", email: "new@test.com", password: "Password1", confirmPassword: "Password1" };
+    const data = { name: "New User", email: "new@test.com", password: "StrongPass123!", confirmPassword: "StrongPass123!" };
     const result = SignupFormSchema.parse(data);
     expect(result.name).toBe("New User");
   });
 
   it("rejects password without uppercase", () => {
     expect(() =>
-      SignupFormSchema.parse({ name: "Test", email: "t@t.com", password: "password1", confirmPassword: "password1" })
+      SignupFormSchema.parse({ name: "Test", email: "t@t.com", password: "strongpass123!", confirmPassword: "strongpass123!" })
     ).toThrow();
   });
 
   it("rejects password without number", () => {
     expect(() =>
-      SignupFormSchema.parse({ name: "Test", email: "t@t.com", password: "PasswordA", confirmPassword: "PasswordA" })
+      SignupFormSchema.parse({ name: "Test", email: "t@t.com", password: "PasswordOnlyAa!", confirmPassword: "PasswordOnlyAa!" })
     ).toThrow();
   });
 
   it("rejects mismatched passwords", () => {
     expect(() =>
-      SignupFormSchema.parse({ name: "Test", email: "t@t.com", password: "Password1", confirmPassword: "Password2" })
+      SignupFormSchema.parse({ name: "Test", email: "t@t.com", password: "StrongPass123!", confirmPassword: "DifferentPass123!" })
     ).toThrow();
   });
 });
@@ -175,32 +175,32 @@ describe("PasswordResetSchema", () => {
 
 describe("AcceptInviteFormSchema", () => {
   it("accepts valid accept-invite data", () => {
-    const data = { name: "John Kamau", password: "Password1", confirmPassword: "Password1" };
+    const data = { name: "John Kamau", password: "StrongPass123!", confirmPassword: "StrongPass123!" };
     const result = AcceptInviteFormSchema.parse(data);
     expect(result.name).toBe("John Kamau");
   });
 
   it("rejects password without uppercase", () => {
     expect(() =>
-      AcceptInviteFormSchema.parse({ name: "John", password: "password1", confirmPassword: "password1" })
+      AcceptInviteFormSchema.parse({ name: "John", password: "strongpass123!", confirmPassword: "strongpass123!" })
     ).toThrow();
   });
 
   it("rejects password without number", () => {
     expect(() =>
-      AcceptInviteFormSchema.parse({ name: "John", password: "PasswordA", confirmPassword: "PasswordA" })
+      AcceptInviteFormSchema.parse({ name: "John", password: "PasswordOnlyAa!", confirmPassword: "PasswordOnlyAa!" })
     ).toThrow();
   });
 
   it("rejects mismatched passwords", () => {
     expect(() =>
-      AcceptInviteFormSchema.parse({ name: "John", password: "Password1", confirmPassword: "Password2" })
+      AcceptInviteFormSchema.parse({ name: "John", password: "StrongPass123!", confirmPassword: "DifferentPass123!" })
     ).toThrow();
   });
 
   it("rejects short name", () => {
     expect(() =>
-      AcceptInviteFormSchema.parse({ name: "J", password: "Password1", confirmPassword: "Password1" })
+      AcceptInviteFormSchema.parse({ name: "J", password: "StrongPass123!", confirmPassword: "StrongPass123!" })
     ).toThrow();
   });
 });

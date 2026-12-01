@@ -43,7 +43,7 @@ describe("useAuth", () => {
   it("login throws on error", async () => {
     mockSignInWithPassword.mockResolvedValue({ data: null, error: { message: "Invalid credentials" } });
     const { result } = renderHook(() => useAuth());
-    await expect(act(async () => result.current.login("a@b.com", "wrong"))).rejects.toThrow("Invalid credentials");
+    await expect(act(async () => result.current.login("a@b.com", "wrong"))).rejects.toThrow("Email or password is incorrect.");
   });
 
   it("requestPasswordReset invokes edge function", async () => {

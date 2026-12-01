@@ -1,184 +1,169 @@
-import { handleCors, corsHeaders } from '../_shared/cors.ts';
+import { handleCors, corsHeaders } from "../_shared/cors.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SUPABASE_URL = Deno.env.get('VITE_SUPABASE_URL') ?? Deno.env.get('SUPABASE_URL');
-const SERVICE_ROLE_KEY = Deno.env.get('SERVICE_ROLE_KEY');
-const ANON_KEY = Deno.env.get('VITE_SUPABASE_ANON_KEY') ?? '';
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SERVICE_ROLE_KEY") ?? "";
+const HEADERS = { "Content-Type": "application/json", ...corsHeaders };
+const VALID_CHURCH_ROLES = new Set(["ADMIN", "PASTOR", "TREASURER", "SECRETARY", "STAFF"]);
 
-const JSON_HEADERS = { 'Content-Type': 'application/json', ...corsHeaders };
-const VALID_CHURCH_ROLES = new Set(['ADMIN', 'PASTOR', 'TREASURER', 'SECRETARY', 'STAFF']);
-
-function badRequest(message: string) {
-  return new Response(JSON.stringify({ error: message }), { status: 400, headers: JSON_HEADERS });
+function respond(status: number, body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), { status, headers: HEADERS });
 }
 
-function serverError(message: string) {
-  return new Response(JSON.stringify({ error: message }), { status: 500, headers: JSON_HEADERS });
+async function sha256(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
-function supabaseAdmin(method: string, path: string, body?: unknown) {
-  const url = `${SUPABASE_URL!.replace(/\/$/, '')}/auth/v1/admin/${path.replace(/^\//, '')}`;
-  return fetch(url, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: SERVICE_ROLE_KEY!,
-      Authorization: `Bearer ${SERVICE_ROLE_KEY!}`,
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-}
-
-async function getUserByEmail(email: string): Promise<{ id: string; churchId?: string } | null> {
-  const res = await supabaseAdmin('GET', `users?filter=email=eq.${encodeURIComponent(email)}`);
-  if (!res.ok) return null;
-  const json = await res.json();
-  const users = Array.isArray(json) ? json : json?.users ?? [];
-  const user = users.find((u: any) => u.email?.toLowerCase() === email.toLowerCase());
-  if (!user) return null;
-  const existingChurch = user.app_metadata?.church_id;
-  return { id: user.id, churchId: existingChurch ? String(existingChurch) : undefined };
-}
-
-async function provisionMembership(userId: string, churchId: string, role: string) {
-  const res = await fetch(`${SUPABASE_URL!.replace(/\/$/, '')}/rest/v1/church_memberships?on_conflict=user_id,church_id`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: SERVICE_ROLE_KEY!,
-      Authorization: `Bearer ${SERVICE_ROLE_KEY!}`,
-      Prefer: 'resolution=merge-duplicates,return=minimal',
-    },
-    body: JSON.stringify({ user_id: userId, church_id: churchId, role, status: 'active' }),
-  });
-
-  if (!res.ok) {
-    const detail = await res.text();
-    console.error('membership provisioning failed', res.status, detail);
-    return false;
-  }
-  return true;
-}
-
-Deno.serve(async (req) => {
+Deno.serve(async (req: Request) => {
   const cors = handleCors(req);
   if (cors) return cors;
+  if (req.method !== "POST") return respond(405, { error: "Method not allowed." });
+  if (!SUPABASE_URL || !SERVICE_ROLE_KEY) return respond(503, { error: "Invitation service is not configured." });
 
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: JSON_HEADERS });
-  }
-
-  if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
-    return serverError('Server configuration incomplete: missing SUPABASE_URL or SERVICE_ROLE_KEY');
-  }
+  const declaredLength = Number(req.headers.get("content-length") ?? 0);
+  if (declaredLength > 4_096) return respond(413, { error: "Request is too large." });
 
   let payload: unknown;
   try {
-    payload = await req.json();
+    const raw = await req.text();
+    if (new TextEncoder().encode(raw).byteLength > 4_096) return respond(413, { error: "Request is too large." });
+    payload = JSON.parse(raw);
   } catch {
-    return badRequest('Invalid JSON body');
+    return respond(400, { error: "Invalid request body." });
   }
 
-  const { token, password, name } = (payload || {}) as Record<string, unknown>;
-  if (!token || typeof token !== 'string') return badRequest('Invitation token is required');
-  if (!password || typeof password !== 'string' || password.length < 6) return badRequest('Password must be at least 6 characters');
-  if (!name || typeof name !== 'string' || name.trim().length < 1) return badRequest('Name is required');
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return respond(400, { error: "Invalid request body." });
+  }
+
+  const body = payload as Record<string, unknown>;
+  const token = typeof body.token === "string" ? body.token.trim() : "";
+  const password = typeof body.password === "string" ? body.password : "";
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return respond(400, { error: "This invitation link is invalid or expired." });
+  if (name.length < 2 || name.length > 100) return respond(400, { error: "Enter your full name (2–100 characters)." });
+  if (
+    password.length < 12 || password.length > 128 ||
+    !/[a-z]/.test(password) || !/[A-Z]/.test(password) ||
+    !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)
+  ) {
+    return respond(400, { error: "Use 12–128 characters with uppercase and lowercase letters, a number and a symbol." });
+  }
+
+  const ip = req.headers.get("cf-connecting-ip")
+    || req.headers.get("x-real-ip")
+    || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+    || "unknown";
+  const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
   try {
-    const inviteRes = await fetch(`${SUPABASE_URL}/rest/v1/invitations?token=eq.${encodeURIComponent(token)}&select=*`, {
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: ANON_KEY,
-        Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
-      },
-    });
-
-    if (!inviteRes.ok) {
-      const errText = await inviteRes.text();
-      console.error('invitation lookup failed', inviteRes.status, errText);
-      return serverError('Failed to look up invitation');
+    const [ipLimit, tokenLimit] = await Promise.all([
+      admin.rpc("consume_invitation_claim_rate_limit", {
+        p_key_hash: await sha256(`ip:${ip}`),
+        p_limit: 10,
+        p_window_seconds: 900,
+      }),
+      admin.rpc("consume_invitation_claim_rate_limit", {
+        p_key_hash: await sha256(`token:${token}`),
+        p_limit: 5,
+        p_window_seconds: 900,
+      }),
+    ]);
+    if (ipLimit.error || tokenLimit.error) {
+      console.error("Invitation rate-limit check failed", ipLimit.error?.message ?? tokenLimit.error?.message);
+      return respond(503, { error: "Unable to process this invitation right now. Please try again later." });
+    }
+    if (ipLimit.data !== true || tokenLimit.data !== true) {
+      return respond(429, { error: "Too many attempts. Wait 15 minutes before trying again." });
     }
 
-    const invites = await inviteRes.json();
-    const invite = Array.isArray(invites) && invites.length > 0 ? invites[0] : null;
-
-    if (!invite) return badRequest('Invalid or expired invitation token');
-    if (invite.accepted_at) return badRequest('This invitation has already been accepted');
-    if (new Date(invite.expires_at) < new Date()) return badRequest('This invitation has expired');
-
-    const email: string = invite.email;
-    const role: string = invite.role;
-    const churchId: string = invite.church_id;
-
-    if (!VALID_CHURCH_ROLES.has(role)) return badRequest('Invitation contains an invalid church role');
-
-    let userId: string | null = null;
-
-    const createRes = await supabaseAdmin('POST', 'users', {
-      email,
-      password,
-      email_confirm: true,
-      user_metadata: { name: name.trim(), role },
-      app_metadata: { provider: 'email', role, church_id: churchId },
+    const claimId = crypto.randomUUID();
+    const { data: claimed, error: claimError } = await admin.rpc("claim_invitation", {
+      p_token: token,
+      p_claim_id: claimId,
     });
+    if (claimError) {
+      console.error("Invitation claim reservation failed", claimError.message);
+      return respond(503, { error: "Unable to validate this invitation right now." });
+    }
 
-    if (createRes.ok) {
-      const created = await createRes.json();
-      userId = created?.id ?? null;
-    } else {
-      const createErr = await createRes.json();
-      const errMsg = createErr?.msg || createErr?.error || '';
+    const invitation = Array.isArray(claimed) ? claimed[0] : null;
+    if (!invitation) return respond(400, { error: "This invitation is invalid, expired, already used, or currently being accepted." });
 
-      if (errMsg.toLowerCase().includes('already exists') || errMsg.toLowerCase().includes('already registered') || createRes.status === 409) {
-        const existing = await getUserByEmail(email);
-        if (!existing) return serverError('User already registered but could not be found via admin API');
+    const role = String(invitation.invite_role ?? "").toUpperCase();
+    const churchId = String(invitation.church_id ?? "");
+    const email = String(invitation.invite_email ?? "").trim().toLowerCase();
+    if (!VALID_CHURCH_ROLES.has(role) || !/^[0-9a-f-]{36}$/i.test(churchId) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      await admin.rpc("release_invitation_claim", { p_invitation_id: invitation.invitation_id, p_claim_id: claimId });
+      return respond(400, { error: "This invitation contains invalid account details. Contact the church administrator." });
+    }
 
-        if (existing.churchId && existing.churchId !== churchId) {
-          return badRequest('This email is already registered to another church. Contact your admin for access.');
+    let createdUserId: string | null = null;
+    try {
+      const { data: created, error: createError } = await admin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: { name },
+        app_metadata: { provider: "email", role, church_id: churchId },
+      });
+
+      if (createError || !created.user) {
+        const duplicate = createError?.code === "email_exists" || createError?.status === 422 ||
+          /already registered|already exists/i.test(createError?.message ?? "");
+        await admin.rpc("release_invitation_claim", { p_invitation_id: invitation.invitation_id, p_claim_id: claimId });
+        if (duplicate) {
+          return respond(409, { error: "An account already exists for this email. Sign in and ask your church administrator to grant access; this invitation will not overwrite an existing account." });
         }
-
-        userId = existing.id;
-
-        const updateRes = await supabaseAdmin('PUT', `users/${userId}`, {
-          email_confirm: true,
-          user_metadata: { name: name.trim(), role },
-          app_metadata: { provider: 'email', role, church_id: churchId },
-        });
-
-        if (!updateRes.ok) {
-          const updateErr = await updateRes.text();
-          console.error('user metadata update failed', updateRes.status, updateErr);
-          return serverError('Failed to update user role');
-        }
-      } else {
-        console.error('user creation failed', createRes.status, errMsg);
-        return serverError('Failed to create user account');
+        console.error("Invited account creation failed", createError?.message ?? "No user returned");
+        return respond(400, { error: "Unable to create this account. Check the details and try again." });
       }
+
+      createdUserId = created.user.id;
+      const { error: membershipError } = await admin.from("church_memberships").insert({
+        user_id: createdUserId,
+        church_id: churchId,
+        role,
+        status: "active",
+      });
+
+      if (membershipError) {
+        console.error("Invited membership provisioning failed", membershipError.message);
+        await admin.auth.admin.deleteUser(createdUserId);
+        await admin.rpc("release_invitation_claim", { p_invitation_id: invitation.invitation_id, p_claim_id: claimId });
+        return respond(500, { error: "Your account could not be provisioned. The invitation remains available; contact the administrator if this continues." });
+      }
+
+      const { data: completed, error: completeError } = await admin.rpc("complete_invitation_claim", {
+        p_invitation_id: invitation.invitation_id,
+        p_claim_id: claimId,
+        p_user_id: createdUserId,
+      });
+
+      if (completeError || completed !== true) {
+        console.error("Invitation completion failed", completeError?.message ?? "Claim reservation was lost");
+        await admin.from("church_memberships").delete().eq("user_id", createdUserId).eq("church_id", churchId);
+        await admin.auth.admin.deleteUser(createdUserId);
+        await admin.rpc("release_invitation_claim", { p_invitation_id: invitation.invitation_id, p_claim_id: claimId });
+        return respond(409, { error: "This invitation could not be completed. Please request a fresh invitation." });
+      }
+
+      return respond(200, { success: true, email, userId: createdUserId, role });
+    } catch (error) {
+      if (createdUserId) {
+        await admin.from("church_memberships").delete().eq("user_id", createdUserId).eq("church_id", churchId);
+        await admin.auth.admin.deleteUser(createdUserId);
+      }
+      await admin.rpc("release_invitation_claim", { p_invitation_id: invitation.invitation_id, p_claim_id: claimId });
+      console.error("Invitation claim failed", error instanceof Error ? error.message : "Unknown error");
+      return respond(500, { error: "Unable to complete this invitation. Please try again or contact the administrator." });
     }
-
-    if (!userId) return serverError('User account was created without an id');
-
-    if (!(await provisionMembership(userId, churchId, role))) {
-      return serverError('Account created but church membership could not be provisioned');
-    }
-
-    const acceptRes = await fetch(`${SUPABASE_URL}/rest/v1/invitations?id=eq.${invite.id}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: ANON_KEY,
-        Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
-        Prefer: 'return=minimal',
-      },
-      body: JSON.stringify({ accepted_at: new Date().toISOString() }),
-    });
-
-    if (!acceptRes.ok) {
-      console.error('failed to mark invitation accepted', await acceptRes.text());
-    }
-
-    return new Response(JSON.stringify({ success: true, email, userId, role }), { headers: JSON_HEADERS });
   } catch (error) {
-    console.error('invite-claim function failed', error);
-    return serverError('Unable to process invitation');
+    console.error("Invitation claim service failed", error instanceof Error ? error.message : "Unknown error");
+    return respond(503, { error: "Unable to process this invitation right now. Please try again later." });
   }
 });

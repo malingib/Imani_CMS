@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { User, Lock, Eye, EyeOff, ArrowLeft, ArrowRight, Loader2, CheckCircle2, AlertCircle, Mail } from 'lucide-react';
 import { supabase } from '../src/lib/supabase';
@@ -20,6 +20,18 @@ const AcceptInvite: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [step, setStep] = useState<'form' | 'success'>('form');
+  const passwordChecks = {
+    length: password.length >= 12 && password.length <= 128,
+    lower: /[a-z]/.test(password),
+    upper: /[A-Z]/.test(password),
+    number: /[0-9]/.test(password),
+    symbol: /[^A-Za-z0-9]/.test(password),
+  };
+
+  // Keep the bearer invitation token out of the address bar and browser history.
+  useEffect(() => {
+    if (token) window.history.replaceState({}, document.title, window.location.pathname);
+  }, [token]);
 
   if (!token) {
     return (
@@ -131,6 +143,8 @@ const AcceptInvite: React.FC = () => {
                   type="text"
                   required
                   placeholder="e.g. John Kamau"
+                  autoComplete="name"
+                  maxLength={100}
                   className="w-full pl-14 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-brand-primary focus:ring-2 focus:ring-brand-indigo outline-none transition-all"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -145,7 +159,11 @@ const AcceptInvite: React.FC = () => {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
-                  placeholder="At least 8 characters"
+                  minLength={12}
+                  maxLength={128}
+                  autoComplete="new-password"
+                  aria-describedby="invite-password-guidance"
+                  placeholder="Create a strong password"
                   className="w-full pl-14 pr-14 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-brand-primary focus:ring-2 focus:ring-brand-indigo outline-none transition-all"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -160,6 +178,19 @@ const AcceptInvite: React.FC = () => {
               </div>
             </div>
 
+            <div id="invite-password-guidance" className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 px-1 pt-1 text-xs" aria-live="polite">
+              {[
+                { valid: passwordChecks.length, label: '12–128 characters' },
+                { valid: passwordChecks.lower && passwordChecks.upper, label: 'Uppercase and lowercase letters' },
+                { valid: passwordChecks.number, label: 'At least one number' },
+                { valid: passwordChecks.symbol, label: 'At least one symbol' },
+              ].map((requirement) => (
+                <p key={requirement.label} className={requirement.valid ? 'text-emerald-700' : 'text-slate-500'}>
+                  <span aria-hidden="true">{requirement.valid ? '✓' : '○'}</span> {requirement.label}
+                </p>
+              ))}
+            </div>
+
             <div className="space-y-2">
               <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Confirm Password</label>
               <div className="relative">
@@ -168,6 +199,8 @@ const AcceptInvite: React.FC = () => {
                   type={showPassword ? 'text' : 'password'}
                   required
                   placeholder="Repeat your password"
+                  autoComplete="new-password"
+                  maxLength={128}
                   className="w-full pl-14 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-brand-primary focus:ring-2 focus:ring-brand-indigo outline-none transition-all"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}

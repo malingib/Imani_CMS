@@ -123,7 +123,7 @@ const Login: React.FC<LoginProps> = ({ onLogin, onNavigateLegal }) => {
     
     try {
       await requestPasswordReset(email);
-      setSuccess(`Password reset instructions have been sent to ${email}`);
+      setSuccess('If an account exists for this address, password reset instructions will be sent.');
     } catch (err: any) {
       setError(err?.message || 'Unable to send password reset email');
     } finally {

@@ -1,89 +1,110 @@
 import React from 'react';
-import { Lock, Shield, Server, Smartphone, Key, ArrowLeft, Zap, CheckCircle2, ShieldAlert } from 'lucide-react';
+import {
+  ArrowLeft,
+  BadgeCheck,
+  Fingerprint,
+  KeyRound,
+  LockKeyhole,
+  MailCheck,
+  RefreshCw,
+  Shield,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 
 interface SecurityOverviewProps {
   onBack: () => void;
 }
 
+const controls = [
+  {
+    icon: Fingerprint,
+    title: 'Invitation-only staff access',
+    description: 'Staff accounts are created from authorised, single-use invitations. Public church onboarding requests do not create user accounts or grant administrative access.',
+  },
+  {
+    icon: LockKeyhole,
+    title: 'Server-controlled permissions',
+    description: 'Roles are checked using trusted server-side identity data and active church memberships. Browser-editable profile metadata is not an authority for permissions.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Church data isolation',
+    description: 'Database row-level security and membership-aware policies scope administrative data to the authorised church workspace.',
+  },
+  {
+    icon: RefreshCw,
+    title: 'Account and session controls',
+    description: 'Password recovery is rate-limited and uses non-enumerating responses. Membership suspension and role changes revoke affected sessions.',
+  },
+  {
+    icon: MailCheck,
+    title: 'Protected invitation lifecycle',
+    description: 'Invitation creation, renewal and cancellation are handled server-side. Claim attempts are rate-limited and invitation acceptance is reserved atomically to prevent concurrent use.',
+  },
+  {
+    icon: Users,
+    title: 'Administrative accountability',
+    description: 'Membership and administrative data changes are recorded in the audit trail. Platform-owner privileges are separate from church staff roles.',
+  },
+];
+
 const SecurityOverview: React.FC<SecurityOverviewProps> = ({ onBack }) => {
   return (
-    <div className="max-w-4xl mx-auto py-12 px-6 space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <button 
+    <main className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8 sm:px-6 lg:py-12">
+      <button
+        type="button"
         onClick={onBack}
-        className="flex items-center gap-2 text-brand-indigo font-bold hover:gap-3 transition-all group mb-8"
+        className="inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-semibold text-slate-600 transition-colors hover:text-[#173b3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173b3a]"
       >
-        <ArrowLeft size={20} /> Back to Portal
+        <ArrowLeft size={18} aria-hidden="true" /> Back to workspace
       </button>
 
-      <header className="space-y-4">
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-brand-emerald/10 text-brand-emerald rounded-full border border-brand-emerald/20">
-          <Shield size={16} />
-          <span className="text-[10px] font-black uppercase tracking-widest">Security</span>
+      <header className="max-w-3xl space-y-3">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#d6e5df] bg-[#edf5f1] px-3 py-1.5 text-xs font-semibold text-[#245b4b]">
+          <Shield size={15} aria-hidden="true" /> Security and access
         </div>
-        <h1 className="text-4xl font-black text-slate-900 tracking-tight">System Security</h1>
-        <p className="text-slate-500 text-lg font-medium leading-relaxed">
-          Your data and transactions are protected by enterprise-grade protocols designed for the African fintech landscape.
+        <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Protecting your church workspace</h1>
+        <p className="text-base leading-7 text-slate-600">
+          Imani uses layered identity, permission and database controls. Access is granted to authorised staff—not through public account registration.
         </p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white p-6 rounded-xl border border-slate-100 shadow-sm space-y-6">
-           <div className="p-4 bg-brand-indigo/10 text-brand-indigo rounded-2xl w-fit"><Key size={32}/></div>
-           <h3 className="text-2xl font-black text-slate-800">Advanced Encryption</h3>
-           <p className="text-sm text-slate-500 font-medium leading-relaxed">
-             We utilize <strong>AES-256 bit encryption</strong> for all sensitive member data at rest. During transmission, all traffic is wrapped in <strong>TLS 1.3</strong>, preventing "man-in-the-middle" attacks on Kenyan ISP networks.
-           </p>
-           <div className="space-y-3 pt-4 border-t border-slate-50">
-              {['End-to-End Database Encryption', 'Bcrypt Hashed Passwords', 'Automated Daily Backups'].map(item => (
-                <div key={item} className="flex items-center gap-3 text-xs font-bold text-slate-600">
-                   <CheckCircle2 size={16} className="text-brand-emerald" /> {item}
-                </div>
-              ))}
-           </div>
+      <section aria-labelledby="security-controls-heading" className="space-y-4">
+        <div>
+          <h2 id="security-controls-heading" className="text-lg font-semibold text-slate-950">Access and data protection</h2>
+          <p className="mt-1 text-sm text-slate-500">Controls enforced by the application and its Supabase backend.</p>
         </div>
-
-        <div className="bg-brand-primary p-6 rounded-xl text-white shadow-sm space-y-6 relative overflow-hidden">
-           <div className="p-4 bg-white/10 text-brand-indigo/30 rounded-2xl w-fit relative z-10"><Smartphone size={32}/></div>
-           <h3 className="text-2xl font-black relative z-10">M-Pesa Security</h3>
-           <p className="text-sm text-indigo-100/70 font-medium leading-relaxed relative z-10">
-             Our Daraja integration operates on the <strong>STK Push</strong> model. We never see or store a member's M-Pesa PIN. Authentication is handled exclusively on the member's handset and Safaricom's core infrastructure.
-           </p>
-           <div className="p-5 bg-white/5 border border-white/10 rounded-2xl relative z-10">
-              <div className="flex items-center gap-2 text-brand-gold mb-2">
-                 <Zap size={14} fill="currentColor"/>
-                 <span className="text-[10px] font-black uppercase tracking-widest">Real-time Validation</span>
+        <div className="grid gap-3 md:grid-cols-2">
+          {controls.map(({ icon: Icon, title, description }) => (
+            <article key={title} className="rounded-xl border border-slate-200 bg-white p-5">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-[#edf5f1] text-[#245b4b]">
+                <Icon size={20} aria-hidden="true" />
               </div>
-              <p className="text-[11px] text-indigo-100/50 leading-relaxed">Webhook endpoints are IP-whitelisted to only accept signals from Safaricom G2 Public IPs, preventing receipt spoofing.</p>
-           </div>
-           <div className="absolute top-[-20%] right-[-20%] w-64 h-64 bg-brand-indigo rounded-full blur-[80px] opacity-20"></div>
+              <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+            </article>
+          ))}
         </div>
-      </div>
+      </section>
 
-      <div className="bg-white p-6 lg:p-6 rounded-xl border border-slate-100 shadow-sm space-y-10">
-         <div className="flex items-center gap-4">
-            <Server size={32} className="text-slate-400"/>
-            <h3 className="text-2xl font-black text-slate-800">Operational Security</h3>
-         </div>
-         <div className="grid md:grid-cols-2 gap-10">
-            <div className="space-y-4">
-               <div className="p-3 bg-brand-gold/10 text-brand-gold rounded-xl w-fit"><ShieldAlert size={20}/></div>
-               <h4 className="font-black text-slate-700 uppercase text-xs tracking-widest">Role-Based Access</h4>
-               <p className="text-sm text-slate-500 leading-relaxed font-medium">Ministry leaders are restricted to specific modules. A Treasurer cannot view member notes, and a Secretary cannot modify Payroll without secondary admin approval.</p>
-            </div>
-            <div className="space-y-4">
-               <div className="p-3 bg-brand-indigo/10 text-brand-indigo rounded-xl w-fit"><CheckCircle2 size={20}/></div>
-               <h4 className="font-black text-slate-700 uppercase text-xs tracking-widest">System Resilience</h4>
-               <p className="text-sm text-slate-500 leading-relaxed font-medium">99.9% Uptime SLA. Imani CMS is hosted on geo-redundant clusters. If one Nairobi data center goes offline, traffic automatically routes to our Mombasa disaster recovery site.</p>
-            </div>
-         </div>
-      </div>
+      <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 sm:p-6" aria-labelledby="security-setup-heading">
+        <div className="flex items-start gap-3">
+          <KeyRound size={20} className="mt-0.5 shrink-0 text-amber-800" aria-hidden="true" />
+          <div>
+            <h2 id="security-setup-heading" className="text-sm font-semibold text-amber-950">Project-level security configuration</h2>
+            <p className="mt-2 text-sm leading-6 text-amber-900">
+              Multi-factor authentication, leaked-password protection, email deliverability, allowed redirect URLs and authentication session limits must also be configured and verified in the Supabase project. This page does not claim those external settings are enabled automatically.
+            </p>
+          </div>
+        </div>
+      </section>
 
-      <footer className="text-center">
-        <p className="text-[10px] text-slate-300 font-bold uppercase tracking-widest">
-          Security Reference: v4 • Managed by Mobiwave Innovations
-        </p>
+      <footer className="flex items-start gap-2 border-t border-slate-200 pt-5 text-xs leading-5 text-slate-500">
+        <BadgeCheck size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+        <p>Security controls are enforced at the server and database boundaries. A hidden button or frontend-only permission check is never treated as an access-control boundary.</p>
       </footer>
-    </div>
+    </main>
   );
 };
 

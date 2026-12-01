@@ -5,6 +5,13 @@ ALTER TABLE public.invitations
   ADD COLUMN IF NOT EXISTS claim_request_id uuid,
   ADD COLUMN IF NOT EXISTS accepted_by uuid REFERENCES auth.users(id) ON DELETE SET NULL;
 
+-- Invitation bearer tokens and claim locks must never be readable or writable from browsers.
+-- Authenticated administrators receive read access only to non-secret invitation fields;
+-- all lifecycle mutations are performed by the authorising Edge Function.
+REVOKE ALL ON TABLE public.invitations FROM PUBLIC, anon, authenticated;
+GRANT SELECT (id, church_id, email, role, expires_at, accepted_at, created_at)
+  ON TABLE public.invitations TO authenticated;
+
 CREATE INDEX IF NOT EXISTS invitations_pending_claim_idx
   ON public.invitations (expires_at, claim_started_at)
   WHERE accepted_at IS NULL;

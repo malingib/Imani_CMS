@@ -79,7 +79,7 @@ function formatValue(value: number, currency?: string) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(value);
 }
 
-const cardBase = 'nx-card rounded-[10px] border border-[var(--nx-border)] bg-white p-5';
+const cardBase = 'nx-card w-full min-w-0 rounded-[10px] border border-[var(--nx-border)] bg-white p-5';
 
 export function Chart({
   type,
@@ -162,8 +162,8 @@ export function Chart({
         </div>
       </div>
 
-      <div className="relative" style={{ height }}>
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="relative w-full min-w-0" style={{ height, width: '100%', minWidth: 0, minHeight: 0 }}>
+        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
           {(type === 'line' || type === 'area') &&
             renderCartesian(
               type === 'line' ? ReLineChart : ReAreaChart,

@@ -4,8 +4,17 @@ import type { User } from "@supabase/supabase-js";
 
 export function useAuth() {
   const login = useCallback(async (email: string, password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(error.message);
+    const normalizedEmail = email.trim().toLowerCase();
+    const { data, error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
+    if (error) {
+      if (error.code === "invalid_credentials" || error.message.toLowerCase().includes("invalid login credentials")) {
+        throw new Error("Email or password is incorrect.");
+      }
+      if (error.code === "email_not_confirmed") {
+        throw new Error("Verify your email address before signing in.");
+      }
+      throw new Error("We could not sign you in. Please try again.");
+    }
     return data;
   }, []);
 

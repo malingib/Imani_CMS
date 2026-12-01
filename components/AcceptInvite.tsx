@@ -180,13 +180,13 @@ const AcceptInvite: React.FC = () => {
 
             <div id="invite-password-guidance" className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 px-1 pt-1 text-xs" aria-live="polite">
               {[
-                [passwordChecks.length, '12–128 characters'],
-                [passwordChecks.lower && passwordChecks.upper, 'Uppercase and lowercase letters'],
-                [passwordChecks.number, 'At least one number'],
-                [passwordChecks.symbol, 'At least one symbol'],
-              ].map(([valid, label]) => (
-                <p key={String(label)} className={valid ? 'text-emerald-700' : 'text-slate-500'}>
-                  <span aria-hidden="true">{valid ? '✓' : '○'}</span> {label}
+                { valid: passwordChecks.length, label: '12–128 characters' },
+                { valid: passwordChecks.lower && passwordChecks.upper, label: 'Uppercase and lowercase letters' },
+                { valid: passwordChecks.number, label: 'At least one number' },
+                { valid: passwordChecks.symbol, label: 'At least one symbol' },
+              ].map((requirement) => (
+                <p key={requirement.label} className={requirement.valid ? 'text-emerald-700' : 'text-slate-500'}>
+                  <span aria-hidden="true">{requirement.valid ? '✓' : '○'}</span> {requirement.label}
                 </p>
               ))}
             </div>
